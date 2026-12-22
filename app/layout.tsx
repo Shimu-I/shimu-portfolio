@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Ubuntu } from "next/font/google";
+import { DM_Serif_Display, Ubuntu } from "next/font/google";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
@@ -9,8 +9,14 @@ const ubuntu = Ubuntu({
   weight: ["400", "500", "700"],
   variable: "--font-ubuntu",
 });
+const serif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+});
 export const metadata: Metadata = {
-  title: "Shimu | Machine learning portfolio",
+  title: "Jasmin Sultana Shimu | Machine learning portfolio",
 };
 const links = [
   ["/", "Home"],
@@ -27,13 +33,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={ubuntu.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${ubuntu.variable} ${serif.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
         <header>
           <nav aria-label="Main">
+            <Link href="/" className="logo">
+              JSS.
+            </Link>
             {links.map(([href, label]) => (
               <Link key={href} href={href}>
                 {label}

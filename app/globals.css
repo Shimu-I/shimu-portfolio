@@ -1,50 +1,112 @@
 @import "tailwindcss";
 :root {
-  --bg: #fff;
-  --text: #0d1b3d;
+  --bg: #f4f7ff;
+  --card: #fff;
+  --text: #0a1226;
+  --muted: #5a6784;
   --accent: #0f52ba;
-  --line: #d5def0;
+  --glow: #2f6bff;
+  --line: rgba(15, 40, 110, 0.2);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #000;
-  --text: #eef2ff;
-  --accent: #6c9bf2;
-  --line: #17284d;
+  --bg: #04060c;
+  --card: #0c1428;
+  --text: #f5f8ff;
+  --muted: #97a4c2;
+  --accent: #8db3ff;
+  --line: rgba(141, 179, 255, 0.24);
   color-scheme: dark;
 }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-ubuntu), sans-serif;
+  font-family: var(--font-ubuntu), system-ui, sans-serif;
   line-height: 1.65;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(
+      40rem 24rem at 50% -6rem,
+      color-mix(in srgb, var(--glow) 28%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      color-mix(in srgb, var(--accent) 35%, transparent) 1px,
+      transparent 1.5px
+    );
+  background-size:
+    auto,
+    34px 34px;
+  background-attachment: fixed;
 }
 main,
 header,
 footer {
-  max-width: 52rem;
+  max-width: 60rem;
   margin: auto;
   padding: 1.25rem;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(12px);
 }
 header nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 0.35rem;
   align-items: center;
-  border-bottom: 2px solid var(--accent);
-  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.75rem;
+}
+header nav a {
+  padding: 0.35rem 0.8rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition:
+    transform 0.3s var(--ease),
+    background 0.3s;
+}
+header nav a:hover {
+  background: color-mix(in srgb, var(--glow) 16%, transparent);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.logo {
+  font-family: var(--font-serif), serif;
+  font-size: 1.5rem;
+  margin-right: auto;
+}
+.tag {
+  display: inline-block;
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--glow) 10%, transparent);
+}
+h1,
+h2 {
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
 }
 h1 {
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1.15;
-  margin: 2rem 0 1rem;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  line-height: 1.1;
+  margin: 1.5rem 0 1rem;
+}
+h1 em {
+  font-style: italic;
+  color: var(--accent);
 }
 h2 {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--accent);
-  margin: 2.5rem 0 0.75rem;
+  font-size: 1.6rem;
+  margin: 0 0 0.75rem;
 }
 a {
   color: var(--accent);
@@ -52,17 +114,54 @@ a {
 a:hover {
   text-decoration: underline;
 }
+section,
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin: 1.25rem 0;
+  box-shadow: 0 10px 30px rgba(15, 40, 110, 0.1);
+  transition:
+    transform 0.4s var(--ease),
+    border-color 0.3s;
+}
+section:hover,
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
 li {
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--line);
+}
+li:last-child {
+  border: 0;
+}
+button {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  transition: transform 0.3s var(--ease);
+}
+button:hover {
+  transform: scale(1.1) rotate(-6deg);
 }
 iframe {
   width: 100%;
   height: 80vh;
   border: 1px solid var(--line);
+  border-radius: 1rem;
   margin-top: 1rem;
 }
 footer {
   border-top: 1px solid var(--line);
-  margin-top: 4rem;
+  margin-top: 3rem;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

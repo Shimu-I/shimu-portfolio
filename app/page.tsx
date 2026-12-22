@@ -3,7 +3,10 @@ import { hero, sections } from "@/lib/content";
 export default function Home() {
   return (
     <>
-      <h1>{hero.name}</h1>
+      <span className="tag">{hero.badge}</span>
+      <h1>
+        Jasmin Sultana <em>Shimu</em>
+      </h1>
       <p className="text-xl">{hero.headline}</p>
       <p>{hero.intro}</p>
       {sections.map((section) => (
