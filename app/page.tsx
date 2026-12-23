@@ -1,8 +1,9 @@
+import Page from "@/components/Page";
 import { hero, sections } from "@/lib/content";
 
 export default function Home() {
   return (
-    <>
+    <Page>
       <span className="tag">{hero.badge}</span>
       <h1>
         Jasmin Sultana <em>Shimu</em>
@@ -19,6 +20,6 @@ export default function Home() {
           </ul>
         </section>
       ))}
-    </>
+    </Page>
   );
 }

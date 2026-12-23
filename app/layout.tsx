@@ -1,31 +1,16 @@
 import type { Metadata } from "next";
-import { DM_Serif_Display, Ubuntu } from "next/font/google";
-import Link from "next/link";
-import ThemeToggle from "@/components/ThemeToggle";
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
 import "./globals.css";
 
-const ubuntu = Ubuntu({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-ubuntu",
-});
-const serif = DM_Serif_Display({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-});
 export const metadata: Metadata = {
-  title: "Jasmin Sultana Shimu | Machine learning portfolio",
+  title: "Jasmin Sultana Shimu | AI Research Portfolio",
+  description:
+    "Data Science & Machine Learning portfolio of Jasmin Sultana Shimu, CSE student at United International University.",
 };
-const links = [
-  ["/", "Home"],
-  ["/projects", "Projects"],
-  ["/cv", "CV"],
-  ["/certificates", "Certificates"],
-  ["/contact", "Contact"],
-];
-const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}`;
+const fonts =
+  "https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap";
+const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem("pf-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
 
 export default function RootLayout({
   children,
@@ -33,35 +18,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${ubuntu.variable} ${serif.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin=""
+        />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link href={fonts} rel="stylesheet" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <header>
-          <nav aria-label="Main">
-            <Link href="/" className="logo">
-              JSS.
-            </Link>
-            {links.map(([href, label]) => (
-              <Link key={href} href={href}>
-                {label}
-              </Link>
-            ))}
-            <ThemeToggle />
-          </nav>
-        </header>
+        <Header />
         <main>{children}</main>
-        <footer>
-          <p>
-            Shimu · <a href="https://github.com/Shimu-I">GitHub</a> ·{" "}
-            <Link href="/contact">Get in touch</Link>
-          </p>
-        </footer>
+        <Footer />
       </body>
     </html>
   );
