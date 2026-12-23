@@ -4,7 +4,7 @@ test("navigates between pages and toggles the theme", async ({ page }) => {
   await page.goto("/");
   for (const [link, heading] of [
     ["Projects", "Projects"],
-    ["CV", "CV"],
+    ["CV", "Curriculum Vitae"],
     ["Certificates", "Certificates"],
     ["Contact", "Let’s connect"],
   ]) {

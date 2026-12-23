@@ -6977,3 +6977,8 @@ body {
   color: var(--emerald);
   border: 1px solid var(--border2);
 }
+
+/* Headings use DM Serif Display, which has no bold: never fake one */
+html {
+  font-synthesis-weight: none;
+}
