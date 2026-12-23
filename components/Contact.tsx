@@ -278,7 +278,7 @@ export default function Contact() {
                 <label htmlFor="ct-e">Your email</label>
               </div>
               <div className="ct-f ct-grow">
-                <textarea id="ct-m" maxLength="600" placeholder=" "></textarea>
+                <textarea id="ct-m" maxLength={600} placeholder=" "></textarea>
                 <label htmlFor="ct-m" id="ct-ml">
                   Message
                 </label>

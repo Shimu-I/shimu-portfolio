@@ -29,9 +29,11 @@ export default function Header() {
       o.style.cssText = `width:${s}px;height:${s}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 13}s;animation-delay:-${Math.random() * 11}s;opacity:${0.05 + Math.random() * 0.07}`;
       layer.appendChild(o);
     }
+    /* eslint-disable react-hooks/set-state-in-effect -- reading browser storage after hydration */
     setTheme(document.documentElement.dataset.theme || "dark");
     const saved = parseInt(localStorage.getItem("pf-fs-pct") || "", 10);
     if (STEPS.includes(saved)) setSize(saved);
+    /* eslint-enable react-hooks/set-state-in-effect */
     return () => layer.replaceChildren();
   }, []);
   useEffect(() => {
