@@ -1,9 +1,11 @@
 import Link from "next/link";
-import Header from "@/components/Header";
+import Nav from "@/components/Nav";
 import { requireAdmin } from "@/lib/auth";
 import { listDrafts, listRows, withDrafts } from "@/lib/content-db";
 import { cleanButtons, type ProjectRow } from "@/lib/projects";
 import { loadSetting } from "../../settings";
+import { head } from "@/lib/site";
+import { getPages } from "@/lib/site-server";
 import LiveButtons from "./LiveButtons";
 import "../../../gallery.css";
 
@@ -21,6 +23,7 @@ export default async function Preview({
   const shown = withDrafts(rows, drafts).filter(
     (r) => !r.deleted && r.published,
   );
+  const pages = await getPages();
   return (
     <>
       {!(await searchParams).embed && (
@@ -32,9 +35,10 @@ export default async function Preview({
         </div>
       )}
       <div className="cms-still">
-        <Header />
+        <Nav />
       </div>
       <LiveButtons
+        head={head(pages, "projects")}
         rows={shown as unknown as ProjectRow[]}
         buttons={cleanButtons(draft ?? row?.value).value}
       />

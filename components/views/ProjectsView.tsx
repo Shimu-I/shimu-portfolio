@@ -1,4 +1,6 @@
 import Page from "@/components/Page";
+import { accent } from "@/components/accent";
+import { defaultPages, head as defaultHead, type Head } from "@/lib/site";
 import ProjectGallery from "@/components/ProjectGallery";
 import { fromRow, type Buttons, type ProjectRow } from "@/lib/projects";
 
@@ -8,7 +10,9 @@ export default function ProjectsView({
   buttons,
   focus,
   reading,
+  head = defaultHead(defaultPages, "projects"),
 }: {
+  head?: Head;
   rows: ProjectRow[];
   buttons: Buttons;
   focus?: string | null;
@@ -17,13 +21,9 @@ export default function ProjectsView({
   return (
     <Page
       id="projects"
-      tag="Projects"
-      title={
-        <>
-          Research &amp; <em>projects</em>
-        </>
-      }
-      intro="My research, software projects and undergraduate thesis."
+      tag={head.label}
+      title={accent(head.heading)}
+      intro={head.intro}
     >
       <ProjectGallery
         projects={rows.map((r) => fromRow(r, buttons))}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Header from "@/components/Header";
+import Nav from "@/components/Nav";
 import { requireAdmin } from "@/lib/auth";
 import { cleanFooter } from "@/lib/footer";
 import { loadSetting } from "../../settings";
@@ -23,7 +23,7 @@ export default async function Preview({
         </div>
       )}
       <div className="cms-still">
-        <Header />
+        <Nav />
       </div>
       <div className="cms-bottom">
         <LiveFooter footer={cleanFooter(draft ?? row?.value).value} />

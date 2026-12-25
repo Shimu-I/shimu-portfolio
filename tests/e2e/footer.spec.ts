@@ -9,6 +9,7 @@ test("edits the footer: preview, draft, publish on every page", async ({
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await page.getByRole("link", { name: "Manage Site settings" }).click();
+  await page.getByRole("link", { name: "Footer", exact: true }).click();
 
   await page.getByRole("button", { name: "Live preview" }).click();
   const site = page.frameLocator('iframe[title="Live preview of your site"]');

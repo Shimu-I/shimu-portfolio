@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Header from "@/components/Header";
+import Nav from "@/components/Nav";
 import { requireAdmin } from "@/lib/auth";
 import { cleanHero } from "@/lib/hero";
 import { cleanHome } from "@/lib/home";
@@ -28,7 +28,7 @@ export default async function Preview({
         </div>
       )}
       <div className="cms-still">
-        <Header />
+        <Nav />
       </div>
       <LiveHome
         hero={cleanHero(draft ?? row?.value).hero}
