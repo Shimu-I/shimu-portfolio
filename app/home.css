@@ -298,12 +298,12 @@
   color: var(--hm-blue);
   font-size: 0.92rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .hm-section h2 {
   margin: 12px 0 6px;
-  font-size: var(--fs-section);
+  /* the same size as the title of the other pages */
+  font-size: var(--fs-page);
 }
 .hm-section h2 em {
   padding-right: 0.08em;
@@ -563,7 +563,7 @@
   transform: none;
 }
 .hm-front > span {
-  font-size: 2rem;
+  font-size: 1.6rem;
 }
 .hm-flip .hm-back {
   transform: rotateY(180deg);
@@ -1510,7 +1510,8 @@
   font-size: 1.1rem;
 }
 
-/* Education: the newest school large, the earlier ones in a row below */
+/* Education: the newest school large, the earlier ones in a row below.
+   Two text sizes, as in the other sections: 1.3rem titles, 1.05rem words. */
 .ed-list {
   list-style: none;
   display: grid;
@@ -1530,7 +1531,7 @@
 }
 .ed-item h3 {
   font-family: var(--font-body);
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -1540,8 +1541,18 @@
   object-fit: contain;
   transition: transform 0.25s;
 }
+/* pointing at a school lifts its logo, which then sways gently */
 .ed-item:hover img {
-  transform: scale(1.05);
+  transform: translateY(-8px) scale(1.06);
+  animation: edSway 1.8s ease-in-out 0.25s infinite;
+}
+@keyframes edSway {
+  25% {
+    transform: translateY(-11px) rotate(-5deg) scale(1.06);
+  }
+  75% {
+    transform: translateY(-5px) rotate(5deg) scale(1.06);
+  }
 }
 /* the upright line that fades at both ends */
 .ed-time {
@@ -1554,7 +1565,7 @@
 }
 .ed-item .ed-when {
   color: var(--hm-text);
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 500;
 }
 /* the short bar under or over a title */
@@ -1569,7 +1580,7 @@
 .ed-main {
   position: relative;
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 23rem) 230px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 26rem) 230px minmax(0, 1fr);
   gap: 40px;
 }
 .ed-main img {
@@ -1578,65 +1589,75 @@
   max-height: 230px;
 }
 .ed-main h3 {
-  max-width: 12em;
-  /* always under the section's heading */
-  font-size: calc(var(--fs-section) * 0.9);
-  line-height: 1.2;
+  max-width: 13em;
 }
 .ed-main .ed-body::before {
   display: block;
   margin: 0 0 16px;
 }
-/* outlined first year, with the last one under it */
-.ed-main .ed-split {
-  position: relative;
-  width: fit-content;
-  line-height: 1;
-}
-.ed-split span {
-  display: block;
-  color: var(--hm-blue);
-  font-size: 1.05rem;
-  font-weight: 700;
-}
+/* The year and the school's initials are artwork, so they alone may be
+   bigger than the section's heading. */
 .ed-split i,
 .ed-main::after {
+  color: color-mix(in srgb, var(--hm-blue) 16%, transparent);
   font-style: normal;
   font-weight: 700;
   line-height: 0.95;
   -webkit-text-stroke: 2px var(--hm-blue);
 }
-/* a light fill, so the outlines read at a glance */
+/* as big as the column allows, so two years always fit side by side */
+.ed-main .ed-time {
+  container-type: inline-size;
+}
 .ed-split i,
+.ed-split s {
+  font-size: min(4.4rem, 17.5cqi);
+}
+.ed-split i {
+  display: block;
+  letter-spacing: -0.02em;
+}
 .ed-main::after {
-  color: color-mix(in srgb, var(--hm-blue) 16%, transparent);
+  content: attr(data-initials);
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 5.2rem;
+  pointer-events: none;
+}
+.ed-main .ed-split {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35em;
+  line-height: 1.2;
+}
+.ed-split span {
+  color: var(--hm-blue);
+  font-size: 1.05rem;
+}
+.ed-split s {
+  color: var(--hm-blue);
+  font-weight: 400;
+  line-height: 0.95;
+  text-decoration: none;
+}
+/* the name starts below the initials, so they never touch */
+@media (min-width: 1101px) {
+  .ed-main .ed-body {
+    align-self: start;
+    padding-top: 4.4rem;
+  }
 }
 .ed-main .ed-body p {
   margin-top: 8px;
 }
-.ed-split i {
-  display: block;
-  font-size: 6.6rem;
-  letter-spacing: -0.02em;
-}
-/* read aloud, but the design shows no dash */
-.ed-split s {
-  position: absolute;
-  opacity: 0;
-}
-.ed-split b {
-  display: block;
-  margin-top: 0.15em;
-  font-size: calc(var(--fs-section) * 0.95);
-  font-style: italic;
+.ed-main .ed-when {
   font-weight: 700;
 }
 .ed-main .ed-degree {
   margin-top: 6px;
   color: var(--hm-text);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .ed-item strong {
   color: var(--hm-blue);
@@ -1661,23 +1682,6 @@
   margin-right: 16px;
   vertical-align: middle;
   background: var(--hm-blue);
-}
-/* the school's initials, outlined in the corner */
-.ed-main::after {
-  content: attr(data-initials);
-  position: absolute;
-  right: 0;
-  top: 0;
-  z-index: -1;
-  font-size: 5.2rem;
-  pointer-events: none;
-}
-/* the name starts below the initials, so they never touch */
-@media (min-width: 1101px) {
-  .ed-main .ed-body {
-    align-self: start;
-    padding-top: 4.4rem;
-  }
 }
 @media (max-width: 1100px) {
   .ed-main {
@@ -1730,7 +1734,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ed-item img {
+  .ed-item img,
+  .ed-item:hover img {
+    transform: none;
     transition: none;
+    animation: none;
   }
 }

@@ -275,3 +275,77 @@ test("shows every page of the CV file", async ({ page }) => {
   await expect(page.locator("#cv-inner .cv-pg")).toHaveCount(3);
   await expect(page.locator("#cv-pt")).toHaveText("/ 3");
 });
+
+for (const width of [390, 1370, 1920])
+  test(`no text is bigger than its section's heading at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    const tooBig = await page.locator(".hm-section").evaluateAll((sections) =>
+      sections.flatMap((s) => {
+        const size = (el: Element, part?: string) =>
+          parseFloat(getComputedStyle(el, part).fontSize);
+        const most = size(s.querySelector("h2")!);
+        return Array.from(s.querySelectorAll("*:not([data-art])"))
+          .filter(
+            (el) =>
+              (Array.from(el.childNodes).some(
+                (n) => n.nodeType === 3 && n.textContent!.trim(),
+              ) &&
+                size(el) > most) ||
+              ["::before", "::after"].some(
+                (part) =>
+                  // the outlined year and initials are artwork
+                  !el.matches(".ed-main") &&
+                  /["\w]/.test(
+                    getComputedStyle(el, part).content.replace(
+                      /^(none|normal|"")$/,
+                      "",
+                    ),
+                  ) &&
+                  size(el, part) > most,
+              ),
+          )
+          .map((el) => `${s.id}: ${el.textContent!.slice(0, 30)}`);
+      }),
+    );
+    expect(tooBig).toEqual([]);
+  });
+
+test("section labels are written as typed, not in capitals", async ({
+  page,
+}) => {
+  for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"]) {
+    await page.goto(path);
+    const labels = page.locator(".hm-tag, .ct-tag, .ct-status");
+    // Contact hides its label when the window is short
+    await expect(labels.first()).toBeAttached();
+    for (const label of await labels.all())
+      await expect(label).toHaveCSS("text-transform", "none");
+  }
+});
+
+test("a school's logo moves while it is pointed at", async ({ page }) => {
+  await page.goto("/");
+  const logo = page.locator(".ed-item img").first();
+  await expect(logo).toHaveCSS("animation-name", "none");
+  await logo.hover();
+  await expect(logo).toHaveCSS("animation-name", "edSway");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(logo).toHaveCSS("animation-name", "none");
+});
+
+test("landing headings are the size of the Projects title", async ({
+  page,
+}) => {
+  const size = (el: Element) => getComputedStyle(el).fontSize;
+  for (const width of [390, 1370, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/projects");
+    const title = await page.locator("h1").evaluate(size);
+    await page.goto("/");
+    for (const heading of await page.locator(".hm-section h2").all())
+      await expect(heading).toHaveCSS("font-size", title);
+  }
+});

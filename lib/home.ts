@@ -107,7 +107,7 @@ export const defaultHome: Home = {
     {
       school: "United International University",
       degree: "B.Sc. in Computer Science and Engineering",
-      when: "Oct 2022 – Present",
+      when: "Oct 2022 – Feb 2027",
       result: "",
       notes:
         "Major: Data Science\nThesis: attention-based multimodal deep learning for anemia screening\nGraduation: February 2027",
