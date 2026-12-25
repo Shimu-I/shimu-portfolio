@@ -73,7 +73,7 @@ export default async function Analytics({
 
   return (
     <Shell email={email} here="/admin/analytics">
-      <div className="cms-page">
+      <div className="cms-page cms-analytics">
         <h1>Analytics</h1>
         <p>
           Your own visits are not counted. No names or computer addresses are
@@ -99,64 +99,67 @@ export default async function Analytics({
             </div>
           ))}
         </dl>
-        <section className="cms-panel">
-          <h2>Page views {hourly ? "by hour" : "by day"}</h2>
-          <div className="cms-chart">
-            <small>{most}</small>
-            <ol>
-              {n.series.map((s) => (
-                <li
-                  key={s.at}
-                  tabIndex={0}
-                  data-tip={`${label(s.at, hourly)}: ${s.views} views, ${s.visitors} visitors`}
-                  aria-label={`${label(s.at, hourly)}: ${s.views} views, ${s.visitors} visitors`}
-                >
-                  <i style={{ height: `${(s.views / most) * 100}%` }} />
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="cms-axis">
-            <span>{n.series[0] && label(n.series[0].at, hourly)}</span>
-            <span>{hourly ? "now" : "today"}</span>
-          </div>
-          <details>
-            <summary>Show as a table</summary>
-            <table>
-              <thead>
-                <tr>
-                  <th>{hourly ? "Hour" : "Day"}</th>
-                  <th>Views</th>
-                  <th>Visitors</th>
-                </tr>
-              </thead>
-              <tbody>
+        <div className="cms-mid">
+          <section className="cms-panel">
+            <h2>Page views {hourly ? "by hour" : "by day"}</h2>
+            <div className="cms-chart">
+              <small>{most}</small>
+              <ol>
                 {n.series.map((s) => (
-                  <tr key={s.at}>
-                    <td>{label(s.at, hourly)}</td>
-                    <td>{s.views}</td>
-                    <td>{s.visitors}</td>
-                  </tr>
+                  <li
+                    key={s.at}
+                    tabIndex={0}
+                    data-tip={`${label(s.at, hourly)}: ${s.views} views, ${s.visitors} visitors`}
+                    aria-label={`${label(s.at, hourly)}: ${s.views} views, ${s.visitors} visitors`}
+                  >
+                    <i style={{ height: `${(s.views / most) * 100}%` }} />
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </details>
-        </section>
-        <section className="cms-panel" aria-label="How far people scroll">
-          <h2>How far people scroll</h2>
-          <dl className="cms-tiles">
-            {depths.map(([at, name]) => {
-              const count =
-                n.top.find((t) => t.what === "scroll" && t.name === at)?.n ?? 0;
-              return (
-                <div key={at}>
-                  <dt>{name}</dt>
-                  <dd>{count}</dd>
-                </div>
-              );
-            })}
-          </dl>
-        </section>
+              </ol>
+            </div>
+            <div className="cms-axis">
+              <span>{n.series[0] && label(n.series[0].at, hourly)}</span>
+              <span>{hourly ? "now" : "today"}</span>
+            </div>
+            <details>
+              <summary>Show as a table</summary>
+              <table>
+                <thead>
+                  <tr>
+                    <th>{hourly ? "Hour" : "Day"}</th>
+                    <th>Views</th>
+                    <th>Visitors</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {n.series.map((s) => (
+                    <tr key={s.at}>
+                      <td>{label(s.at, hourly)}</td>
+                      <td>{s.views}</td>
+                      <td>{s.visitors}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </section>
+          <section className="cms-panel" aria-label="How far people scroll">
+            <h2>How far people scroll</h2>
+            <dl className="cms-tiles">
+              {depths.map(([at, name]) => {
+                const count =
+                  n.top.find((t) => t.what === "scroll" && t.name === at)?.n ??
+                  0;
+                return (
+                  <div key={at}>
+                    <dt>{name}</dt>
+                    <dd>{count}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </section>
+        </div>
         <div className="cms-tops">
           {lists.map(([what, title]) => {
             const rows = n.top.filter((t) => t.what === what);
