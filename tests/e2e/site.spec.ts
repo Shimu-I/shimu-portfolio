@@ -52,3 +52,23 @@ test("at least a third of the first screen shows page content", async ({
     expect(content!.y).toBeLessThanOrEqual((634 * 2) / 3);
   }
 });
+
+test("the landing page has every section and channel", async ({ page }) => {
+  await page.goto("/");
+  for (const name of [
+    "Education",
+    "Experience",
+    "Tools I have used",
+    "Achievements",
+    "Academic reference",
+    "What I watch on YouTube",
+  ]) {
+    await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
+  }
+  await expect(page.locator(".hm-channels a")).toHaveCount(8);
+  await page.setViewportSize({ width: 390, height: 800 });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

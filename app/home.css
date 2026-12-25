@@ -1,0 +1,459 @@
+/* Home landing page. Colours first: dark by default, light below. */
+.home {
+  --hm-text: #f5f8ff;
+  --hm-mute: #c3cde6;
+  --hm-blue: #4d9bff;
+  --hm-line: rgba(90, 150, 255, 0.4);
+  --hm-card: rgba(8, 18, 44, 0.66);
+  padding-top: var(--nav-h);
+  color: var(--hm-text);
+}
+[data-theme="light"] .home {
+  --hm-text: #0a1226;
+  --hm-mute: #2a3856;
+  --hm-blue: #0f52ba;
+  --hm-line: rgba(15, 82, 186, 0.3);
+  --hm-card: rgba(255, 255, 255, 0.78);
+}
+.hm-sky,
+.hm-stars {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.hm-sky {
+  background: url("/nebula.webp") center / cover;
+  animation: hmDrift 60s ease-in-out infinite alternate;
+}
+[data-theme="dark"] body:has(.home) {
+  background: #02040c;
+}
+[data-theme="light"] .hm-sky {
+  opacity: 0.22;
+}
+@keyframes hmDrift {
+  to {
+    transform: scale(1.1);
+  }
+}
+/* A floating glass menu bar on this page, as in the design */
+body:has(.home) nav {
+  background: none !important;
+  border: 0;
+  backdrop-filter: none;
+}
+body:has(.home) .nav-inner {
+  height: calc(100% - 8px);
+  margin-top: 6px;
+  max-width: min(var(--max-w), calc(100% - 24px));
+  padding: 0 18px;
+  border: 1px solid rgba(90, 150, 255, 0.4);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 24px rgba(47, 107, 255, 0.2);
+}
+body:has(.home) footer {
+  position: relative;
+  z-index: 1;
+}
+.hm-hero,
+.home .hm-section {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.hm-hero {
+  min-height: calc(100svh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(8px, 1.6svh, 18px);
+  padding-block: 20px 32px;
+}
+.hm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 18px;
+  border: 1px solid var(--hm-line);
+  border-radius: 99px;
+  background: var(--hm-card);
+  font-size: 0.9rem;
+}
+.hm-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hm-blue);
+  box-shadow: 0 0 10px var(--hm-blue);
+}
+.hm-hero h1 {
+  position: relative;
+  font-size: clamp(2.8rem, min(8vw, 11svh), 5.6rem);
+  line-height: 0.98;
+}
+.hm-hero h1 em {
+  display: block;
+  background-image: var(--grad-em);
+}
+/* the orbit ring around the name, with a star travelling on it */
+.hm-hero h1::after {
+  content: "✦";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: 6%;
+  height: 44%;
+  border: 1px solid var(--hm-line);
+  border-top-color: transparent;
+  border-radius: 50%;
+  color: var(--hm-blue);
+  font: 1.4rem/1 sans-serif;
+  text-align: right;
+  text-shadow: 0 0 14px var(--hm-blue);
+  transform: rotate(-4deg);
+  animation: hmGlow 3s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes hmGlow {
+  to {
+    opacity: 0.55;
+  }
+}
+.hm-line {
+  font: clamp(1.2rem, 2.2vw, 1.7rem) / 1.3 var(--font-head);
+}
+.home .hm-line span,
+.home .hm-intro span {
+  color: var(--hm-blue);
+  font-weight: 700;
+}
+.hm-rule {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(620px, 100%);
+  color: var(--hm-blue);
+}
+.hm-rule::before,
+.hm-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hm-line);
+}
+.hm-intro {
+  max-width: 760px;
+  color: var(--hm-mute);
+}
+.hm-focus,
+.hm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.hm-focus li,
+.hm-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--hm-line);
+  border-radius: 99px;
+  background: var(--hm-card);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.hm-focus li {
+  padding: 6px 16px;
+  font-size: 0.88rem;
+}
+.hm-button {
+  padding: 10px 30px;
+  font-weight: 700;
+}
+.home .hm-primary {
+  background: linear-gradient(135deg, #0f52ba, #2f8bff);
+  color: #fff;
+  box-shadow: 0 0 24px rgba(47, 139, 255, 0.55);
+}
+.hm-focus li:hover,
+.hm-button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 26px rgba(47, 139, 255, 0.45);
+}
+.hm-stats {
+  display: flex;
+  gap: 40px;
+}
+.hm-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0 14px;
+}
+.hm-stats dd {
+  font: 2rem/1.1 var(--font-head);
+}
+.hm-stats dt {
+  font-size: 0.85rem;
+  color: var(--hm-mute);
+}
+.hm-scroll {
+  font-size: 0.85rem;
+  color: var(--hm-mute);
+}
+.hm-scroll span {
+  display: inline-block;
+  animation: hmBob 1.6s ease-in-out infinite;
+}
+@keyframes hmBob {
+  50% {
+    transform: translateY(6px);
+  }
+}
+.home .hm-section {
+  padding-block: 40px;
+  scroll-margin-top: var(--nav-h);
+  transition:
+    opacity 0.6s,
+    transform 0.6s;
+}
+.home .hm-wait {
+  opacity: 0;
+  transform: translateY(36px);
+}
+.hm-section h2 {
+  text-align: center;
+  font-size: var(--fs-section);
+  margin-bottom: 24px;
+}
+.hm-card {
+  border: 1px solid var(--hm-line);
+  border-radius: 14px;
+  background: var(--hm-card);
+  padding: 20px 22px;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+.hm-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--hm-blue);
+  box-shadow: 0 12px 34px rgba(47, 107, 255, 0.3);
+}
+.hm-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin: 4px 0;
+}
+.hm-card p {
+  color: var(--hm-mute);
+  font-size: 0.92rem;
+}
+.hm-card small {
+  color: var(--hm-blue);
+  font-weight: 700;
+}
+.hm-timeline {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+  padding-left: 30px;
+  border-left: 2px solid var(--hm-line);
+}
+.hm-timeline li.hm-card {
+  position: relative;
+}
+.hm-timeline li.hm-card::before {
+  content: "✦";
+  position: absolute;
+  left: -40px;
+  top: 16px;
+  color: var(--hm-blue);
+  text-shadow: 0 0 12px var(--hm-blue);
+}
+.hm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.hm-tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hm-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.hm-pills li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border: 1px solid var(--hm-line);
+  border-radius: 8px;
+  font-size: 0.86rem;
+  transition:
+    transform 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+.hm-pills li:hover {
+  transform: translateY(-4px) rotate(-3deg) scale(1.06);
+  background: #2f6bff;
+  color: #fff;
+}
+.hm-pills svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+/* achievement cards turn over on hover, tap or keyboard focus */
+.hm-flip {
+  perspective: 900px;
+}
+.hm-flip > div {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+.hm-flip:hover > div,
+.hm-flip:focus > div {
+  transform: rotateY(180deg);
+}
+.hm-flip .hm-card {
+  grid-area: 1 / 1;
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  backface-visibility: hidden;
+  transform: none;
+}
+.hm-front > span {
+  font-size: 2rem;
+}
+.hm-flip .hm-back {
+  transform: rotateY(180deg);
+}
+.hm-reference {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.hm-reference > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0f52ba, #2f8bff);
+  color: #fff;
+  font: 1.4rem var(--font-head);
+}
+.hm-channels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 16px;
+  text-align: center;
+}
+.hm-channels li {
+  animation: hmFloat 5s ease-in-out infinite;
+}
+@keyframes hmFloat {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.hm-channels li:hover {
+  animation-play-state: paused;
+}
+.hm-channels a {
+  --x: 0;
+  --y: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.hm-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 11vw, 130px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(calc(var(--x) * 18px), calc(var(--y) * 18px))
+    rotateY(calc(var(--x) * 30deg)) rotateX(calc(var(--y) * -30deg));
+  transition: transform 0.15s;
+}
+/* spinning light ring */
+.hm-face::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(#2f6bff, transparent 35%, #8db3ff, #2f6bff);
+  animation: hmSpin 6s linear infinite;
+}
+@keyframes hmSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hm-face img,
+.hm-face b {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: transform 0.25s;
+}
+.hm-face b {
+  display: grid;
+  place-items: center;
+  background: #0c1428;
+  color: #fff;
+  font: 2.4rem var(--font-head);
+}
+.hm-channels a:hover img,
+.hm-channels a:hover b {
+  transform: scale(1.08);
+}
+.hm-channels a:hover .hm-face::before {
+  animation-duration: 1.2s;
+}
+.hm-name {
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+.home .hm-section:last-child {
+  padding-bottom: 80px;
+}
+@media (max-width: 800px) {
+  .hm-grid,
+  .hm-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

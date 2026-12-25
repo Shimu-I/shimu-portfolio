@@ -6912,55 +6912,6 @@ body {
   box-shadow: none;
 }
 
-/* Home, until it gets its own design */
-.simple {
-  padding-top: 40px;
-  padding-bottom: 40px;
-}
-.simple h1 {
-  font-family: "DM Serif Display", serif;
-  font-weight: 400;
-  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-  margin-bottom: 12px;
-}
-.simple h2 {
-  font-family: "DM Serif Display", serif;
-  font-weight: 400;
-  font-size: 1.6rem;
-  color: var(--emerald);
-  margin-bottom: 8px;
-}
-.simple section {
-  padding: 22px 26px;
-  margin: 18px 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--card-shadow);
-}
-.simple li {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
-}
-.simple li:last-child {
-  border: 0;
-}
-.simple a {
-  color: var(--emerald);
-}
-.simple .tag {
-  display: inline-block;
-  margin-bottom: 10px;
-  padding: 4px 14px;
-  border-radius: 99px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--emerald);
-  border: 1px solid var(--border2);
-}
-
 /* Headings use DM Serif Display, which has no bold: never fake one */
 html {
   font-synthesis-weight: none;
