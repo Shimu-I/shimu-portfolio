@@ -287,11 +287,6 @@
   color: var(--hm-blue);
   font-weight: 700;
 }
-.hm-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
 /* tool logos, each on a white tile so every colour shows */
 .tk-head {
   display: flex;
@@ -481,36 +476,186 @@
   width: 34px;
   height: 34px;
 }
-/* achievement cards turn over on hover, tap or keyboard focus */
-.hm-flip {
-  perspective: 900px;
+/* achievements: a light circles each logo; details wait for the pointer */
+.home {
+  --ac-ring: #ffc65c;
+  --ac-spark: #fffbe8;
+  --ac-quiet: #929dd4;
 }
-.hm-flip > div {
-  display: grid;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.6s;
+[data-theme="light"] .home {
+  --ac-ring: #c26a00;
+  --ac-spark: #e88a00;
+  --ac-quiet: #33437a;
 }
-.hm-flip:hover > div,
-.hm-flip:focus > div {
-  transform: rotateY(180deg);
+.ac-paints {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
-.hm-flip .hm-card {
-  grid-area: 1 / 1;
-  min-height: 170px;
+.ac-list {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 24px;
+}
+.ac-item {
+  flex: 0 1 calc((100% - 48px) / 3);
   text-align: center;
-  backface-visibility: hidden;
+}
+.ac-main {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  cursor: pointer;
+}
+.ac-logo {
+  display: block;
+  width: min(100%, 140px);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ac-logo:focus-visible {
+  outline: 2px solid var(--hm-blue);
+  outline-offset: 4px;
+  border-radius: var(--radius-btn);
+}
+.ac-logo svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.ac-art {
+  transform-origin: 468px 400px;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ac-open .ac-art {
+  transform: scale(1.07);
+}
+.ac-track,
+.ac-trail,
+.ac-comet > path {
+  fill: none;
+  stroke: var(--ac-ring);
+  stroke-width: 6;
+}
+.ac-track {
+  stroke: url(#ac-ends);
+  opacity: 0.8;
+}
+.ac-haze {
+  stroke-width: 20;
+  opacity: 0.22;
+}
+.ac-ends {
+  stop-color: var(--ac-ring);
+}
+.ac-ends stop {
+  stop-color: inherit;
+}
+.ac-trail {
+  opacity: 0.55;
+}
+.ac-comet > path {
+  stroke-width: 9;
+  opacity: 0.45;
+  animation: ac-tail 5s linear infinite;
+}
+.ac-spark,
+.ac-star {
+  fill: var(--ac-spark);
+}
+.ac-spark {
+  offset-rotate: 0deg;
+  animation: ac-spark 5s linear infinite;
+}
+/* the second light is half a turn behind */
+.ac-comet.ac-second > * {
+  animation-delay: -2.5s;
+}
+.ac-dust {
+  fill: var(--ac-ring);
+  animation: ac-dust 2.6s ease-in-out infinite alternate;
+}
+@keyframes ac-tail {
+  from {
+    stroke-dashoffset: var(--long);
+  }
+  to {
+    stroke-dashoffset: calc(var(--long) - 100px);
+  }
+}
+@keyframes ac-spark {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes ac-dust {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+.ac-item h3 {
+  margin-top: 10px;
+  /* px caps: the root font grows on big screens */
+  font-size: min(1.1rem, 19px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.ac-item h3 span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ac-quiet);
+  font-size: min(0.95rem, 16px);
+  font-weight: 400;
+}
+.ac-more {
+  max-width: 320px;
+  min-height: 5.4em;
+  margin: 0 auto;
+  padding-top: 12px;
+  color: var(--hm-mute);
+  font-size: min(0.95rem, 16px);
+  text-wrap: balance;
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    transform 0.35s ease-out;
+}
+.ac-open .ac-more {
+  opacity: 1;
   transform: none;
+  pointer-events: auto;
 }
-.hm-front > span {
-  font-size: 1.6rem;
-}
-.hm-flip .hm-back {
-  transform: rotateY(180deg);
+/* on a phone the logos share a row and the details go under them all */
+@media (max-width: 760px) {
+  .ac-list {
+    gap: 20px 10px;
+    padding-bottom: 110px;
+  }
+  .ac-item {
+    flex: 0 1 calc((100% - 20px) / 3);
+  }
+  .ac-item h3 {
+    font-size: 15px;
+  }
+  .ac-item h3 span {
+    font-size: 14px;
+  }
+  .ac-more {
+    position: absolute;
+    inset: auto 0 0;
+    height: 100px;
+    min-height: 0;
+  }
 }
 .hm-reference + .hm-reference {
   margin-top: 20px;
@@ -1012,11 +1157,6 @@
 }
 .home .hm-section:last-child {
   padding-bottom: 80px;
-}
-@media (max-width: 800px) {
-  .hm-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 900px) {
   .hm-yt {

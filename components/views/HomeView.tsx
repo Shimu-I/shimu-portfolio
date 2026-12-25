@@ -1,6 +1,7 @@
 import HomeHero from "@/components/views/HomeHero";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { Hero } from "@/lib/hero";
+import Achievements from "@/components/Achievements";
 import Channels from "@/components/Channels";
 import Education from "@/components/Education";
 import Journey from "@/components/Journey";
@@ -44,27 +45,7 @@ export default function HomeView({
     ),
     tools: home.tools.length > 0 && <Toolkit home={home} />,
     achievements: home.achievements.length > 0 && (
-      <ul className="hm-grid">
-        {home.achievements.map((a, i) => (
-          <li
-            key={i}
-            className="hm-flip"
-            tabIndex={0}
-            data-drag={`achievements:${i}`}
-            {...shaped(a.shape)}
-          >
-            <div>
-              <div className="hm-card hm-front">
-                <span aria-hidden="true">{a.icon}</span>
-                <h3>{a.title}</h3>
-              </div>
-              <div className="hm-card hm-back">
-                <p>{a.detail}</p>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <Achievements entries={home.achievements} />
     ),
     reference:
       home.references.length > 0 &&
