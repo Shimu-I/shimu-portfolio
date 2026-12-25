@@ -7579,3 +7579,20 @@ body footer[role="contentinfo"] :is(h5, .footer-brand-logo span) {
 body footer[role="contentinfo"] a:hover {
   color: #9fe8ff;
 }
+
+/* pages ease in; "top" rather than "transform" keeps fixed backgrounds still */
+@media (prefers-reduced-motion: no-preference) {
+  .page-in:not(:has(.cms)) {
+    position: relative;
+    animation: page-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    top: 22px;
+  }
+  to {
+    top: 0;
+  }
+}

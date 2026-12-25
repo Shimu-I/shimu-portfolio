@@ -217,3 +217,21 @@ test("opens dark, even if light was chosen on an earlier visit", async ({
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
+
+test("eases each page in, unless less motion is asked for", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Contact" }).first().click();
+  await expect(page).toHaveURL(/contact/);
+  const view = page.locator(".page-in");
+  await expect(view).toHaveCSS("animation-name", "page-in");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(view).toHaveCSS("animation-name", "none");
+});
+
+test("leaves the Contact page without breaking", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByRole("link", { name: "Home" }).first().click();
+  await expect(page.locator(".hm-hero")).toBeVisible();
+});
