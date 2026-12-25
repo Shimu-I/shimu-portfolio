@@ -22,7 +22,7 @@ test("edits the hero: preview, draft, publish", async ({ page }) => {
     .dragTo(page.getByLabel("Text of button 1"));
   await expect(page.getByLabel("Text of button 1")).toHaveValue("Download CV");
   await expect(site.locator(".hm-actions a").first()).toHaveText("Download CV");
-  await page.getByLabel("Snow falls on the home page").uncheck();
+  await page.getByLabel("Snow falls on every page").uncheck();
   await expect(site.locator(".hm-snow")).toHaveCount(0);
 
   const home = async (name: string) => {

@@ -201,6 +201,10 @@ test("turns the falling snow off and on, and remembers it", async ({
   await expect(snow).toBeHidden();
   await button.click();
   await expect(snow).toBeVisible();
+  // the same snow and button on the other pages
+  await page.getByRole("link", { name: "Contact" }).first().click();
+  await expect(snow).toHaveCount(1);
+  await expect(button).toBeVisible();
 });
 
 test("stays dark when the browser has to redraw the page", async ({ page }) => {
@@ -233,7 +237,7 @@ test("opens dark, even if light was chosen on an earlier visit", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("cross-fades between pages and keeps the menu bar still", async ({
+test("changes pages with stardust and keeps the menu bar still", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -250,6 +254,14 @@ test("cross-fades between pages and keeps the menu bar still", async ({
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toHaveCSS("view-transition-name", "site-nav");
+  // the stars stay where they are from one page to the next
+  const sky = await page.locator(".ct-sky canvas").elementHandle();
+  await page.getByRole("link", { name: "Projects" }).first().click();
+  await expect(page).toHaveURL(/projects/);
+  // the particles gather, then clear away
+  await expect(page.locator("canvas.stardust")).toBeAttached();
+  await expect(page.locator("canvas.stardust")).not.toBeAttached();
+  expect(await sky!.evaluate((c) => c.isConnected)).toBe(true);
 });
 
 test("leaves the Contact page without breaking", async ({ page }) => {

@@ -1,6 +1,5 @@
 "use client";
-import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
-import { makeNeuralCT } from "@/lib/neural";
+import type { PointerEvent, ReactNode } from "react";
 
 type Props = {
   id: string;
@@ -21,7 +20,7 @@ function moveGlow(e: PointerEvent<HTMLDivElement>) {
   });
 }
 
-// The shared layout of every page: constellation header, then the content.
+// The shared layout of every page: the heading, then the content.
 export default function Page({
   id,
   tag,
@@ -30,15 +29,9 @@ export default function Page({
   actions,
   children,
 }: Props) {
-  const sky = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const pageId = `page-${id}`;
-  useEffect(() => makeNeuralCT(canvas.current, sky.current, pageId), [pageId]);
   return (
     <div className="page active ct-page" id={pageId} onPointerMove={moveGlow}>
-      <div className="ct-sky" ref={sky} aria-hidden="true">
-        <canvas className="ct-neural" ref={canvas} />
-      </div>
       <div className="ct">
         <div className="ct-hero">
           <div className="ct-hin">
