@@ -48,6 +48,10 @@ test("edits the hero: preview, draft, publish", async ({ page }) => {
   // put it back for the tests that follow
   await page.goto("/admin/hero");
   await page.getByRole("button", { name: "Use this version" }).first().click();
+  // wait for the old version to reach the form before publishing it
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Jasmin Sultana",
+  );
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByRole("status")).toContainText("Published");
   await home("Jasmin Sultana");
