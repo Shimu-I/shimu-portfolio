@@ -84,8 +84,10 @@ export const collections = {
         label: "Category",
         kind: "choice",
         options: [
-          "AI & Machine Learning",
+          "Machine Learning",
           "Data Science",
+          "Python",
+          "AI & LLMs",
           "Research",
           "Development",
         ],

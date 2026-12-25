@@ -102,16 +102,21 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
   await expect(window).toHaveCount(0);
 });
 
-test("shows certificate frames with filters and a list view", async ({
+test("shows certificate frames as a gallery or a directory", async ({
   page,
 }) => {
   await page.goto("/certificates");
   const cards = page.locator(".ce-card");
-  await expect(cards).toHaveCount(4);
-  await page.getByRole("button", { name: "Research", exact: true }).click();
+  await expect(cards).toHaveCount(6);
+  await page.getByRole("button", { name: "Python", exact: true }).click();
   await expect(cards).toHaveCount(1);
-  await page.getByRole("button", { name: "List" }).click();
-  await expect(page.locator(".ce-grid")).toHaveClass(/ce-list/);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: "Directory" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Learning, documented." }),
+  ).toBeVisible();
+  await expect(page.locator(".ce-group")).toHaveCount(4);
+  await expect(cards).toHaveCount(6);
 });
 
 test("filters the tools by group and by search", async ({ page }) => {
