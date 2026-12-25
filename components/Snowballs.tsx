@@ -1,17 +1,33 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
+  clearSnow,
   drop,
-  driftPath,
+  freshSnow,
   lift,
+  lump,
   maxRadius,
   restingHeights,
+  snowAgain,
   snowHeight,
+  snowPath,
   type Ball,
   type Stack,
 } from "@/lib/snowballs";
 
-type View = { width: number; stacks: Stack[]; held: Ball | null };
+type Crumb = { x: number; y: number; r: number; dx: number; fall: number };
+type Point = { x: number; y: number };
+type View = {
+  width: number;
+  snow: number[];
+  stacks: Stack[];
+  held: Ball | null;
+  crumbs: Crumb[];
+  gaze: Point;
+};
+
+// how far a snowman turns to what it looks at, -1 to 1
+const turn = (d: number) => Math.max(-1, Math.min(1, d / 90));
 
 // Twigs for arms, on the ball under the head.
 function Arms({ r }: { r: number }) {
@@ -20,106 +36,187 @@ function Arms({ r }: { r: number }) {
       className="snowman-part"
       fill="none"
       stroke="#b48d6f"
-      strokeWidth="1.6"
+      strokeWidth="1.700"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
       {[-1, 1].map((side) => (
         <path
           key={side}
-          transform={`scale(${side} 1) translate(${r * 0.85} -2)`}
-          d="M0 0l7-6M4.500 -3.800l.5-4.700M4.500-3.800l4.500 .3"
+          transform={`scale(${side} 1) translate(${r * 0.85} -1)`}
+          d="M0 0c3 0 4.500-2 6-4.500M6-4.500l-.3-3.500M6-4.500l3-2"
         />
       ))}
     </g>
   );
 }
 
-function Face({ r }: { r: number }) {
+// Eyes and a carrot. The face turns to the pointer.
+function Face({ ball, gaze }: { ball: Ball; gaze: Point }) {
+  const x = turn(gaze.x - ball.x);
+  const y = turn(ball.y - gaze.y);
   return (
-    <g className="snowman-part" transform={`scale(${r / 13})`}>
-      <circle cx="-3" cy="-3" r="1.700" fill="#1d2233" />
-      <circle cx="6" cy="-3" r="1.700" fill="#1d2233" />
+    <g className="snowman-part" transform={`scale(${ball.r / 13})`}>
+      <g transform={`translate(${x * 4} ${y * 1.5})`}>
+        <circle cx="-3.800" cy="-3.500" r="1.600" fill="#2b2f3a" />
+        <circle cx="3.800" cy="-3.500" r="1.600" fill="#2b2f3a" />
+        <path
+          d={`M${x * 1.5} .8l${x * 7.5 || 0.01} ${y * 2.5}`}
+          stroke="#e2704a"
+          strokeWidth="3.200"
+          strokeLinecap="round"
+        />
+      </g>
+    </g>
+  );
+}
+
+// Only a snowman of three gets one.
+function Scarf({ r }: { r: number }) {
+  return (
+    <g
+      className="snowman-part"
+      transform={`translate(0 ${r * 0.78}) scale(${r / 13})`}
+    >
+      <path d="M3 1l5.500-.8 2.500 11-5 1z" fill="#c95a3a" />
       <path
-        d="M1 .5c3.500-.6 8 .2 12 2-4 1.500-8.500 1.800-12 1.200-1.800-.3-1.800-3 0-3.200z"
-        fill="#e8794f"
+        d="M-10.500-2.800c6 2.300 15 2.300 21 0l.8 4.300c-6.500 2.600-16 2.600-22.600 0z"
+        fill="#e2704a"
       />
     </g>
   );
 }
 
 function Snowball({ ball }: { ball: Ball }) {
-  const { r } = ball;
   return (
     <>
-      <circle r={r} fill="url(#snowball)" />
-      {/* faint dents, so that it is seen to roll */}
-      <g
-        transform={`rotate(${ball.angle}) scale(${r / 13})`}
-        fill="#b9c8de"
-        opacity="0.55"
-      >
-        <circle cx="-6" cy="-4" r="1.200" />
-        <circle cx="5" cy="-7" r="0.900" />
-        <circle cx="7" cy="5" r="1.300" />
-        <circle cx="-3" cy="8" r="1" />
+      <g transform={`rotate(${ball.angle}) scale(${ball.r})`}>
+        <path d={lump(ball.id)} fill="#eef3fa" />
       </g>
+      <circle r={ball.r * 0.97} fill="url(#snowball)" />
       {/* easier to take hold of with a finger */}
-      <circle r={r + 5} fill="transparent" />
+      <circle r={ball.r + 4} fill="transparent" />
     </>
   );
 }
 
 // Snow that can be played with. Press it and move along to roll a snowball,
-// then put balls on top of each other: two or three make a snowman.
+// then put balls on top of each other: two or three make a snowman. Passing
+// through the snow without pressing brushes it away; it snows back slowly.
 export default function Snowballs() {
   const ref = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<View>({ width: 0, stacks: [], held: null });
+  const [view, setView] = useState<View>(() => ({
+    width: 0,
+    snow: freshSnow(),
+    stacks: [],
+    held: null,
+    crumbs: [],
+    gaze: { x: 0, y: 0 },
+  }));
 
   useEffect(() => {
     const box = ref.current!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const snow = freshSnow();
     let width = box.clientWidth;
     let stacks: Stack[] = [];
+    let crumbs: Crumb[] = [];
     let held: Ball | null = null;
+    let released = false; // let go, but still catching up with the pointer
     let pointer = 0; // the finger or mouse that holds the ball
-    let moved = 0;
+    let target: Point = { x: 0, y: 0 };
+    let gaze: Point = { x: 0, y: 0 };
+    let passed: Point | null = null; // where the mouse last was
+    let owed = 0; // snow taken since the last crumb
     let frame = 0;
     let lastId = 0;
 
-    const make = (x: number, r: number): Ball => ({
-      id: ++lastId,
-      x,
-      y: snowHeight(x / width) - 3 + r,
-      r,
-      grow: r,
-      fall: 0,
-      angle: 0,
-    });
+    const ground = (x: number) => snowHeight(snow, x, width);
     const show = () =>
       setView({
         width,
+        snow: [...snow],
         stacks: stacks.map((s) => s.map((b) => ({ ...b }))),
         held: held && { ...held },
+        crumbs: crumbs.map((c) => ({ ...c })),
+        gaze: { ...gaze },
       });
+
+    const crumble = (x: number, y: number, way: number) => {
+      if (still || crumbs.length > 30) return;
+      crumbs.push({
+        x: x + (Math.random() - 0.5) * 8,
+        y,
+        r: 0.8 + Math.random() * 1.4,
+        dx: way * Math.random() * 1.5 + (Math.random() - 0.5),
+        fall: -1 - Math.random() * 1.8,
+      });
+    };
+    // takes snow away, and lets some of it fly off
+    const take = (from: number, to: number, reach: number) => {
+      const got = clearSnow(
+        snow,
+        Math.min(from, to) - reach,
+        Math.max(from, to) + reach,
+        width,
+      );
+      owed += got;
+      while (owed > 180) {
+        owed -= 180;
+        crumble(from + Math.random() * (to - from), 8, Math.sign(to - from));
+      }
+      return got;
+    };
+
+    // the held ball follows the pointer: through the snow, or in the air
+    const follow = (b: Ball) => {
+      const pull = still ? 1 : 0.35;
+      const x = b.x + (target.x - b.x) * pull;
+      const dx = x - b.x;
+      if (target.y < ground(x) + b.r * 0.8) {
+        // it grows by the snow it picks up; a full-grown ball rolls on top
+        if (b.r < maxRadius) {
+          const got = take(b.x, x, b.r * 0.6);
+          b.r = Math.min(maxRadius, Math.sqrt(b.r ** 2 + got * 0.13));
+        }
+        b.angle += (dx / b.r) * 57.3;
+        const y = ground(x) - 2 + b.r;
+        b.y += (y - b.y) * (still ? 1 : 0.5);
+      } else b.y += (target.y - b.y) * pull;
+      b.x = x;
+      return Math.hypot(target.x - b.x, dx) > 0.5;
+    };
+    const letGo = (b: Ball) => {
+      held = null;
+      released = false;
+      // too little snow for a ball: it falls apart
+      if (b.r < 5) for (let i = 0; i < 4; i++) crumble(b.x, b.y, 0);
+      else stacks = drop(stacks, b, width);
+    };
 
     // moves everything one step; says whether anything is still moving
     const step = () => {
       let busy = false;
+      if (held) {
+        busy = follow(held);
+        if (released && !busy) letGo(held);
+        busy = true;
+      }
       for (const stack of stacks) {
-        for (const b of stack) {
-          if (Math.abs(b.grow - b.r) > 0.1) {
-            b.r += (b.grow - b.r) * 0.2;
-            busy = true;
-          } else b.r = b.grow;
-        }
-        restingHeights(stack, width).forEach((rest, i) => {
+        restingHeights(stack, ground(stack[0].x)).forEach((rest, i) => {
           const b = stack[i];
-          if (still || (b.y <= rest && b.fall >= 0)) {
-            // a small bounce after a real fall
-            b.fall = !still && b.fall > 2 ? -b.fall * 0.3 : 0;
+          if (b.squash > 0.02) {
+            b.squash *= 0.85;
+            busy = true;
+          } else b.squash = 0;
+          if (still || b.y <= rest) {
+            if (!still && b.fall > 1.5) {
+              // everything under it gives way a little too
+              for (const under of stack.slice(0, i + 1)) under.squash = 1;
+              busy = true;
+            }
+            b.fall = 0;
             b.y = rest;
-            if (b.fall) busy = true;
             return;
           }
           b.fall += 0.5;
@@ -127,6 +224,21 @@ export default function Snowballs() {
           busy = true;
         });
       }
+      crumbs = crumbs.filter((c) => {
+        c.fall += 0.18;
+        c.x += c.dx;
+        c.y -= c.fall;
+        return c.fall < 0 || c.y > ground(c.x);
+      });
+      if (crumbs.length) busy = true;
+      if (stacks.some((s) => s.length > 1)) {
+        const to = held ?? target;
+        const dx = to.x - gaze.x;
+        const dy = to.y - gaze.y;
+        gaze.x += dx * (still ? 1 : 0.15);
+        gaze.y += dy * (still ? 1 : 0.15);
+        if (Math.hypot(dx, dy) > 1) busy = true;
+      } else gaze = { ...target };
       return busy;
     };
     const loop = () => {
@@ -138,21 +250,27 @@ export default function Snowballs() {
       if (!frame) frame = requestAnimationFrame(loop);
     };
 
+    const place = (e: PointerEvent): Point => {
+      const area = box.getBoundingClientRect();
+      const x = Math.min(width, Math.max(0, e.clientX - area.left));
+      return { x, y: Math.min(area.height - 10, area.bottom - e.clientY) };
+    };
     const down = (e: PointerEvent) => {
       if (held || e.button) return;
-      const target = e.target as Element;
-      const id = Number(
-        target.closest("[data-ball]")?.getAttribute("data-ball"),
-      );
+      const at = e.target as Element;
+      const id = Number(at.closest("[data-ball]")?.getAttribute("data-ball"));
       const found = stacks.flat().find((b) => b.id === id);
-      if (!found && !target.closest(".footer-snow-ground")) return;
+      if (!found && !at.closest(".footer-snow-ground")) return;
       e.preventDefault(); // no text selection while dragging
-      moved = 0;
       pointer = e.pointerId;
+      target = place(e);
       if (found) {
-        held = { ...found, fall: 0 };
+        held = { ...found, fall: 0, squash: 0 };
         stacks = lift(stacks, id);
-      } else held = make(e.clientX - box.getBoundingClientRect().left, 5);
+      } else {
+        const { x } = target;
+        held = { id: ++lastId, x, y: 6, r: 4, fall: 0, angle: 0, squash: 0 };
+      }
       run();
     };
     // a finger on the snow or a ball must not scroll the page
@@ -161,55 +279,52 @@ export default function Snowballs() {
         e.preventDefault();
     };
     const move = (e: PointerEvent) => {
-      if (!held || e.pointerId !== pointer) return;
-      const area = box.getBoundingClientRect();
-      const x = Math.min(
-        width - held.r,
-        Math.max(held.r, e.clientX - area.left),
-      );
-      const ground = snowHeight(x / width) - 3 + held.r;
-      const y = Math.min(area.height - held.r, area.bottom - e.clientY);
-      const dx = x - held.x;
-      moved += Math.abs(dx) + Math.abs(e.movementY);
-      if (y <= ground + 6) {
-        // rolling through the snow makes it bigger
-        held.r = held.grow = Math.max(
-          held.r,
-          Math.min(maxRadius, held.r + Math.abs(dx) * 0.06),
-        );
-        held.angle += (dx / held.r) * 57.3;
-        held.y = snowHeight(x / width) - 3 + held.r;
-      } else held.y = y;
-      held.x = x;
-      run();
+      if (held) {
+        if (e.pointerId !== pointer || released) return;
+        target = place(e);
+        target.x = Math.min(width - held.r, Math.max(held.r, target.x));
+        run();
+        return;
+      }
+      if (!width || box.getBoundingClientRect().top > innerHeight) {
+        passed = null;
+        return;
+      }
+      const now = place(e);
+      if (
+        e.pointerType === "mouse" &&
+        now.y >= 0 &&
+        now.y < ground(now.x) &&
+        take(passed && passed.y < 24 ? passed.x : now.x, now.x, 3)
+      )
+        run();
+      passed = target = now;
+      if (stacks.some((s) => s.length > 1)) run();
     };
     const up = (e: PointerEvent) => {
-      if (!held || e.pointerId !== pointer) return;
-      // a plain click on the snow gives a ready ball
-      if (moved < 4 && held.r < 8) held.grow = 8 + Math.random() * 4;
-      stacks = drop(stacks, held, width);
-      held = null;
+      if (!held || e.pointerId !== pointer || released) return;
+      // a plain click scoops up the snow around it
+      if (held.r < 5) {
+        const got = take(held.x, held.x, 16);
+        held.r = Math.sqrt(held.r ** 2 + got * 0.13);
+      }
+      released = true;
+      passed = null;
       run();
     };
 
     const resized = new ResizeObserver(() => {
       const now = box.clientWidth;
       if (!now) return;
-      if (!width || !stacks.length) {
-        width = now;
-        // three loose balls to start with
-        stacks = [
-          [make(now * 0.42, 13)],
-          [make(now * 0.42 + 48, 10)],
-          [make(now * 0.42 + 86, 8)],
-        ];
-      } else if (now !== width) {
-        for (const b of stacks.flat()) b.x *= now / width;
-        width = now;
-      }
+      for (const b of stacks.flat()) b.x *= now / (width || now);
+      width = now;
       run();
     });
     resized.observe(box);
+    const snowing = setInterval(() => {
+      if (document.hidden || held || !width) return;
+      if (snowAgain(snow, stacks, 0.2, width)) run();
+    }, 500);
     box.addEventListener("pointerdown", down);
     box.addEventListener("touchstart", touch, { passive: false });
     addEventListener("pointermove", move);
@@ -217,6 +332,7 @@ export default function Snowballs() {
     addEventListener("pointercancel", up);
     return () => {
       cancelAnimationFrame(frame);
+      clearInterval(snowing);
       resized.disconnect();
       box.removeEventListener("pointerdown", down);
       box.removeEventListener("touchstart", touch);
@@ -226,22 +342,20 @@ export default function Snowballs() {
     };
   }, []);
 
-  const { stacks, held } = view;
+  const { snow, stacks, held, crumbs, gaze } = view;
+  const width = view.width || 1200;
   return (
     <div
       ref={ref}
       className={held ? "footer-balls holding" : "footer-balls"}
       aria-hidden="true"
     >
-      <div
-        className="footer-snow-ground"
-        title="Roll a snowball, then stack 2 or 3 into a snowman"
-      />
+      <div className="footer-snow-ground" />
       <svg className="footer-balls-art">
         <defs>
-          <radialGradient id="snowball" cx="0.4" cy="0.3" r="0.8">
-            <stop offset="0.45" stopColor="#f7f9fc" />
-            <stop offset="1" stopColor="#c3d0e4" />
+          <radialGradient id="snowball" cx="0.38" cy="0.3" r="0.85">
+            <stop offset="0.5" stopColor="#f6f9fd" />
+            <stop offset="1" stopColor="#cdd9ea" />
           </radialGradient>
         </defs>
         {[...stacks, ...(held ? [[held]] : [])].map((stack) => (
@@ -250,28 +364,60 @@ export default function Snowballs() {
               <g
                 key={b.id}
                 data-ball={b.id}
-                style={{ transform: `translate(${b.x}px, ${-b.y}px)` }}
+                style={{
+                  transform: `translate(${b.x}px, ${-b.y}px) scale(${1 + b.squash * 0.1}, ${1 - b.squash * 0.1})`,
+                }}
               >
                 {stack.length > 1 && i === stack.length - 2 && <Arms r={b.r} />}
                 <Snowball ball={b} />
-                {stack.length > 1 && i === stack.length - 1 && <Face r={b.r} />}
+                {stack.length > 1 && i === stack.length - 1 && (
+                  <>
+                    {stack.length === 3 && <Scarf r={b.r} />}
+                    <Face ball={b} gaze={gaze} />
+                  </>
+                )}
               </g>
             ))}
           </g>
         ))}
+        <g fill="#f3f7fc">
+          {crumbs.map((c, i) => (
+            <circle key={i} cx={c.x} cy={-c.y} r={c.r} />
+          ))}
+        </g>
       </svg>
       <svg
         className="footer-drift"
-        viewBox="0 0 100 20"
+        viewBox={`0 0 ${width} 20`}
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id="drift" x2="0" y2="1">
+          <linearGradient
+            id="drift"
+            gradientUnits="userSpaceOnUse"
+            x2="0"
+            y2="20"
+          >
             <stop offset="0.3" stopColor="#f5f8fc" />
-            <stop offset="1" stopColor="#cbd8ea" />
+            <stop offset="1" stopColor="#d3deed" />
           </linearGradient>
+          <pattern
+            id="grain"
+            width="67"
+            height="20"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M4 9v2M9 14v1M13 11v2M19 16v2M22 9v1M27 13v2M33 10v1M36 17v1M41 12v2M46 15v1M50 9v2M54 14v2M59 11v1M63 16v2"
+              stroke="#b4c3da"
+              strokeWidth="1"
+              strokeLinecap="round"
+              opacity="0.6"
+            />
+          </pattern>
         </defs>
-        <path d={driftPath} fill="url(#drift)" />
+        <path d={snowPath(snow, width)} fill="url(#drift)" />
+        <path d={snowPath(snow, width)} fill="url(#grain)" />
       </svg>
     </div>
   );

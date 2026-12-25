@@ -6,9 +6,9 @@ export type Ball = {
   x: number;
   y: number; // height of the middle
   r: number;
-  grow: number; // the size it is growing to
   fall: number; // px per frame, downwards
   angle: number;
+  squash: number; // 1 right after landing, then back to 0
 };
 // Balls standing on each other, the lowest first.
 export type Stack = Ball[];
@@ -17,58 +17,112 @@ export const maxStack = 3;
 export const maxRadius = 13;
 const maxBalls = 15;
 
-// [how far along the footer, 0 to 1; height of the snow there]
-const heights = [
-  [0, 13],
-  [0.05, 14],
-  [0.2, 8],
-  [0.35, 6],
-  [0.62, 6.5],
-  [0.76, 9],
-  [0.89, 11],
-  [0.95, 17],
-  [1, 16],
-];
+// The snow is a row of columns, spread over the width of the footer.
+export const columns = 320;
+const thin = 2; // what stays behind where snow was taken away
+const packed = 5; // no deeper than this around a ball
 
-export function snowHeight(at: number) {
-  const t = Math.min(1, Math.max(0, at));
-  const i = Math.max(
-    1,
-    heights.findIndex(([x]) => x >= t),
-  );
-  const [x0, h0] = heights[i - 1];
-  const [x1, h1] = heights[i];
-  const s = (t - x0) / (x1 - x0);
-  return h0 + (h1 - h0) * s * s * (3 - 2 * s);
+// how high the snow lies when nobody has touched it: gentle waves
+const untouched = Array.from({ length: columns }, (_, i) => {
+  const t = i / (columns - 1);
+  return 13.5 + 1.3 * Math.sin(t * 9 + 1) + 0.9 * Math.sin(t * 22 + 2);
+});
+export const freshSnow = () => [...untouched];
+
+const column = (x: number, width: number) =>
+  Math.min(columns - 1, Math.max(0, Math.round((x / width) * (columns - 1))));
+
+export function snowHeight(snow: number[], x: number, width: number) {
+  return snow[column(x, width)];
 }
 
-// the outline of the snow, in a 100 by 20 box
-export const driftPath =
-  "M0 20" +
-  Array.from({ length: 101 }, (_, x) => {
-    const y = 20 - snowHeight(x / 100);
-    return `L${x} ${y.toFixed(2)}`;
-  }).join("") +
-  "V20z";
+// Takes the snow between two places away and returns how much it was, in
+// square px. What is left has soft edges.
+export function clearSnow(
+  snow: number[],
+  from: number,
+  to: number,
+  width: number,
+) {
+  const px = width / (columns - 1);
+  const edge = 9;
+  let taken = 0;
+  const first = column(from - edge, width);
+  const last = column(to + edge, width);
+  for (let i = first; i <= last; i++) {
+    const out = Math.max(0, from - i * px, i * px - to) / edge;
+    const left = Math.max(thin, untouched[i] * Math.min(1, out) ** 2);
+    if (snow[i] > left) {
+      taken += (snow[i] - left) * px;
+      snow[i] = left;
+    }
+  }
+  return taken;
+}
+
+// New snow slowly covers what was cleared. Says whether anything changed.
+export function snowAgain(
+  snow: number[],
+  stacks: Stack[],
+  amount: number,
+  width: number,
+) {
+  let changed = false;
+  for (let i = 0; i < columns; i++) {
+    const x = (i / (columns - 1)) * width;
+    const near = stacks.some((s) => Math.abs(s[0].x - x) < s[0].r + 2);
+    const full = near ? Math.min(packed, untouched[i]) : untouched[i];
+    if (snow[i] >= full) continue;
+    snow[i] = Math.min(full, snow[i] + amount);
+    changed = true;
+  }
+  return changed;
+}
+
+// the outline of the snow in a box as wide as the footer and 20 high
+export function snowPath(snow: number[], width: number) {
+  const px = width / (columns - 1);
+  let path = "M0 20";
+  for (let i = 0; i < columns; i++) {
+    const before = snow[Math.max(0, i - 1)];
+    const after = snow[Math.min(columns - 1, i + 1)];
+    const height = (before + 2 * snow[i] + after) / 4;
+    path += `L${(i * px).toFixed(1)} ${(20 - height).toFixed(1)}`;
+  }
+  return path + "V20z";
+}
+
+// A slightly lumpy circle with radius 1; every ball has its own.
+export function lump(id: number) {
+  const points = Array.from({ length: 40 }, (_, i) => {
+    const a = (i * Math.PI) / 20;
+    const r =
+      1 + 0.035 * Math.sin(3 * a + id) + 0.025 * Math.sin(5 * a + 2 * id);
+    return `${(r * Math.cos(a)).toFixed(3)} ${(r * Math.sin(a)).toFixed(3)}`;
+  });
+  return `M${points.join("L")}z`;
+}
 
 // Where each ball of a stack comes to rest. They sink into each other a bit.
-export function restingHeights(stack: Stack, width: number) {
-  let top = snowHeight(stack[0].x / width) - 3;
+export function restingHeights(stack: Stack, ground: number) {
+  let top = ground - 2;
   return stack.map((b) => {
     const y = top + b.r;
-    top = y + b.r * 0.8;
+    top = y + b.r * 0.75;
     return y;
   });
 }
 
-// Puts a ball down: on the nearest stack within reach that has room, or else
-// on the snow, next to any full stack.
+// Puts a ball down: on the nearest stack under it that has room, or else on
+// the snow, next to anything in the way.
 export function drop(stacks: Stack[], ball: Ball, width: number): Stack[] {
   const gap = (s: Stack) => Math.abs(s[0].x - ball.x);
   const near = stacks
     .filter((s) => gap(s) < s[0].r + ball.r)
     .sort((a, b) => gap(a) - gap(b));
-  const open = near.find((s) => s.length < maxStack);
+  const open = near.find(
+    (s) => s.length < maxStack && ball.y > s[0].y + s[0].r * 0.6,
+  );
   if (open)
     return stacks.map((s) => (s === open ? [...s, { ...ball, x: s[0].x }] : s));
   let x = ball.x;

@@ -1,14 +1,23 @@
 import { expect, test } from "vitest";
-import { drop, lift, type Ball, type Stack } from "../../lib/snowballs";
+import {
+  clearSnow,
+  drop,
+  freshSnow,
+  lift,
+  snowAgain,
+  snowHeight,
+  type Ball,
+  type Stack,
+} from "../../lib/snowballs";
 
 const ball = (id: number, x: number): Ball => ({
   id,
   x,
-  y: 0,
+  y: id * 20,
   r: 10,
-  grow: 10,
   fall: 0,
   angle: 0,
+  squash: 0,
 });
 const ids = (stacks: Stack[]) => stacks.map((s) => s.map((b) => b.id));
 
@@ -28,4 +37,24 @@ test("a far ball stays loose, and too many melt but snowmen stay", () => {
   expect(stacks.flat()).toHaveLength(15);
   expect(ids(stacks)[0]).toEqual([1, 2]);
   expect(ids(stacks).at(-1)).toEqual([29]);
+});
+
+test("taken snow leaves a gap that fills up again", () => {
+  const snow = freshSnow();
+  const before = snowHeight(snow, 400, 800);
+  expect(clearSnow(snow, 380, 420, 800)).toBeGreaterThan(300);
+  expect(snowHeight(snow, 400, 800)).toBeLessThan(3);
+  expect(snowHeight(snow, 460, 800)).toBeGreaterThan(10);
+  expect(clearSnow(snow, 380, 420, 800)).toBe(0);
+  for (let i = 0; i < 100; i++) snowAgain(snow, [], 0.2, 800);
+  expect(snowHeight(snow, 400, 800)).toBe(before);
+  expect(snowAgain(snow, [], 0.2, 800)).toBe(false);
+});
+
+test("a ball rolled against another one stays beside it", () => {
+  const stacks = drop([], ball(1, 100), 800);
+  expect(ids(drop(stacks, { ...ball(2, 105), y: 20 }, 800))).toEqual([
+    [1],
+    [2],
+  ]);
 });

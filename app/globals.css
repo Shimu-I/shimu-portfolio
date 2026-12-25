@@ -7788,7 +7788,7 @@ body footer[role="contentinfo"] .footer-socials a {
   height: 20px;
 }
 .snowman-part {
-  animation: snowman-part 0.35s 0.15s ease-out both;
+  animation: snowman-part 0.3s 0.45s ease-out both;
 }
 @keyframes snowman-part {
   from {
