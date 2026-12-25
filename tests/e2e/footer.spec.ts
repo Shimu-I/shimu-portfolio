@@ -35,3 +35,19 @@ test("edits the footer: preview, draft, publish on every page", async ({
   await expect(page.getByRole("status")).toContainText("Published");
   await shows("Jasmin.");
 });
+
+test("snow lies in the Home footer only, and adds no height", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const snow = page.locator(".footer-snow");
+  await expect(snow).toBeVisible();
+  const height = (await footer.boundingBox())!.height;
+  await page.evaluate(() => (document.documentElement.dataset.snow = "off"));
+  await expect(snow).toBeHidden();
+  expect((await footer.boundingBox())!.height).toBe(height);
+  await page.goto("/projects");
+  await expect(footer).toBeVisible();
+  await expect(snow).toHaveCount(0);
+});

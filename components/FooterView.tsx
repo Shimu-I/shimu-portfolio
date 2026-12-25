@@ -1,12 +1,19 @@
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { links, socialIcons, type Footer } from "@/lib/footer";
 
 // The footer itself, shared by the live site and the admin preview.
-export default function FooterView({ footer }: { footer: Footer }) {
+export default function FooterView({
+  footer,
+  children,
+}: {
+  footer: Footer;
+  children?: ReactNode;
+}) {
   const { brand, text, columns, note, socials } = footer;
   return (
     <footer role="contentinfo">
+      {children}
       <div className="container">
         <div className="footer-grid">
           <div>
