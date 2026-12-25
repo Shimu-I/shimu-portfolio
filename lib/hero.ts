@@ -2,6 +2,16 @@ import { cleanShape } from "./shape";
 
 // What the top of the Home page shows. Edited at /admin/hero.
 export const icons = {
+  brain:
+    "M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8 4 4 0 0 0 .5 6.6A4 4 0 1 0 12 18zM12 5a3 3 0 1 1 6 .1 4 4 0 0 1 2.5 5.8 4 4 0 0 1-.5 6.6A4 4 0 1 1 12 18zM15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4",
+  "neural net":
+    "M2 6.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M2 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 20a2 2 0 1 0 4 0 2 2 0 1 0-4 0M18 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 6l4-1.5M5.6 7.7l4.8 3.3M5.6 16.3l4.8-3.3M6 18l4 1.5M13.6 5.2l4.8 5.4M14 12h4M13.6 18.8l4.8-5.4",
+  language:
+    "M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-6 4V5a1 1 0 0 1 1-1zM8 8.5h8M8 12.5h5",
+  vision:
+    "M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3M5.5 12s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4zM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z",
+  "data search":
+    "M3 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM3 6v12c0 1.5 2.7 2.7 6.3 3M19 6v4M3 12c0 1.4 2.3 2.5 5.5 2.9M15.5 13a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM18 19l3 3",
   chip: "M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
   network:
     "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v6M12 15v6M4.2 7.5l5.2 3M14.6 13.5l5.2 3M4.2 16.5l5.2-3M14.6 10.5l5.2-3",
@@ -58,11 +68,11 @@ export const defaultHero: Hero = {
   intro:
     "I explore and build intelligent systems through **Machine Learning**, **Deep Learning**, and **Artificial Intelligence**. Driven by curiosity, I experiment with data, models, and emerging technologies to turn ideas into practical solutions.",
   chips: [
-    { name: "Machine Learning", icon: "chip" },
-    { name: "Deep Learning", icon: "network" },
-    { name: "NLP & LLMs", icon: "chat" },
-    { name: "Computer Vision", icon: "camera" },
-    { name: "RAG & AI Systems", icon: "rocket" },
+    { name: "Machine Learning", icon: "brain" },
+    { name: "Deep Learning", icon: "neural net" },
+    { name: "NLP & LLMs", icon: "language" },
+    { name: "Computer Vision", icon: "vision" },
+    { name: "RAG & AI Systems", icon: "data search" },
   ],
   buttons: [
     { text: "View Projects ↗", link: "/projects", style: "filled" },
