@@ -9,7 +9,7 @@ export default async function Login() {
     <div className="cms cms-login">
       <div className="cms-panel">
         <h1>
-          Site <em>admin</em>
+          Site <em>Admin</em>
         </h1>
         <p>Sign in to edit your portfolio.</p>
         <LoginForm />

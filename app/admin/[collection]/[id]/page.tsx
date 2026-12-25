@@ -64,7 +64,7 @@ export default async function Edit({
           ← All {key}
         </Link>
         <h1>
-          {isNew ? "Add" : "Edit"} {one}
+          {isNew ? "Add" : "Edit"} {one[0].toUpperCase() + one.slice(1)}
         </h1>
         {saved && (
           <p className="cms-note" role="status">
@@ -88,7 +88,7 @@ export default async function Edit({
         >
           {versions.length > 0 && (
             <section className="cms-bin">
-              <h2>Earlier versions</h2>
+              <h2>Earlier Versions</h2>
               <ul className="cms-rows">
                 {versions.map((v) => (
                   <li key={v.id} className="cms-panel">

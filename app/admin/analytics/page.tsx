@@ -20,12 +20,12 @@ const ranges = [
 ];
 
 const lists = [
-  ["pages", "Pages viewed"],
-  ["projects", "Project clicks"],
-  ["certificates", "Certificate clicks"],
-  ["clicks", "Other buttons and links"],
-  ["ends", "Pages read to the end"],
-  ["referrers", "Came from"],
+  ["pages", "Pages Viewed"],
+  ["projects", "Project Clicks"],
+  ["certificates", "Certificate Clicks"],
+  ["clicks", "Other Buttons And Links"],
+  ["ends", "Pages Read To The End"],
+  ["referrers", "Came From"],
   ["countries", "Countries"],
   ["devices", "Devices"],
 ];
@@ -65,10 +65,10 @@ export default async function Analytics({
   const most = Math.max(1, ...n.series.map((s) => s.views));
   const tiles = [
     ["Visitors", n.visitors],
-    ["Page views", n.views],
-    ["Project clicks", n.projects],
-    ["Certificate clicks", n.certificates],
-    ["CV clicks", n.cv],
+    ["Page Views", n.views],
+    ["Project Clicks", n.projects],
+    ["Certificate Clicks", n.certificates],
+    ["CV Clicks", n.cv],
   ] as const;
 
   return (
@@ -107,7 +107,7 @@ export default async function Analytics({
         </dl>
         <div className="cms-mid">
           <section className="cms-panel">
-            <h2>Page views {hourly ? "by hour" : "by day"}</h2>
+            <h2>Page Views {hourly ? "By Hour" : "By Day"}</h2>
             <div className="cms-chart">
               <small>{n.views ? most : "No views yet"}</small>
               <ol>
@@ -149,8 +149,8 @@ export default async function Analytics({
               </table>
             </details>
           </section>
-          <section className="cms-panel" aria-label="How far people scroll">
-            <h2>How far people scroll</h2>
+          <section className="cms-panel" aria-label="How Far People Scroll">
+            <h2>How Far People Scroll</h2>
             <dl className="cms-tiles">
               {depths.map(([at, name]) => {
                 const count =

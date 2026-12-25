@@ -1,4 +1,4 @@
-// Sections and pages made in the admin, under "Your own sections". Every
+// Sections and pages made in the admin, under "Your Own Sections". Every
 // value is text, so the ordinary form rows can edit them.
 import { safe } from "./footer";
 import { sectionNames } from "./home";

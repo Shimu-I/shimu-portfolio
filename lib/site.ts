@@ -1,5 +1,5 @@
 // The menu bar, the contact details and the headings of each page. Edited
-// under "Site settings" in the admin.
+// under "Site Settings" in the admin.
 import { safe } from "./footer";
 
 export type Menu = { logo: string; links: { label: string; url: string }[] };

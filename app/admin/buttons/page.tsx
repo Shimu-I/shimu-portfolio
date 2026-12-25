@@ -12,7 +12,7 @@ export default async function ProjectButtons({
     <SettingPage
       setting="buttons"
       here="/admin/projects"
-      title="Project buttons"
+      title="Project Buttons"
       saved={(await searchParams).saved}
       form={(stored, history) => {
         const { value } = cleanButtons(stored);

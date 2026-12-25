@@ -955,7 +955,7 @@ html:has(.cms) {
   font-size: 19px;
 }
 
-/* The pages under Site settings. The site styles every nav as its top bar. */
+/* The pages under Site Settings. The site styles every nav as its top bar. */
 .cms-main nav.cms-tabs {
   position: static;
   display: flex;

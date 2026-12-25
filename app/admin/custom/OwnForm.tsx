@@ -87,7 +87,7 @@ export default function OwnForm({
           >
             <input type="hidden" name="value" value={JSON.stringify(own)} />
             <Rows
-              title="Your pages"
+              title="Your Pages"
               one="page"
               items={own.pages}
               max={10}
@@ -128,7 +128,7 @@ export default function OwnForm({
               }}
             >
               <Rows
-                title="Your sections"
+                title="Your Sections"
                 one="section"
                 items={own.sections}
                 max={24}
@@ -139,7 +139,7 @@ export default function OwnForm({
                   show: "yes",
                   menu: "",
                   label: "New",
-                  title: "New **section**",
+                  title: "New **Section**",
                   sub: "",
                   text: "",
                   picture: "",

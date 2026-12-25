@@ -29,7 +29,7 @@ test("uploads a CV: preview, publish, back to the demo", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto("/admin/footer");
-  await page.getByRole("link", { name: "CV file" }).click();
+  await page.getByRole("link", { name: "CV File" }).click();
   await page.getByRole("button", { name: "Live preview" }).click();
   const site = page.frameLocator('iframe[title="Live preview of your site"]');
   await expect(site.locator("#cv-inner .cv-pg")).toHaveCount(3);
