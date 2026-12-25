@@ -45,11 +45,11 @@ test("a wrong password and a non-admin account are refused", async ({
   page,
 }) => {
   await signIn(page, "admin@example.com", "wrong");
-  await expect(page.locator(".ad-error")).toHaveText(
+  await expect(page.locator(".cms-error")).toHaveText(
     "That email or password is not right.",
   );
   await signIn(page, "stranger@example.com", "correct-password");
-  await expect(page.locator(".ad-error")).toHaveText(
+  await expect(page.locator(".cms-error")).toHaveText(
     "This account cannot open the admin area.",
   );
   await page.goto("/admin");
@@ -72,4 +72,21 @@ test("the admin can sign in and out", async ({ page, context }) => {
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
+});
+
+// Ad blockers hide elements with class names such as "ad-panel".
+test("no admin class name looks like an advert", async ({ page }) => {
+  const names = () =>
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll("body [class]")).flatMap((el) =>
+        Array.from(el.classList),
+      ),
+    );
+  await page.goto("/admin/login");
+  const found = await names();
+  await signIn(page, "admin@example.com", "correct-password");
+  await expect(page).toHaveURL(/\/admin$/);
+  found.push(...(await names()));
+  expect(found.length).toBeGreaterThan(0);
+  expect(found.filter((n) => /^ads?($|[-_])/i.test(n))).toEqual([]);
 });

@@ -8,7 +8,7 @@ export default function LoginForm() {
     email: "",
   });
   return (
-    <form action={action} className="ad-form">
+    <form action={action} className="cms-form">
       <label>
         Email
         <input
@@ -28,10 +28,10 @@ export default function LoginForm() {
           required
         />
       </label>
-      <p className="ad-error" role="alert">
+      <p className="cms-error" role="alert">
         {state.error}
       </p>
-      <button className="ad-button" disabled={busy}>
+      <button className="cms-button" disabled={busy}>
         {busy ? "Signing in…" : "Sign in"}
       </button>
     </form>
