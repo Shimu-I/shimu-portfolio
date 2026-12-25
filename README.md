@@ -8,13 +8,19 @@ Feel free to visit and [leave a comment](https://shimu-portfolio-beta.vercel.app
 
 **Live on:** [Vercel](https://shimu-portfolio-beta.vercel.app) · [Render](https://shimu-portfolio-mz57.onrender.com)
 
-## 🌌 The inspiration
+## 🌌 A Little World of My Own
 
-Winter is my favourite season, yet where I live, I have never seen snow fall. The very first time I saw a snowflake was in an anime, and I fell in love with it. I wanted to look at it all the time, so I made a place where it never stops snowing.
+Winter has always been my favourite season. There's just something about it that I can't quite explain. But growing up in Bangladesh, I've never actually experienced snowfall.
 
-I love the night too, especially a winter night with a sky full of stars. And I love the colour sapphire blue, the deep blue of that night sky. Together with star constellations, they became the heart of this design.
+The first time I saw snow falling was through an anime. I remember being fascinated by those little snowflakes drifting quietly through the air. I loved the feeling so much that I wished I could experience it whenever I wanted. So, I decided to create a little world of my own, somewhere it could snow endlessly.
 
-This is how I always envisioned my portfolio: a quiet, starry winter night that I can visit whenever I want.
+I'm also someone who loves the night, especially those peaceful winter nights when the sky is filled with stars. I've always been drawn to the deep, beautiful shade of sapphire blue, the kind of blue that reminds me of a star-filled sky. And I've always found constellations fascinating.
+
+Eventually, all these little things I love came together and became the inspiration behind my portfolio.
+
+I wanted it to feel like stepping into a quiet winter night, with falling snow, distant stars, and a little sense of wonder. A place that feels like me, and one I can return to whenever I want.
+
+**Perhaps this portfolio is more than just a place to showcase my work. It's a little piece of my imagination.**
 
 ## ✨ Features
 
