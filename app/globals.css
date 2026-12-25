@@ -7453,3 +7453,21 @@ html {
     padding: 8px 8px 16px;
   }
 }
+
+/* ===== A floating glass menu bar, the same on every page ===== */
+nav[aria-label="Main navigation"] {
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+}
+nav[aria-label="Main navigation"] .nav-inner {
+  height: calc(100% - 8px);
+  margin-top: 6px;
+  max-width: min(var(--max-w), calc(100% - 24px));
+  padding: 0 18px;
+  border: 1px solid rgba(90, 150, 255, 0.4);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 24px rgba(47, 107, 255, 0.2);
+}
