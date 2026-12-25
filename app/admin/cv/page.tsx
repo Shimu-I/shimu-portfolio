@@ -10,7 +10,7 @@ export default async function CvSettings({
   return (
     <SettingPage
       setting="cv"
-      title="CV file"
+      title="CV File"
       saved={(await searchParams).saved}
       form={(stored, history) => {
         const { file } = cleanCv(stored).value;

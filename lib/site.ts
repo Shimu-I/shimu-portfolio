@@ -1,5 +1,5 @@
 // The menu bar, the contact details and the headings of each page. Edited
-// under "Site settings" in the admin.
+// under "Site Settings" in the admin.
 import { safe } from "./footer";
 
 export type Menu = { logo: string; links: { label: string; url: string }[] };
@@ -19,13 +19,13 @@ export type Topic = { label: string; subject: string; prompt: string };
 
 export const defaultContact = {
   status: "Open to opportunities",
-  heading: "Let’s build something **intelligent** together.",
+  heading: "Let’s Build Something **Intelligent** Together.",
   text: "Actively seeking research positions, ML internships, and entry-level roles. Also happy to connect with potential graduate supervisors.",
   email: "jasmin8sultana8shimu@gmail.com",
   linkedin: "https://www.linkedin.com/in/jasmin-sultana-shimu-i",
   github: "https://github.com/Shimu-I",
   location: "Dhaka, Bangladesh",
-  formTitle: "Send a message",
+  formTitle: "Send A Message",
   formSub: "Pick what it’s about — the form adapts.",
   topics: [
     {
@@ -62,7 +62,7 @@ export const defaultPages = {
   theme: "dark",
   projectsTab: `Projects | ${name}`,
   projectsLabel: "Projects",
-  projectsHeading: "Research & **projects**",
+  projectsHeading: "Research & **Projects**",
   projectsIntro: "My research, software projects and undergraduate thesis.",
   cvTab: `CV | ${name}`,
   cvLabel: "CV",
@@ -71,11 +71,11 @@ export const defaultPages = {
     "A concise summary of my education, research, technical skills, and projects.",
   certificatesTab: `Certificates | ${name}`,
   certificatesLabel: "Certificates",
-  certificatesHeading: "My **certificates**",
+  certificatesHeading: "My **Certificates**",
   certificatesIntro: "Courses and training I have completed.",
   contactTab: `Contact | ${name}`,
   contactLabel: "Contact",
-  contactHeading: "Let’s **connect**",
+  contactHeading: "Let’s **Connect**",
   contactIntro:
     "Whether you have a research role, collaboration, or just want to talk AI — I’d love to hear from you.",
 };

@@ -7600,10 +7600,10 @@ nav[aria-label="Main navigation"] {
 /* stardust: the old page sinks into the dark, particles gather where the new
    words will be (components/Stardust.tsx), then the new page comes up */
 ::view-transition-old(.page) {
-  animation: page-out 1.5s linear both;
+  animation: page-out 0.9s linear both;
 }
 ::view-transition-new(.page) {
-  animation: page-in 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.825s both;
+  animation: page-in 0.36s cubic-bezier(0.65, 0, 0.35, 1) 0.495s both;
 }
 @keyframes page-out {
   35%,
@@ -7646,6 +7646,9 @@ nav[aria-label="Main navigation"] {
   }
 }
 /* the admin is a tool: no animation between its screens */
+html:has(.cms)::view-transition-old(.page) {
+  display: none;
+}
 html:has(.cms)::view-transition-new(.page) {
   animation: none;
 }

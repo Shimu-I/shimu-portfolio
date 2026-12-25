@@ -17,7 +17,7 @@ const boxes = [
 const lists = [
   {
     key: "topics",
-    title: "Topic buttons",
+    title: "Topic Buttons",
     one: "topic",
     max: 6,
     blank: { label: "New topic", subject: "", prompt: "" },
@@ -37,7 +37,7 @@ export default async function Settings({
   return (
     <SettingPage
       setting="contact"
-      title="Contact details"
+      title="Contact Details"
       saved={(await searchParams).saved}
       form={(stored, history) => {
         const { value } = cleanContact(stored);

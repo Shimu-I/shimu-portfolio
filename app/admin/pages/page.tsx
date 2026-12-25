@@ -3,7 +3,7 @@ import SettingPage from "../SettingPage";
 import SiteForm from "../SiteForm";
 
 const boxes = [
-  { heading: "Whole site" },
+  { heading: "Whole Site" },
   { key: "siteTitle", label: "Browser tab title of the Home page" },
   { key: "description", label: "Description for search engines", long: true },
   {
@@ -12,10 +12,10 @@ const boxes = [
     options: ["dark", "light"],
   },
   ...[
-    ["projects", "Projects page"],
-    ["cv", "CV page"],
-    ["certificates", "Certificates page"],
-    ["contact", "Contact page"],
+    ["projects", "Projects Page"],
+    ["cv", "CV Page"],
+    ["certificates", "Certificates Page"],
+    ["contact", "Contact Page"],
   ].flatMap(([p, name]) => [
     { heading: name },
     { key: `${p}Tab`, label: `${name}: browser tab title` },
@@ -33,7 +33,7 @@ export default async function Settings({
   return (
     <SettingPage
       setting="pages"
-      title="Page titles & theme"
+      title="Page Titles & Theme"
       saved={(await searchParams).saved}
       form={(stored, history) => {
         const { value } = cleanPages(stored);

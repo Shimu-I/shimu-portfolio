@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect } from "react";
 
 // How long one page takes to become the next. globals.css uses the same time.
-const LENGTH = 1500;
+const LENGTH = 900;
 
 // nothing gathers on the first page someone opens
 let started = false;

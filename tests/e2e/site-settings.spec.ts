@@ -62,9 +62,9 @@ test("edits contact details, page headings and theme", async ({ page }) => {
 
   await page.goto("/admin/pages");
   await page
-    .getByLabel("CV page: heading (**words** are blue)")
+    .getByLabel("CV Page: heading (**words** are blue)")
     .fill("My **resume**");
-  await page.getByLabel("CV page: browser tab title").fill("Resume");
+  await page.getByLabel("CV Page: browser tab title").fill("Resume");
   await page.getByLabel("Theme a new visitor sees").selectOption("light");
   await publish(page);
   await page.goto("/cv");
@@ -77,10 +77,10 @@ test("edits contact details, page headings and theme", async ({ page }) => {
   // put them back
   await page.goto("/admin/pages");
   await page
-    .getByLabel("CV page: heading (**words** are blue)")
+    .getByLabel("CV Page: heading (**words** are blue)")
     .fill("Curriculum **Vitae**");
   await page
-    .getByLabel("CV page: browser tab title")
+    .getByLabel("CV Page: browser tab title")
     .fill("CV | Jasmin Sultana Shimu");
   await page.getByLabel("Theme a new visitor sees").selectOption("dark");
   await publish(page);

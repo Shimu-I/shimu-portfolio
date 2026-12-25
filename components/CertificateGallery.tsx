@@ -131,7 +131,7 @@ export default function CertificateGallery({
               <div>
                 <p className="ce-kicker">Certificate index</p>
                 <h2>
-                  Learning, <em>documented.</em>
+                  Learning, <em>Documented.</em>
                 </h2>
               </div>
               {views}

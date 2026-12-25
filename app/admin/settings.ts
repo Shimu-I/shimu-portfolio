@@ -123,13 +123,16 @@ export async function settingRow(db: Db, key: SettingKey) {
 // The published value, and the unpublished changes if there are any.
 export async function loadSetting(db: Db, key: SettingKey) {
   const row = await settingRow(db, key);
-  if (!row) return { row, draft: undefined };
+  return { row, draft: row ? await settingDraft(db, row.id) : undefined };
+}
+
+export async function settingDraft(db: Db, id: string) {
   const { data, error } = await db
     .from("drafts")
     .select("data")
     .eq("table_name", "settings")
-    .eq("row_id", row.id)
+    .eq("row_id", id)
     .maybeSingle();
   fail(error);
-  return { row, draft: data?.data as unknown };
+  return data?.data as unknown;
 }

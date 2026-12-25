@@ -53,7 +53,7 @@ export default async function Dashboard() {
     <Shell email={email} here="/admin">
       <div className="cms-hello">
         <h1>
-          <em>Welcome back,</em> Shimu!
+          <em>Welcome Back,</em> Shimu!
         </h1>
         <p>Manage your portfolio content and keep it up to date.</p>
         {lastLogin && (
@@ -99,7 +99,7 @@ export default async function Dashboard() {
         <section className="cms-card">
           <h2>
             <Icon name="bolt" />
-            Recent activity
+            Recent Activity
           </h2>
           <Feed entries={(activity.data ?? []) as Entry[]} />
           <p>
@@ -109,7 +109,7 @@ export default async function Dashboard() {
         <section className="cms-card">
           <h2>
             <Icon name="plus" />
-            Quick actions
+            Quick Actions
           </h2>
           <div className="cms-quick">
             {actions.map(([icon, label, href]) => (

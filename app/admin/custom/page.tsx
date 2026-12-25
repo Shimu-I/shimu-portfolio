@@ -10,7 +10,7 @@ export default async function OwnSettings({
   return (
     <SettingPage
       setting="custom"
-      title="Your own sections"
+      title="Your Own Sections"
       saved={(await searchParams).saved}
       form={(stored, history) => {
         const { value } = cleanOwn(stored);

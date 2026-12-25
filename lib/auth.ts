@@ -32,15 +32,15 @@ export async function serverClient() {
 export const getAdmin = cache(async () => {
   const db = await serverClient();
   if (!db) return null;
-  const { data } = await db.auth.getUser();
+  // Asked together to save a wait. The database only shows people their own
+  // row, and it must still match the account Supabase has just confirmed.
+  const [{ data }, { data: row, error }] = await Promise.all([
+    db.auth.getUser(),
+    db.from("admins").select("user_id").maybeSingle(),
+  ]);
   if (!data.user) return null;
-  const { data: row, error } = await db
-    .from("admins")
-    .select("user_id")
-    .eq("user_id", data.user.id)
-    .maybeSingle();
   if (error) throw new Error(error.message);
-  return row
+  return row?.user_id === data.user.id
     ? {
         db,
         email: data.user.email ?? "",
