@@ -119,5 +119,5 @@ export const channels = [
   { handle: "MarinaWyssAI", name: "Marina Wyss" },
   { handle: "DataWithBaraa", name: "Data with Baraa" },
   { handle: "stanfordonline", name: "Stanford Online" },
-  { handle: "HauntingTube", name: "HauntingTube" },
+  { handle: "HauntingTube", name: "Haunting Tube" },
 ];
