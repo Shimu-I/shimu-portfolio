@@ -17,20 +17,58 @@ export const collections = {
       { name: "title", label: "Title", kind: "text", required: true },
       {
         name: "category",
-        label: "Type",
+        label: "Tab",
         kind: "choice",
         required: true,
         options: ["research", "software", "thesis"],
       },
-      { name: "summary", label: "Short description", kind: "long" },
+      {
+        name: "subtitle",
+        label: "Line on the card",
+        kind: "text",
+        hint: "Left empty, the card shows the overview",
+      },
       {
         name: "tags",
         label: "Tags",
         kind: "text",
         hint: "Separate with commas",
       },
-      { name: "url", label: "Project link", kind: "link" },
-      { name: "image", label: "Picture", kind: "picture" },
+      { name: "url", label: "Code link (View Code button)", kind: "link" },
+      {
+        name: "image",
+        label: "Picture on the side of the card",
+        kind: "picture",
+      },
+      {
+        name: "label",
+        label: "Small label in the Read More window",
+        kind: "text",
+        hint: "e.g. AI project",
+      },
+      {
+        name: "demo_url",
+        label: "Learn More link in the Read More window",
+        kind: "link",
+      },
+      {
+        name: "summary",
+        label: "Overview",
+        kind: "long",
+        hint: "Sections left empty are not shown. Start a line with - for a bullet point.",
+      },
+      { name: "problem", label: "Problem Statement", kind: "long" },
+      { name: "solution", label: "Solution", kind: "long" },
+      { name: "features", label: "Key Features", kind: "long" },
+      { name: "limitations", label: "Limitations", kind: "long" },
+      { name: "future_work", label: "Future Work", kind: "long" },
+      { name: "outcome", label: "Outcome", kind: "long" },
+      {
+        name: "tech_stack",
+        label: "Tech Stack",
+        kind: "long",
+        hint: "Left empty, the tags are listed",
+      },
     ],
   },
   certificates: {
@@ -94,7 +132,7 @@ export function check(
     const value = (values[field.name] ?? "").trim();
     const error = (what: string) => ({ error: `${field.label} ${what}.` });
     if (field.required && !value) return error("is needed");
-    if (value.length > (field.kind === "long" ? 2000 : 500))
+    if (value.length > (field.kind === "long" ? 5000 : 500))
       return error("is too long");
     if (value && field.options && !field.options.includes(value))
       return error("is not one of the choices");

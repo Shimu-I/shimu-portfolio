@@ -3,6 +3,8 @@ insert into auth.users values
   ('00000000-0000-0000-0000-00000000000a'),
   ('00000000-0000-0000-0000-00000000000b');
 insert into public.admins values ('00000000-0000-0000-0000-00000000000a');
+-- Start empty, without the projects the migrations add.
+delete from public.projects;
 insert into public.projects (category, title, published) values
   ('software', 'live', true), ('software', 'draft', false);
 insert into public.certificates (title, published) values

@@ -162,3 +162,35 @@ test("the split view shows what is being typed", async ({ page }) => {
   await page.getByRole("button", { name: "Editor only" }).click();
   await expect(page.locator(".cms-stage")).toHaveCount(0);
 });
+
+test("edits a project and drags it to another place", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/admin/projects");
+  const names = page.locator(".cms-main > .cms-rows h2");
+  await expect(names).toHaveCount(9);
+  await page
+    .getByTitle("Drag DocOcto")
+    .dragTo(page.getByRole("heading", { name: "Beyond Popularity" }));
+  await expect(names.first()).toHaveText("DocOcto");
+  await expect(
+    page.getByRole("button", { name: "Publish changes" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Discard", exact: false }).click();
+  await expect(names.first()).toHaveText("Beyond Popularity");
+
+  // the Read More window follows what is typed
+  await page
+    .locator(".cms-main > .cms-rows > li")
+    .filter({ hasText: "DocOcto" })
+    .getByRole("link", { name: "Edit" })
+    .click();
+  await page.getByRole("button", { name: "Live preview" }).click();
+  const site = page.frameLocator('iframe[title="Live preview of your site"]');
+  await page.getByLabel("Problem Statement").fill("Typed problem");
+  await site
+    .locator(".pj-card")
+    .filter({ hasText: "DocOcto" })
+    .getByRole("button", { name: "Read More" })
+    .click();
+  await expect(site.getByRole("dialog")).toContainText("Typed problem");
+});

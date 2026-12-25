@@ -243,14 +243,35 @@ export async function destroy(key: string, id: string) {
 
 export async function move(key: string, id: string, step: number) {
   const admin = await open(key, id);
+  const list = await ordered(admin);
+  const from = list.indexOf(id);
+  const to = from + (step < 0 ? -1 : 1);
+  if (from < 0 || to < 0 || to >= list.length) return;
+  [list[from], list[to]] = [list[to], list[from]];
+  await arrange(admin, list);
+}
+
+// An entry dragged to where another one is.
+export async function place(key: string, id: string, onto: string) {
+  const admin = await open(key, id);
+  const list = await ordered(admin);
+  const from = list.indexOf(id);
+  const to = list.indexOf(onto);
+  if (from < 0 || to < 0 || from === to) return;
+  list.splice(to, 0, ...list.splice(from, 1));
+  await arrange(admin, list);
+}
+
+// The ids in the order the next Publish would show them.
+async function ordered({ db, key }: Admin) {
+  const rows = await listRows(db, key);
+  return withDrafts(rows, await listDrafts(db, key)).map((r) => r.id);
+}
+
+async function arrange(admin: Admin, ids: string[]) {
   const { db } = admin;
   const live = await listRows(db, admin.key);
   const drafts = await listDrafts(db, admin.key);
-  const ids = withDrafts(live, drafts).map((r) => r.id);
-  const from = ids.indexOf(id);
-  const to = from + (step < 0 ? -1 : 1);
-  if (from < 0 || to < 0 || to >= ids.length) return;
-  [ids[from], ids[to]] = [ids[to], ids[from]];
   for (const [position, rowId] of ids.entries()) {
     const row = live.find((r) => r.id === rowId)!;
     const draft: Draft = { ...drafts.get(rowId) };
