@@ -90,9 +90,9 @@ export const defaultHome: Home = {
     {
       id: "interests",
       show: "yes",
-      tag: "Interests",
-      title: "What I watch on **YouTube**",
-      sub: "The channels I learn from and enjoy.",
+      tag: "YouTube",
+      title: "My favourite **YouTube** channels",
+      sub: "I watch them every single day.",
     },
   ],
   education: [

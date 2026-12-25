@@ -631,50 +631,291 @@
   color: #fff;
   font: 1.4rem var(--font-head);
 }
-.hm-channels {
+.hm-yt {
+  /* the click effects must not widen the page */
+  overflow-x: clip;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px 16px;
-  text-align: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
 }
-.hm-channels li {
-  animation: hmFloat 5s ease-in-out infinite;
+.home .hm-screen {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 20px;
 }
-@keyframes hmFloat {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.hm-channels li:hover {
-  animation-play-state: paused;
-}
-.hm-channels a {
+/* the screen turns towards the pointer */
+.home .hm-screen,
+.home .hm-screen:hover {
   --x: 0;
   --y: 0;
-  display: inline-flex;
+  transform: perspective(900px) rotateY(calc(var(--x) * 9deg))
+    rotateX(calc(var(--y) * -9deg));
+  transition: transform 0.15s;
+}
+.hm-video {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 6px;
+  min-height: 300px;
+  padding: 28px 16px;
+  border-radius: 12px;
+  background:
+    radial-gradient(70% 60% at 50% 40%, #1b4fd1 0%, transparent 70%),
+    linear-gradient(160deg, #0a1640, #060a1c);
+  color: #fff;
+  text-align: center;
+  animation: hmOn 0.45s var(--ease);
+}
+@keyframes hmOn {
+  from {
+    opacity: 0.3;
+    filter: brightness(1.8);
+  }
+}
+.hm-video .hm-face {
+  width: 148px;
+  margin-bottom: 14px;
+}
+.hm-play {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #d81e2f;
+  color: #fff;
+  font-size: 1.3rem;
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 0.2s,
+    scale 0.3s var(--ease);
+}
+.hm-video:hover .hm-play,
+.hm-video:focus-visible .hm-play {
+  opacity: 1;
+  scale: 1;
+}
+.hm-video h3 {
+  font: 700 1.5rem var(--font-body);
+}
+.hm-video p {
+  color: #b9c9f0;
+  font-size: 1rem;
+}
+.hm-bar {
+  height: 5px;
+  margin: 14px 2px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  overflow: hidden;
+}
+.hm-bar i {
+  display: block;
+  height: 100%;
+  background: #ff2d3f;
+  transform-origin: left;
+  animation: hmPlay 4s linear both;
+}
+@keyframes hmPlay {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* the tour waits while someone is looking */
+.hm-yt:hover .hm-bar i,
+.hm-yt:focus-within .hm-bar i {
+  animation-play-state: paused;
+}
+.hm-yt[data-kept] .hm-bar i {
+  animation: none;
+}
+.hm-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hm-controls button,
+.hm-controls a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  border: 1px solid var(--hm-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 600 1rem var(--font-body);
+  cursor: pointer;
+}
+.hm-controls button {
+  width: 44px;
+  font-size: 1.5rem;
+}
+.hm-controls a {
+  flex: 1;
+  border-color: transparent;
+  background: #d81e2f;
+  color: #fff;
+}
+.hm-channels {
+  position: relative;
+}
+.hm-lines,
+.hm-lines svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hm-lines line {
+  stroke: color-mix(in srgb, var(--emerald) 40%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 6;
+  vector-effect: non-scaling-stroke;
+}
+.hm-lines line[data-lit] {
+  stroke: var(--emerald);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.hm-star {
+  position: absolute;
+  width: 132px;
+  /* the picture's centre sits on the point where the lines meet */
+  translate: -50% -42px;
+  text-align: center;
+}
+.hm-star button {
+  --x: 0;
+  --y: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+/* the picture leans after the pointer, and squashes when pressed */
+.hm-star .hm-face {
+  translate: calc(var(--x) * 22px) calc(var(--y) * 22px);
+}
+.hm-star button:hover .hm-face {
+  scale: 1.15;
+}
+.hm-star button:active .hm-face {
+  scale: 0.9;
+}
+.hm-star button[aria-pressed="true"] .hm-face::after {
+  content: "✓";
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #fff;
+  font-size: 0.95rem;
+}
+/* a ring and sparks fly out on a click */
+.hm-burst {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--emerald);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: hmRing 0.7s var(--ease) both;
+}
+@keyframes hmRing {
+  to {
+    scale: 1.9;
+    opacity: 0;
+  }
+}
+.hm-burst i {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8db3ff;
+  rotate: calc(var(--n) * 36deg);
+  animation: hmSpark 0.6s var(--ease) both;
+}
+@keyframes hmSpark {
+  from {
+    transform: translateX(36px);
+  }
+  to {
+    transform: translateX(66px) scale(0);
+  }
+}
+.hm-hint {
+  margin-top: 12px;
+  color: var(--hm-mute);
+  font-size: 0.98rem;
+  text-align: center;
+}
+/* a short line each side of this section's subtitle */
+#interests .hm-head > p:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+#interests .hm-head > p:last-child::before,
+#interests .hm-head > p:last-child::after {
+  content: "";
+  width: min(150px, 12vw);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--emerald));
+}
+#interests .hm-head > p:last-child::after {
+  scale: -1;
 }
 .hm-face {
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(84px, 11vw, 130px);
+  width: 84px;
   aspect-ratio: 1;
   border-radius: 50%;
-  transform: translate(calc(var(--x) * 18px), calc(var(--y) * 18px))
-    rotateY(calc(var(--x) * 30deg)) rotateX(calc(var(--y) * -30deg));
-  transition: transform 0.15s;
+  transition:
+    scale 0.3s var(--ease),
+    translate 0.15s;
 }
-/* spinning light ring */
 .hm-face::before {
   content: "";
   position: absolute;
-  inset: -5px;
+  inset: -4px;
   border-radius: 50%;
+  background: color-mix(in srgb, var(--emerald) 55%, transparent);
+}
+/* the channel on screen: a spinning light ring and a glow */
+.hm-video .hm-face::before,
+.hm-star button[aria-current] .hm-face::before {
+  inset: -5px;
   background: conic-gradient(#2f6bff, transparent 35%, #8db3ff, #2f6bff);
-  animation: hmSpin 6s linear infinite;
+  animation: hmSpin 4s linear infinite;
+}
+.hm-star button[aria-current] .hm-face {
+  scale: 1.18;
+  box-shadow: 0 0 34px rgba(47, 107, 255, 0.75);
 }
 @keyframes hmSpin {
   to {
@@ -688,7 +929,6 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  transition: transform 0.25s;
 }
 .hm-face b {
   display: grid;
@@ -697,24 +937,57 @@
   color: #fff;
   font: 2.4rem var(--font-head);
 }
-.hm-channels a:hover img,
-.hm-channels a:hover b {
-  transform: scale(1.08);
-}
-.hm-channels a:hover .hm-face::before {
-  animation-duration: 1.2s;
-}
 .hm-name {
   font-weight: 500;
-  font-size: 1.08rem;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.hm-star button[aria-current] .hm-name {
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-bar {
+    visibility: hidden;
+  }
+  .hm-bar i {
+    animation: none;
+  }
+  .hm-burst {
+    display: none;
+  }
 }
 .home .hm-section:last-child {
   padding-bottom: 80px;
 }
 @media (max-width: 800px) {
-  .hm-grid,
-  .hm-channels {
+  .hm-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .hm-yt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-channels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 22px 10px;
+    min-height: 0 !important;
+  }
+  .hm-lines {
+    display: none;
+  }
+  .hm-star {
+    position: static;
+    width: auto;
+    translate: none;
+  }
+  .hm-face {
+    width: 72px;
+  }
+  .hm-video .hm-face {
+    width: 120px;
   }
 }
 /* Short laptop screens: tighten so the whole hero fits on the first screen */

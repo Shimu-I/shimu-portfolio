@@ -87,14 +87,8 @@ test("adds, edits, reorders, hides, deletes and restores", async ({ page }) => {
   await expect(first).toContainText("will be deleted");
   await onSite(["First, edited", "Third"]);
   await page.getByRole("link", { name: "Preview changes" }).click();
-  await expect(page.locator(".ce-card h3")).toHaveText([
-    "Certificate coming soon",
-    "Certificate coming soon",
-    "Certificate coming soon",
-    "Certificate coming soon",
-    "Certificate coming soon",
-    "Certificate coming soon",
-  ]);
+  // nothing left to show, so the sample entries stand in
+  await expect(page.locator(".ce-card .ce-sample")).toHaveCount(12);
   await publish.click();
   await expect(rows).toHaveCount(2);
   await page.getByRole("button", { name: "Undo delete" }).click();

@@ -61,11 +61,16 @@ test("the landing page has every section and channel", async ({ page }) => {
     "Tools I have used",
     "Achievements",
     "Academic reference",
-    "What I watch on YouTube",
+    "My favourite YouTube channels",
   ]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
   }
-  await expect(page.locator(".hm-channels a")).toHaveCount(8);
+  const channels = page.locator(".hm-channels button");
+  await expect(channels).toHaveCount(8);
+  // a click keeps that channel on the screen
+  await channels.nth(2).click();
+  await expect(channels.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".hm-video h3")).toHaveText("Tina Huang");
   await page.setViewportSize({ width: 390, height: 800 });
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -127,21 +132,24 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
   await expect(window).toHaveCount(0);
 });
 
-test("shows certificate frames as a gallery or a directory", async ({
+test("shows sample certificates as a gallery or a directory", async ({
   page,
 }) => {
   await page.goto("/certificates");
   const cards = page.locator(".ce-card");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(12);
+  // every made-up entry says so, and none links anywhere
+  await expect(page.locator(".ce-card .ce-sample")).toHaveCount(12);
+  await expect(page.locator(".ce-card a")).toHaveCount(0);
   await page.getByRole("button", { name: "Python", exact: true }).click();
-  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveCount(3);
   await page.getByRole("button", { name: "All", exact: true }).click();
   await page.getByRole("button", { name: "Directory" }).click();
   await expect(
     page.getByRole("heading", { name: "Learning, documented." }),
   ).toBeVisible();
   await expect(page.locator(".ce-group")).toHaveCount(4);
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(12);
 });
 
 test("filters the tools by group and by search", async ({ page }) => {
@@ -223,16 +231,23 @@ test("opens dark, even if light was chosen on an earlier visit", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("eases each page in, unless less motion is asked for", async ({
+test("cross-fades between pages and keeps the menu bar still", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (...args) => {
+      document.documentElement.dataset.faded = "yes";
+      return start(...args);
+    };
+  });
   await page.goto("/");
   await page.getByRole("link", { name: "Contact" }).first().click();
   await expect(page).toHaveURL(/contact/);
-  const view = page.locator(".page-in");
-  await expect(view).toHaveCSS("animation-name", "page-in");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(view).toHaveCSS("animation-name", "none");
+  await expect(page.locator("html")).toHaveAttribute("data-faded", "yes");
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toHaveCSS("view-transition-name", "site-nav");
 });
 
 test("leaves the Contact page without breaking", async ({ page }) => {
