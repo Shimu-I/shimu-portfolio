@@ -401,7 +401,7 @@
 }
 .tk-count b {
   display: block;
-  font: 2.6rem/1.1 var(--font-head);
+  font: 1.25rem/1.2 var(--font-head);
   color: var(--hm-blue);
 }
 .tk-bar {
@@ -671,12 +671,12 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 108px;
-  height: 108px;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
   background: #fff;
   color: #0f2c7a;
-  font: 400 2.3rem var(--font-head);
+  font: 400 1.25rem var(--font-head);
   box-shadow: 0 0 36px rgba(170, 200, 255, 0.65);
 }
 .hm-ref-body {
@@ -685,7 +685,7 @@
 }
 :root .home .hm-ref-body h3 {
   margin: 0 0 10px;
-  font: 400 1.9rem/1.2 var(--font-head);
+  font: 400 1.3rem/1.25 var(--font-head);
 }
 .home .hm-ref-body p {
   font-size: 0.98rem;
@@ -1564,4 +1564,9 @@ body:has(.home[data-no-snow]) .btn-snow {
   .home [data-shape][data-clip] {
     clip-path: var(--clip);
   }
+}
+
+/* A section's heading is always its biggest text. */
+:root .home .hm-yt h3 {
+  font-size: 1.1rem;
 }
