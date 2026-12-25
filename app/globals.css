@@ -64,7 +64,7 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 body {
-  font-family: "Ubuntu", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.65;
@@ -3199,7 +3199,7 @@ footer {
 .ab-root {
   --ab-accent: var(--emerald);
   --ab-serif: "DM Serif Display", Georgia, "Times New Roman", serif;
-  --ab-sans: "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ab-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-family: var(--ab-sans);
   color: var(--text);
 }
@@ -4880,7 +4880,7 @@ footer {
   position: absolute;
   right: 18px;
   top: -58px;
-  font-family: "Ubuntu", sans-serif;
+  font-family: "Inter", sans-serif;
   font-weight: 800;
   font-size: 3.4rem;
   line-height: 1;
@@ -4985,7 +4985,7 @@ footer {
   min-width: 44px;
   height: 42px;
   padding: 0 10px;
-  font-family: "Ubuntu", sans-serif;
+  font-family: "Inter", sans-serif;
   font-weight: 800;
   font-size: 1.15rem;
   line-height: 1;
@@ -5021,7 +5021,7 @@ footer {
   background: none;
   box-shadow: none;
   clip-path: none;
-  font-family: "Ubuntu", sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -5148,7 +5148,7 @@ footer {
   height: 38px;
   margin: 0;
   padding: 0 14px;
-  font-family: "Ubuntu", sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -6364,11 +6364,11 @@ footer {
   color: #fff;
 }
 
-/* ===== One type system: DM Serif Display for headings, Ubuntu for everything else ===== */
+/* ===== One type system: DM Serif Display for headings, Inter for everything else ===== */
 :root {
   --grad-em: linear-gradient(90deg, #0a1226 0%, #0f52ba 48%, #2f6bff 100%);
   --font-head: "DM Serif Display", Georgia, "Times New Roman", serif;
-  --font-body: "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 [data-theme="dark"] {
   --grad-em: linear-gradient(90deg, #f5f8ff 0%, #8db3ff 42%, #2f6bff 100%);

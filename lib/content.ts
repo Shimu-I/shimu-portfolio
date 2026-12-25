@@ -195,34 +195,39 @@ export const channels = [
 // Projects from the CV. Entries added in Supabase are shown after these.
 export const projects: Project[] = [
   {
-    title: "Deepfake Localization",
-    subtitle: "Beyond Binary: explainable AI for deepfake localization",
-    summary:
-      "Dual-stream EfficientNetB0 and Xception detector with Grad-CAM. 96.37% accuracy and 0.9944 AUC-ROC on CIFAKE.",
-    tags: ["TensorFlow", "OpenCV", "Grad-CAM", "Streamlit"],
-    groups: ["Research", "ML / AI", "Computer Vision"],
-    image: "/projects/deepfake.svg",
-    links: [
-      {
-        label: "View code",
-        url: "https://github.com/Shimu-I/Beyond-Binary-Deepfake-Detection",
-      },
-      { label: "Video", url: "https://youtu.be/nOJmI-gsr8Y" },
-    ],
-  },
-  {
     title: "Beyond Popularity",
-    subtitle: "Bias-controlled re-evaluation of HMA-GCA",
+    subtitle:
+      "Bias-controlled re-evaluation of HMA-GCA for circRNA–miRNA interaction prediction.",
     summary:
-      "Audited popularity bias in circRNA–miRNA prediction: a degree-only baseline fell from 0.893 to 0.494 AUC.",
-    tags: ["PyTorch", "scikit-learn", "UMAP", "Bioinformatics"],
+      "Reassessed HMA-GCA, analyzed degree bias and negative sampling, and proposed a more reliable evaluation protocol.",
+    tags: ["Python", "PyTorch", "GNN", "Bioinformatics"],
     groups: ["Research", "ML / AI"],
     image: "/projects/rna.svg",
     links: [
       {
-        label: "View code",
+        label: "View Code",
         url: "https://github.com/Shimu-I/circrna-mirna-bias-audit",
       },
+      {
+        label: "Learn More",
+        url: "https://github.com/Shimu-I/circrna-mirna-bias-audit#readme",
+      },
+    ],
+  },
+  {
+    title: "Deepfake Localization",
+    subtitle: "Beyond Binary: Explainable AI (XAI) for deepfake detection.",
+    summary:
+      "Built an interpretable model to localize manipulated regions with visual explanations.",
+    tags: ["Python", "OpenCV", "XAI"],
+    groups: ["Research", "ML / AI", "Computer Vision"],
+    image: "/projects/deepfake.svg",
+    links: [
+      {
+        label: "View Code",
+        url: "https://github.com/Shimu-I/Beyond-Binary-Deepfake-Detection",
+      },
+      { label: "Learn More", url: "https://youtu.be/nOJmI-gsr8Y" },
     ],
   },
   {
@@ -234,7 +239,7 @@ export const projects: Project[] = [
     groups: ["Research", "ML / AI", "Computer Vision"],
     image: "/projects/anemia.svg",
     links: [
-      { label: "View code", url: "https://github.com/Shimu-I/anemia-research" },
+      { label: "View Code", url: "https://github.com/Shimu-I/anemia-research" },
     ],
   },
   {
@@ -247,7 +252,7 @@ export const projects: Project[] = [
     image: "/projects/study.svg",
     links: [
       {
-        label: "View code",
+        label: "View Code",
         url: "https://github.com/Shimu-I/personal-study-room",
       },
     ],
@@ -260,7 +265,7 @@ export const projects: Project[] = [
     tags: ["Flask", "LanguageTool", "Ollama"],
     groups: ["Software", "ML / AI"],
     image: "/projects/dococto.svg",
-    links: [{ label: "View code", url: "https://github.com/Shimu-I/DocOcto" }],
+    links: [{ label: "View Code", url: "https://github.com/Shimu-I/DocOcto" }],
   },
   {
     title: "AI Document Analyst",
@@ -272,7 +277,7 @@ export const projects: Project[] = [
     image: "/projects/analyst.svg",
     links: [
       {
-        label: "View code",
+        label: "View Code",
         url: "https://github.com/Shimu-I/ai-document-analyst",
       },
     ],
@@ -287,7 +292,7 @@ export const projects: Project[] = [
     image: "/projects/sentiment.svg",
     links: [
       {
-        label: "View code",
+        label: "View Code",
         url: "https://github.com/Shimu-I/sentiment_analysis_project",
       },
     ],
@@ -301,8 +306,11 @@ export const projects: Project[] = [
     groups: ["Software"],
     image: "/projects/scribble.svg",
     links: [
-      { label: "View code", url: "https://github.com/Shimu-I/scribble_1.0" },
-      { label: "Video", url: "https://www.youtube.com/watch?v=PdtZroIYYjE" },
+      { label: "View Code", url: "https://github.com/Shimu-I/scribble_1.0" },
+      {
+        label: "Learn More",
+        url: "https://www.youtube.com/watch?v=PdtZroIYYjE",
+      },
     ],
   },
   {
@@ -311,11 +319,11 @@ export const projects: Project[] = [
     summary:
       "Sends desktop notifications to keep the charge between 40% and 80%.",
     tags: ["Python", "psutil", "plyer"],
-    groups: ["Software"],
+    groups: ["Software", "Others"],
     image: "/projects/battery.svg",
     links: [
       {
-        label: "View code",
+        label: "View Code",
         url: "https://github.com/Shimu-I/smart-battery-alert",
       },
     ],

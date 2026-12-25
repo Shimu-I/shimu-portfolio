@@ -4,6 +4,7 @@ export const filters = [
   "ML / AI",
   "Computer Vision",
   "Software",
+  "Others",
 ] as const;
 export type Filter = (typeof filters)[number];
 
