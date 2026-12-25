@@ -2,11 +2,12 @@ import HomeHero from "@/components/views/HomeHero";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { Hero } from "@/lib/hero";
 import Channels from "@/components/Channels";
+import Education from "@/components/Education";
 import Journey from "@/components/Journey";
 import Reveal from "@/components/Reveal";
 import Snow from "@/components/Snow";
 import Stars from "@/components/Stars";
-import { commas, type Home, type SectionId } from "@/lib/home";
+import { type Home, type SectionId } from "@/lib/home";
 import { shaped } from "@/lib/shape";
 import { accent } from "@/components/accent";
 import Mine from "@/components/Mine";
@@ -33,33 +34,7 @@ export default function HomeView({
   // What goes under each heading; a section with nothing in it is left out.
   const bodies: Record<SectionId, ReactNode> = {
     education: home.education.length > 0 && (
-      <ol className="hm-timeline">
-        {home.education.map((e, i) => (
-          <li
-            key={i}
-            className="hm-card"
-            data-drag={`education:${i}`}
-            {...shaped(e.shape)}
-          >
-            <small>{e.when}</small>
-            <h3>{e.school}</h3>
-            <p>
-              {e.degree}
-              {e.result && <strong> · {e.result}</strong>}
-            </p>
-            {lines(e.notes).map((n, j) => (
-              <p key={j}>{n}</p>
-            ))}
-            {e.courses && (
-              <ul className="hm-pills" aria-label="Relevant courses">
-                {commas(e.courses).map((c, j) => (
-                  <li key={j}>{c}</li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ol>
+      <Education entries={home.education} />
     ),
     experience: home.experience.length > 0 && (
       <Journey

@@ -34,6 +34,7 @@ const forms: Record<
       { key: "result", label: "Result" },
       { key: "notes", label: "Notes, one per line", long: true },
       { key: "courses", label: "Courses, separated by commas", long: true },
+      { key: "logo", label: "Logo", picture: true },
     ],
   },
   experience: {
