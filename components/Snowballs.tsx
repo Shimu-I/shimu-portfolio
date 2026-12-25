@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
+  boxHeight,
   clearSnow,
   drop,
   freshSnow,
@@ -21,7 +22,6 @@ import {
 type Crumb = { x: number; y: number; r: number; dx: number; fall: number };
 type Point = { x: number; y: number };
 type View = {
-  dragging: boolean;
   width: number;
   snow: number[];
   stacks: Stack[];
@@ -29,6 +29,9 @@ type View = {
   crumbs: Crumb[];
   gaze: Point;
 };
+
+// what can be pressed: the balls and the snow
+const playable = "[data-ball], .footer-snow-ground";
 
 // how far a snowman turns to what it looks at, -1 to 1
 const turn = (d: number) => Math.max(-1, Math.min(1, d / 90));
@@ -106,17 +109,17 @@ function Snowball({ ball }: { ball: Ball }) {
   );
 }
 
-// Snow that can be played with. Moving through it rolls a snowball, with or
-// without pressing. A click picks a ball up and the next click puts it down;
-// dragging works too. Two or three on top of each other make a snowman;
-// a fourth makes it fall apart and melt into the snow. A very quick swipe only brushes the snow away; it snows back
-// slowly.
+// Snow that can be played with. The mouse sweeps it away in passing, and it
+// snows back slowly. Pressing and moving along rolls a snowball. A click picks
+// a ball up and the next click puts it down; dragging works too. Two or three
+// on top of each other make a snowman; a fourth makes it fall apart and melt
+// into the snow.
 export default function Snowballs() {
   const ref = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(() => ({
-    dragging: false,
+    // low snow, until it is known where the footer's text is
     width: 0,
-    snow: freshSnow(),
+    snow: freshSnow(1200, [{ left: 0, right: 1200, bottom: 16 }]),
     stacks: [],
     held: null,
     crumbs: [],
@@ -126,19 +129,18 @@ export default function Snowballs() {
   useEffect(() => {
     const box = ref.current!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const snow = freshSnow();
-    let width = box.clientWidth;
+    let full: number[] = []; // the snow as it lies untouched
+    let snow: number[] = [];
+    let width = 0;
     let stacks: Stack[] = [];
     let crumbs: Crumb[] = [];
     let held: Ball | null = null;
-    let loose = false; // the held ball is only pushed by a passing mouse
-    let rested = 0; // timer that leaves a pushed ball where the mouse stops
     let pressed: Point | null = null; // where a ball was taken hold of
     let released = false; // let go, but still catching up with the pointer
     let pointer = 0; // the finger or mouse that holds the ball
     let target: Point = { x: 0, y: 0 };
     let gaze: Point = { x: 0, y: 0 };
-    let passed: (Point & { at: number }) | null = null; // where the mouse last was
+    let passed: Point | null = null; // where the mouse last was
     let owed = 0; // snow taken since the last crumb
     let frame = 0;
     let lastId = 0;
@@ -146,7 +148,6 @@ export default function Snowballs() {
     const ground = (x: number) => snowHeight(snow, x, width);
     const show = () =>
       setView({
-        dragging: !!held && !loose,
         width,
         snow: [...snow],
         stacks: stacks.map((s) => s.map((b) => ({ ...b }))),
@@ -155,28 +156,43 @@ export default function Snowballs() {
         gaze: { ...gaze },
       });
 
-    const crumble = (x: number, y: number, way: number) => {
-      if (still || crumbs.length > 30) return;
+    const crumble = (x: number, y: number, way: number, force = 1) => {
+      if (still || crumbs.length > 110) return;
       crumbs.push({
         x: x + (Math.random() - 0.5) * 8,
         y,
-        r: 0.8 + Math.random() * 1.4,
-        dx: way * Math.random() * 1.5 + (Math.random() - 0.5),
-        fall: -1 - Math.random() * 1.8,
+        r: 0.8 + Math.random() ** 2 * (0.8 + force),
+        dx: (way * Math.random() * 1.5 + (Math.random() - 0.5)) * force,
+        fall: (-1 - Math.random() * 1.8) * force,
       });
     };
-    // takes snow away, and lets some of it fly off
-    const take = (from: number, to: number, reach: number) => {
+    // takes snow away, and lets some of it fly off: a crumb for every so many
+    // square px of it
+    const take = (
+      from: number,
+      to: number,
+      reach: number,
+      every = 180,
+      force = 1,
+    ) => {
+      const deep = ground(to);
       const got = clearSnow(
         snow,
+        full,
         Math.min(from, to) - reach,
         Math.max(from, to) + reach,
         width,
       );
       owed += got;
-      while (owed > 180) {
-        owed -= 180;
-        crumble(from + Math.random() * (to - from), 8, Math.sign(to - from));
+      while (owed > every) {
+        owed -= every;
+        const x = from + Math.random() * (to - from);
+        crumble(
+          x,
+          4 + Math.random() * Math.max(8, deep),
+          Math.sign(to - from),
+          force,
+        );
       }
       return got;
     };
@@ -201,8 +217,7 @@ export default function Snowballs() {
     };
     const letGo = (b: Ball) => {
       held = null;
-      released = loose = false;
-      clearTimeout(rested);
+      released = false;
       // too little snow for a ball: it falls apart
       if (b.r < 5) for (let i = 0; i < 4; i++) crumble(b.x, b.y, 0);
       else stacks = drop(stacks, b, width);
@@ -228,7 +243,7 @@ export default function Snowballs() {
         } else if (first.melting && first.fall < 1) {
           // it sinks in, and the snow around it rises
           const r = still ? 0 : first.r - 0.22;
-          heapSnow(snow, first.x, (first.r ** 2 - r ** 2) * 1.2, width);
+          heapSnow(snow, full, first.x, (first.r ** 2 - r ** 2) * 1.2, width);
           first.r = r;
           first.y = ground(first.x) - 3 + r * 0.8;
           busy = true;
@@ -305,78 +320,36 @@ export default function Snowballs() {
       angle: 0,
       squash: 0,
     });
-    const start = (x: number) => {
-      held = make(x, 4);
-    };
     const down = (e: PointerEvent) => {
       if (e.button || released) return;
       if (held) {
         e.preventDefault();
-        if (!loose) return; // the click that puts a carried ball down
-        // pressing while a ball is pushed along takes hold of it
-        clearTimeout(rested);
-        loose = false;
-        pointer = e.pointerId;
-        pressed = place(e);
-        target = { x: held.x, y: held.y + 12 };
-        run();
-        return;
+        return; // the click that puts a carried ball down
       }
-      const at = e.target as Element;
-      const id = Number(at.closest("[data-ball]")?.getAttribute("data-ball"));
-      const found = stacks.flat().find((b) => b.id === id);
-      if (!found && !at.closest(".footer-snow-ground")) return;
+      if (!(e.target as Element).closest(playable)) return;
+      const at = place(e);
+      // the snow is drawn over the foot of a ball, so look where it is
+      const found = stacks
+        .flat()
+        .find((b) => Math.hypot(b.x - at.x, b.y - at.y) < b.r + 4);
       e.preventDefault(); // no text selection while dragging
       pointer = e.pointerId;
-      target = place(e);
+      target = at;
       if (found) {
         held = { ...found, fall: 0, squash: 0 };
         held.to = held.melting = undefined;
-        stacks = lift(stacks, id);
+        stacks = lift(stacks, found.id);
         pressed = target;
         target = { x: held.x, y: held.y + 12 }; // it comes up a little
-      } else start(target.x);
+      } else held = make(target.x, 4);
       run();
     };
     // a finger on the snow or a ball must not scroll the page
     const touch = (e: TouchEvent) => {
-      if ((e.target as Element).closest("[data-ball], .footer-snow-ground"))
-        e.preventDefault();
-    };
-    const leave = () => {
-      released = true;
-      run();
-    };
-    // the mouse passes through the footer without a button pressed
-    const pass = (e: PointerEvent, now: Point) => {
-      const last = passed;
-      passed = { ...now, at: e.timeStamp };
-      if (held) {
-        // out of the snow: the ball stays behind
-        if (now.y < 0 || now.y > held.y + held.r + 4) return leave();
-        clearTimeout(rested);
-        rested = window.setTimeout(leave, 500);
-        const x = Math.min(width - held.r, Math.max(held.r, now.x));
-        target = { x, y: 0 };
-        return run();
-      }
-      target = now;
-      const inSnow = now.y >= 0 && now.y < ground(now.x);
-      if (inSnow && !(e.target as Element).closest?.("[data-ball]")) {
-        const from = last && last.y < 24 ? last.x : now.x;
-        const speed =
-          Math.abs(now.x - from) / Math.max(1, e.timeStamp - (last?.at ?? 0));
-        if (speed > 3) take(from, now.x, 3);
-        else if (ground(now.x) > 6) {
-          loose = true;
-          start(now.x);
-          rested = window.setTimeout(leave, 500);
-        }
-        run();
-      }
+      if ((e.target as Element).closest(playable)) e.preventDefault();
     };
     const move = (e: PointerEvent) => {
-      if (held && !loose) {
+      if (held) {
         if (e.pointerId !== pointer || released) return;
         target = place(e);
         target.x = Math.min(width - held.r, Math.max(held.r, target.x));
@@ -388,22 +361,23 @@ export default function Snowballs() {
         return;
       }
       if (e.pointerType !== "mouse") return;
-      if (!released) pass(e, place(e));
+      const now = place(e);
+      // from where it was, also when that was just above the snow
+      const from =
+        passed && passed.y < ground(passed.x) + 16 ? passed.x : now.x;
+      const inSnow = now.y >= 0 && now.y < ground(now.x);
+      if (inSnow && take(from, now.x, 5, 35, 1.7)) run();
+      passed = target = now;
       if (stacks.some((s) => s.length > 1)) run();
     };
     const up = (e: PointerEvent) => {
-      if (!held || loose || e.pointerId !== pointer || released) return;
+      if (!held || e.pointerId !== pointer || released) return;
       // a click on a ball, not a drag: it stays with the mouse until the next
       const now = place(e);
       const click =
         pressed && Math.hypot(now.x - pressed.x, now.y - pressed.y) < 4;
       pressed = null;
       if (click && e.type === "pointerup" && e.pointerType === "mouse") return;
-      // a plain click on the snow scoops up the snow around it
-      if (held.r < 5) {
-        const got = take(held.x, held.x, 16);
-        held.r = Math.sqrt(held.r ** 2 + got * 0.13);
-      }
       released = true;
       passed = null;
       run();
@@ -412,9 +386,27 @@ export default function Snowballs() {
     const resized = new ResizeObserver(() => {
       const now = box.clientWidth;
       if (!now) return;
-      // every visit starts with one small snowman
+      if (now !== width) {
+        const area = box.getBoundingClientRect();
+        const inFooter = box.parentElement!.querySelectorAll(
+          ".container :is(p, a, h5)",
+        );
+        full = freshSnow(
+          now,
+          Array.from(inFooter, (el) => {
+            const { left, right, bottom } = el.getBoundingClientRect();
+            return {
+              left: left - area.left,
+              right: right - area.left,
+              bottom: area.bottom - bottom,
+            };
+          }),
+        );
+        snow = [...full];
+      }
+      // every visit starts with one small snowman, on the right
       if (!width || !lastId)
-        stacks = [[make(now * 0.42, 11.5), make(now * 0.42, 9.5)]];
+        stacks = [[make(now * 0.75, 11.5), make(now * 0.75, 9.5)]];
       else for (const b of stacks.flat()) b.x *= now / width;
       width = now;
       run();
@@ -422,7 +414,7 @@ export default function Snowballs() {
     resized.observe(box);
     const snowing = setInterval(() => {
       if (document.hidden || held || !width) return;
-      if (snowAgain(snow, stacks, 0.2, width)) run();
+      if (snowAgain(snow, full, stacks, 0.3, width)) run();
     }, 500);
     box.addEventListener("pointerdown", down);
     box.addEventListener("touchstart", touch, { passive: false });
@@ -432,7 +424,6 @@ export default function Snowballs() {
     return () => {
       cancelAnimationFrame(frame);
       clearInterval(snowing);
-      clearTimeout(rested);
       resized.disconnect();
       box.removeEventListener("pointerdown", down);
       box.removeEventListener("touchstart", touch);
@@ -442,15 +433,15 @@ export default function Snowballs() {
     };
   }, []);
 
-  const { snow, stacks, held, crumbs, gaze, dragging } = view;
+  const { snow, stacks, held, crumbs, gaze } = view;
   const width = view.width || 1200;
   return (
     <div
       ref={ref}
-      className={dragging ? "footer-balls holding" : "footer-balls"}
+      className={held ? "footer-balls holding" : "footer-balls"}
       aria-hidden="true"
     >
-      <div className="footer-snow-ground" />
+      <div className="footer-snow-ground footer-snow-floor" />
       <svg className="footer-balls-art">
         <defs>
           <radialGradient id="snowball" cx="0.38" cy="0.3" r="0.85">
@@ -488,15 +479,16 @@ export default function Snowballs() {
       </svg>
       <svg
         className="footer-drift"
-        viewBox={`0 0 ${width} 20`}
+        viewBox={`0 0 ${width} ${boxHeight}`}
         preserveAspectRatio="none"
       >
         <defs>
           <linearGradient
             id="drift"
             gradientUnits="userSpaceOnUse"
+            y1={boxHeight - 60}
             x2="0"
-            y2="20"
+            y2={boxHeight}
           >
             <stop offset="0.3" stopColor="#f5f8fc" />
             <stop offset="1" stopColor="#d3deed" />
@@ -516,7 +508,11 @@ export default function Snowballs() {
             />
           </pattern>
         </defs>
-        <path d={snowPath(snow, width)} fill="url(#drift)" />
+        <path
+          className="footer-snow-ground"
+          d={snowPath(snow, width)}
+          fill="url(#drift)"
+        />
         <path d={snowPath(snow, width)} fill="url(#grain)" />
       </svg>
     </div>

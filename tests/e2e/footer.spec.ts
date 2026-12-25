@@ -87,7 +87,7 @@ test("snowballs are rolled out of the snow and stacked into a snowman", async ({
   await expect(balls).toHaveCount(1);
   expect((await size(0))!.width).toBeGreaterThan(20);
   await drag([600, y], [750, y]);
-  await drag([900, y], [990, y]);
+  await drag([800, y], [880, y]);
   await expect(balls).toHaveCount(3);
   await expect(snowmen).toHaveCount(1);
 
@@ -101,7 +101,7 @@ test("snowballs are rolled out of the snow and stacked into a snowman", async ({
 
   // a fourth is one too many: the snowman falls apart and its balls
   // melt into the snow, so only the one from the start is left
-  await drag([700, y], [860, y]);
+  await drag([440, y], [560, y]);
   await expect(balls).toHaveCount(4);
   await drag(await middle(3), [base[0] + 2, base[1] - 110]);
   await expect(page.locator('[data-stack="3"]')).toHaveCount(0);
@@ -109,7 +109,7 @@ test("snowballs are rolled out of the snow and stacked into a snowman", async ({
   await expect(snowmen).toHaveCount(1);
 });
 
-test("moving the mouse through the snow rolls a ball without pressing", async ({
+test("the mouse sweeps the snow away; a click picks a ball up", async ({
   page,
 }) => {
   await page.goto("/");
@@ -118,38 +118,52 @@ test("moving the mouse through the snow rolls a ball without pressing", async ({
   );
   // the snowman appears when the snow's script has started
   await expect(page.locator(".snowman-eyes")).toBeVisible();
-  const y = page.viewportSize()!.height - 5;
-  await page.mouse.move(600, y - 60);
-  for (let x = 600; x <= 780; x += 6) {
-    await page.mouse.move(x, y);
-    await page.waitForTimeout(8);
-  }
   const ball = page.locator(rolled);
-  await expect(ball).toHaveCount(1);
-  // leaving the snow leaves the ball there
-  await page.mouse.move(790, y - 80);
-  await page.waitForTimeout(600);
-  const box = (await ball.locator("circle").first().boundingBox())!;
-  expect(box.width).toBeGreaterThan(18);
-  expect(box.x).toBeGreaterThan(700);
-  await page.mouse.move(300, y - 120);
-  expect((await ball.locator("circle").first().boundingBox())!.x).toBe(box.x);
+  const y = page.viewportSize()!.height - 5;
+  const height = (x: number) =>
+    page
+      .locator(".footer-drift > path")
+      .first()
+      .evaluate((path: SVGPathElement, at) => {
+        // the outline has a point every few px
+        const points = [
+          ...path.getAttribute("d")!.matchAll(/L([\d.]+) ([\d.]+)/g),
+        ];
+        const near = points.find((p) => Number(p[1]) >= at)!;
+        return 100 - Number(near[2]);
+      }, x);
+  const sweep = async (from: number, to: number) => {
+    for (let x = from; x <= to; x += 6) {
+      await page.mouse.move(x, y);
+      await page.waitForTimeout(8);
+    }
+    await page.mouse.move(to + 10, y - 80);
+  };
 
-  // a second ball, picked up with one click and put on the first with another
-  await page.mouse.move(850, y - 60);
-  for (let x = 850; x <= 1000; x += 6) {
-    await page.mouse.move(x, y);
-    await page.waitForTimeout(8);
-  }
-  await page.mouse.move(1010, y - 80);
-  await expect(ball).toHaveCount(2);
-  await page.waitForTimeout(600);
-  const second = (await ball.nth(1).locator("circle").first().boundingBox())!;
-  await page.mouse.click(second.x + 10, second.y + 6);
+  // passing through without pressing clears the snow and makes no ball
+  expect(await height(700)).toBeGreaterThan(10);
+  await page.mouse.move(640, y - 60);
+  await sweep(640, 760);
+  await expect.poll(() => height(700)).toBeLessThan(5);
+  await expect(ball).toHaveCount(0);
+
+  // pressing and moving along does make one
+  await page.mouse.move(790, y - 60);
+  await page.mouse.move(790, y);
+  await page.mouse.down();
+  await page.mouse.move(900, y, { steps: 15 });
+  await page.mouse.up();
+  await expect(page.locator(".footer-balls.holding")).toHaveCount(0);
+  await expect(ball).toHaveCount(1);
+
+  // picked up with one click and put on the snowman with another
+  const box = (await ball.locator("circle").first().boundingBox())!;
+  await page.mouse.click(box.x + 10, box.y + 6);
   await expect(page.locator(".footer-balls.holding")).toHaveCount(1);
-  await page.mouse.move(box.x + box.width / 2, box.y - 25, { steps: 10 });
+  const snowman = (await page.locator(".snowman-eyes").boundingBox())!;
+  await page.mouse.move(snowman.x + 5, snowman.y - 35, { steps: 10 });
   await page.waitForTimeout(400);
   await page.mouse.down();
   await page.mouse.up();
-  await expect(page.locator('[data-stack="2"] .snowman-eyes')).toHaveCount(2);
+  await expect(page.locator('[data-stack="3"] .snowman-eyes')).toHaveCount(1);
 });

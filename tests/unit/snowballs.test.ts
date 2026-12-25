@@ -47,19 +47,20 @@ test("a far ball stays loose, and too many melt but snowmen stay", () => {
 });
 
 test("taken snow leaves a gap that fills up again", () => {
-  const snow = freshSnow();
+  const full = freshSnow(800, []);
+  const snow = [...full];
   const before = snowHeight(snow, 400, 800);
-  expect(clearSnow(snow, 380, 420, 800)).toBeGreaterThan(300);
+  expect(clearSnow(snow, full, 380, 420, 800)).toBeGreaterThan(300);
   expect(snowHeight(snow, 400, 800)).toBeLessThan(3);
   expect(snowHeight(snow, 460, 800)).toBeGreaterThan(10);
-  expect(clearSnow(snow, 380, 420, 800)).toBe(0);
-  for (let i = 0; i < 100; i++) snowAgain(snow, [], 0.2, 800);
+  expect(clearSnow(snow, full, 380, 420, 800)).toBe(0);
+  for (let i = 0; i < 100; i++) snowAgain(snow, full, [], 0.2, 800);
   expect(snowHeight(snow, 400, 800)).toBe(before);
-  expect(snowAgain(snow, [], 0.2, 800)).toBe(false);
+  expect(snowAgain(snow, full, [], 0.2, 800)).toBe(false);
   // a melted ball leaves a low heap, which settles
-  heapSnow(snow, 400, 200, 800);
+  heapSnow(snow, full, 400, 200, 800);
   expect(snowHeight(snow, 400, 800)).toBeGreaterThan(before + 2);
-  for (let i = 0; i < 100; i++) snowAgain(snow, [], 0.2, 800);
+  for (let i = 0; i < 100; i++) snowAgain(snow, full, [], 0.2, 800);
   expect(snowHeight(snow, 400, 800)).toBe(before);
 });
 
@@ -69,4 +70,15 @@ test("a ball rolled against another one stays beside it", () => {
     [1],
     [2],
   ]);
+});
+
+test("the snow lies high in the corners but never over the footer's text", () => {
+  const icons = { left: 1180, right: 1250, bottom: 16 };
+  const open = freshSnow(1370, []);
+  const snow = freshSnow(1370, [icons]);
+  expect(snowHeight(open, 2, 1370)).toBeGreaterThan(60);
+  expect(snowHeight(open, 1215, 1370)).toBeGreaterThan(35);
+  for (let x = icons.left; x <= icons.right; x += 5)
+    expect(snowHeight(snow, x, 1370)).toBeLessThan(16);
+  expect(snowHeight(snow, 1360, 1370)).toBeGreaterThan(50);
 });

@@ -24,12 +24,42 @@ export const columns = 320;
 const thin = 2; // what stays behind where snow was taken away
 const packed = 5; // no deeper than this around a ball
 
-// how high the snow lies when nobody has touched it: gentle waves
-const untouched = Array.from({ length: columns }, (_, i) => {
-  const t = i / (columns - 1);
-  return 13.5 + 1.3 * Math.sin(t * 9 + 1) + 0.9 * Math.sin(t * 22 + 2);
-});
-export const freshSnow = () => [...untouched];
+export const boxHeight = 100; // of the drawing
+
+// The snow nobody has touched, measured at even steps from the left edge to
+// the right: a hill in each corner and a shallow, uneven middle.
+const outline = [
+  82, 60, 52, 45, 41, 42, 42, 40, 38, 35, 31, 27, 24, 22, 21, 20, 18, 16, 17,
+  19, 19, 18, 18, 19, 21, 23, 24, 24, 23, 21, 18, 17, 17, 19, 18, 15, 15, 16,
+  15, 14, 13, 13, 13, 14, 14, 15, 14, 14, 14, 13, 14, 14, 15, 15, 16, 19, 23,
+  24, 25, 30, 30, 32, 34, 36, 38, 39, 37, 33, 32, 36, 41, 40, 41, 46, 51, 54,
+  55, 57, 58, 59, 59,
+];
+
+// Something in the footer that the snow must not cover: from where to where,
+// and how far above the bottom.
+export type Obstacle = { left: number; right: number; bottom: number };
+
+export function freshSnow(width: number, obstacles: Obstacle[]) {
+  const heights = Array.from({ length: columns }, (_, i) => {
+    const at = (i / (columns - 1)) * (outline.length - 1);
+    const step = Math.min(outline.length - 2, Math.floor(at));
+    const wanted =
+      outline[step] + (outline[step + 1] - outline[step]) * (at - step);
+    const x = (i / (columns - 1)) * width;
+    return obstacles.reduce((height, o) => {
+      // it slopes down towards what it has to keep clear of
+      const away = Math.max(0, o.left - 8 - x, x - o.right - 8);
+      return Math.min(height, Math.max(thin, o.bottom - 3 + away * 0.8));
+    }, wanted);
+  });
+  // no sharp corners
+  return heights.map((_, i) => {
+    const near = heights.slice(Math.max(0, i - 2), i + 3);
+    const mean = near.reduce((a, b) => a + b) / near.length;
+    return Math.min(mean, heights[i] + 1);
+  });
+}
 
 const column = (x: number, width: number) =>
   Math.min(columns - 1, Math.max(0, Math.round((x / width) * (columns - 1))));
@@ -42,18 +72,21 @@ export function snowHeight(snow: number[], x: number, width: number) {
 // square px. What is left has soft edges.
 export function clearSnow(
   snow: number[],
+  full: number[],
   from: number,
   to: number,
   width: number,
 ) {
   const px = width / (columns - 1);
-  const edge = 9;
+  const widest = 50;
   let taken = 0;
-  const first = column(from - edge, width);
-  const last = column(to + edge, width);
+  const first = column(from - widest, width);
+  const last = column(to + widest, width);
   for (let i = first; i <= last; i++) {
+    // deep snow leaves a longer slope
+    const edge = Math.min(widest, Math.max(9, full[i] * 0.7));
     const out = Math.max(0, from - i * px, i * px - to) / edge;
-    const left = Math.max(thin, untouched[i] * Math.min(1, out) ** 2);
+    const left = Math.max(thin, full[i] * Math.min(1, out) ** 2);
     if (snow[i] > left) {
       taken += (snow[i] - left) * px;
       snow[i] = left;
@@ -65,6 +98,7 @@ export function clearSnow(
 // Spreads some snow, in square px, into a soft heap around a place.
 export function heapSnow(
   snow: number[],
+  full: number[],
   x: number,
   amount: number,
   width: number,
@@ -76,7 +110,7 @@ export function heapSnow(
     const near = Math.cos(
       (Math.min(1, Math.abs(i * px - x) / reach) * Math.PI) / 2,
     );
-    const top = Math.min(19, untouched[i] + 4);
+    const top = full[i] + 4;
     if (snow[i] < top)
       snow[i] = Math.min(top, snow[i] + (amount / reach) * near ** 2);
   }
@@ -85,6 +119,7 @@ export function heapSnow(
 // New snow slowly covers what was cleared. Says whether anything changed.
 export function snowAgain(
   snow: number[],
+  full: number[],
   stacks: Stack[],
   amount: number,
   width: number,
@@ -93,28 +128,29 @@ export function snowAgain(
   for (let i = 0; i < columns; i++) {
     const x = (i / (columns - 1)) * width;
     const near = stacks.some((s) => Math.abs(s[0].x - x) < s[0].r + 2);
-    const full = near ? Math.min(packed, untouched[i]) : untouched[i];
+    const most = near ? Math.min(packed, full[i]) : full[i];
+    // the hills grow faster, so that they are not behind for long
+    const more = amount * Math.max(1, full[i] / 15);
     // a heap left by melted balls settles in the same way
-    if (snow[i] > untouched[i])
-      snow[i] = Math.max(untouched[i], snow[i] - amount);
-    else if (snow[i] < full) snow[i] = Math.min(full, snow[i] + amount);
+    if (snow[i] > full[i]) snow[i] = Math.max(full[i], snow[i] - amount);
+    else if (snow[i] < most) snow[i] = Math.min(most, snow[i] + more);
     else continue;
     changed = true;
   }
   return changed;
 }
 
-// the outline of the snow in a box as wide as the footer and 20 high
+// the outline of the snow in a box as wide as the footer
 export function snowPath(snow: number[], width: number) {
   const px = width / (columns - 1);
-  let path = "M0 20";
+  let path = `M0 ${boxHeight}`;
   for (let i = 0; i < columns; i++) {
     const before = snow[Math.max(0, i - 1)];
     const after = snow[Math.min(columns - 1, i + 1)];
     const height = (before + 2 * snow[i] + after) / 4;
-    path += `L${(i * px).toFixed(1)} ${(20 - height).toFixed(1)}`;
+    path += `L${(i * px).toFixed(1)} ${(boxHeight - height).toFixed(1)}`;
   }
-  return path + "V20z";
+  return path + `V${boxHeight}z`;
 }
 
 // A slightly lumpy circle with radius 1; every ball has its own.
