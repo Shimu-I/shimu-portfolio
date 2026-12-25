@@ -1317,3 +1317,33 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
   margin: 0;
   list-style: none;
 }
+.cms-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.cms-dates label {
+  display: grid;
+  gap: 4px;
+}
+.cms-dates input {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  background: #050a1c;
+  color: #fff;
+  color-scheme: dark;
+  font: inherit;
+}
+.cms-day .cms-feed {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+@media (max-width: 700px) {
+  .cms-day .cms-feed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

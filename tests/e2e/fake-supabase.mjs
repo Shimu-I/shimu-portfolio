@@ -32,6 +32,8 @@ const matches = (row, query) =>
       )
     )
       return true;
+    if (rule.startsWith("gte.")) return row[name] >= rule.slice(4);
+    if (rule.startsWith("lt.")) return row[name] < rule.slice(3);
     if (rule === "is.null") return row[name] == null;
     if (rule === "not.is.null") return row[name] != null;
     return String(row[name]) === rule.slice(3);

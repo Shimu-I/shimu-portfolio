@@ -39,4 +39,12 @@ test("the admin can download a backup", async ({ page }) => {
   const feed = page.locator(".cms-feed").first();
   await expect(feed).toContainText("Downloaded a backup");
   await expect(feed).toContainText("Signed in");
+
+  await page.getByRole("link", { name: "Custom" }).click();
+  await page.getByLabel("From").fill("2020-01-01");
+  await page.getByLabel("To").fill("2020-01-02");
+  await page.getByRole("button", { name: "Show" }).click();
+  await expect(page.getByText("Nothing in this time.")).toBeVisible();
+  await page.getByRole("link", { name: "Last 30 days" }).click();
+  await expect(feed).toContainText("Signed in");
 });
