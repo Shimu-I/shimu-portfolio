@@ -51,7 +51,7 @@ export default function ProjectGallery({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<Filter>("All");
   const [all, setAll] = useState(false);
   const matches = inFilter(projects, filter);
-  // Like the design: three featured cards until "Explore All" is pressed.
+  // Like the design: six cards until "Explore All" is pressed.
   const short = filter === "All" && !all;
   return (
     <div className="ct-body pj">
@@ -71,7 +71,7 @@ export default function ProjectGallery({ projects }: { projects: Project[] }) {
         <span className="pj-fline" aria-hidden="true" />
       </div>
       <div className="pj-grid">
-        {(short ? matches.slice(0, 3) : matches).map((p, i) => (
+        {(short ? matches.slice(0, 6) : matches).map((p, i) => (
           <article
             key={p.title}
             className="pj-card"
@@ -106,8 +106,6 @@ export default function ProjectGallery({ projects }: { projects: Project[] }) {
                   <li key={t}>{t}</li>
                 ))}
               </ul>
-              <div className="pj-rule" />
-              <p className="pj-sum">{p.summary}</p>
               <div className="pj-links">
                 {p.links.map((l) => (
                   <a key={l.label} href={l.url} target="_blank" rel="noopener">
@@ -127,7 +125,7 @@ export default function ProjectGallery({ projects }: { projects: Project[] }) {
         ))}
       </div>
       {matches.length === 0 && <p className="ct-empty">Nothing here yet.</p>}
-      {short && matches.length > 3 && (
+      {short && matches.length > 6 && (
         <div className="pj-cta">
           <button type="button" onClick={() => setAll(true)}>
             Explore All Projects →

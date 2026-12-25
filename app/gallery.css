@@ -59,8 +59,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 42px;
-  padding: 0 22px;
+  height: 36px;
+  padding: 0 18px;
   border-radius: 999px;
   border: 1px solid var(--pj-line);
   background: var(--pj-chip);
@@ -92,15 +92,15 @@
 .pj-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(8px, 1.5vw, 28px);
-  margin-top: 8px;
+  gap: 12px clamp(8px, 1.5vw, 28px);
+  margin-top: -6px;
 }
 .pj-card {
   --x: 0;
   --y: 0;
   --a: var(--pj-accent);
   position: relative;
-  min-height: 490px;
+  min-height: 236px;
   display: flex;
   flex-direction: column;
   transform: perspective(1100px) rotateX(calc(var(--y) * -4deg))
@@ -169,11 +169,14 @@
   z-index: 2;
   max-width: 70%;
   flex: 1;
-  padding: 16px 0 24px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 0 10px 4px;
 }
 .pj-num {
   display: block;
-  font: italic 400 76px/0.92 var(--font-head);
+  font: italic 400 36px/1 var(--font-head);
   letter-spacing: -0.03em;
   color: var(--pj-num);
   -webkit-text-stroke: 1.2px var(--pj-stroke);
@@ -183,9 +186,8 @@
   -webkit-text-stroke-color: var(--a);
 }
 .ct-page .pj .pj-title {
-  max-width: 250px;
-  margin: 0 0 16px;
-  font: 400 32px/1.1 var(--font-head);
+  margin: 0 0 6px;
+  font: 400 23px/1.2 var(--font-head);
   letter-spacing: -0.01em;
   color: var(--pj-fg);
 }
@@ -196,43 +198,38 @@
   color: var(--pj-accent2);
 }
 .pj-desc {
-  font-size: 15.5px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--pj-muted);
-  margin-bottom: 16px;
-  max-width: 250px;
+  margin-bottom: 9px;
+  max-width: 270px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 .pj-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 22px;
+  max-height: 24px;
+  overflow: hidden;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 .pj-tags li {
-  font-size: 13px;
-  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--pj-line);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
-}
-.pj-rule {
-  height: 1.5px;
-  max-width: 265px;
-  margin-bottom: 18px;
-  background: linear-gradient(90deg, var(--a) 0 22%, var(--pj-line) 22% 100%);
-}
-.pj-sum {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--pj-muted);
-  max-width: 260px;
-  margin-bottom: 22px;
 }
 .pj-links {
   display: flex;
   align-items: center;
   white-space: nowrap;
-  font-size: 15px;
+  margin-top: auto;
+  font-size: 14px;
   font-weight: 500;
 }
 .pj-links a {
