@@ -210,3 +210,9 @@ test("leaves the Contact page without breaking", async ({ page }) => {
   await page.getByRole("link", { name: "Home" }).first().click();
   await expect(page.locator(".hm-hero")).toBeVisible();
 });
+
+test("shows every page of the CV file", async ({ page }) => {
+  await page.goto("/cv");
+  await expect(page.locator("#cv-inner .cv-pg")).toHaveCount(3);
+  await expect(page.locator("#cv-pt")).toHaveText("/ 3");
+});
