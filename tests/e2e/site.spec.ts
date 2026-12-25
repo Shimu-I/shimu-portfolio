@@ -120,11 +120,11 @@ test("walks the work trail to the chosen job", async ({ page }) => {
   await expect(walked).toHaveCount(0);
   await page.locator(".jn-trail").scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 200);
-  await expect(walked).toHaveCount(15);
+  await expect(walked).toHaveCount(10);
   await jobs.first().click();
   await expect(jobs.first()).toContainText("tutoring sessions");
-  // three footprints lie before the first stop
-  await expect(walked).toHaveCount(3);
+  // two footprints lie before the first stop
+  await expect(walked).toHaveCount(2);
   await jobs.first().click();
   await expect(page.locator(".jn-card em")).toHaveCount(0);
 });

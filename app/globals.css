@@ -7500,3 +7500,10 @@ nav[aria-label="Main navigation"] .nav-inner {
     --nav-h: 68px;
   }
 }
+
+/* room between the menu items */
+@media (min-width: 901px) {
+  nav[aria-label="Main navigation"] .nav-links {
+    gap: clamp(8px, 2vw, 40px);
+  }
+}
