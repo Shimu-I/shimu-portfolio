@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- local artwork */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { blocks, type Project } from "@/lib/projects";
@@ -20,7 +21,8 @@ export default function ProjectWindow({
   const dialog = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
-  const { title, label, code, more, sections } = project;
+  const { title, label, code, more, tags, image, sections } = project;
+  const shade = useRef<HTMLDivElement>(null);
 
   // Escape closes it, and the page behind stays still.
   const close = useRef(onClose);
@@ -31,14 +33,34 @@ export default function ProjectWindow({
     const before = document.activeElement as HTMLElement | null;
     const key = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     const page = document.documentElement;
+    // Back to the top of the page, so the menu bar, the heading and the tabs
+    // stay clear above the window. The place is restored on closing.
+    const was = window.scrollY;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    const place = () => {
+      const box = shade.current!;
+      const tabs = document.querySelector(".pj-tabs");
+      const top = box.getBoundingClientRect().top;
+      const below = tabs ? tabs.getBoundingClientRect().bottom + 12 - top : 0;
+      // a short screen keeps enough room for the window
+      const most = window.innerHeight - top - 420;
+      box.style.setProperty(
+        "--pw-head",
+        `${Math.max(12, Math.min(below, most))}px`,
+      );
+    };
+    place();
     page.style.overflow = "hidden";
     window.addEventListener("keydown", key);
+    window.addEventListener("resize", place);
     // not while typing in the editor beside a preview
     if (window.parent === window) dialog.current!.focus();
     return () => {
       page.style.overflow = "";
       window.removeEventListener("keydown", key);
-      before?.focus();
+      window.removeEventListener("resize", place);
+      before?.focus({ preventScroll: true });
+      window.scrollTo({ top: was, behavior: "instant" });
     };
   }, []);
 
@@ -69,6 +91,7 @@ export default function ProjectWindow({
   const github = /(^|\/\/|\.)github\.com\//.test(code);
   return createPortal(
     <div
+      ref={shade}
       className="pw-shade"
       // A click on the dimmed page around the window closes it.
       onClick={(e) => e.target === e.currentTarget && onClose()}
@@ -87,6 +110,11 @@ export default function ProjectWindow({
           <div className="pw-name">
             <p>{label}</p>
             <h2 id="pw-title">{title}</h2>
+            <ul>
+              {tags.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
           </div>
           <div className="pw-actions">
             {code && (
@@ -130,8 +158,9 @@ export default function ProjectWindow({
           ))}
         </nav>
         <div className="pw-body" ref={body} onScroll={follow}>
-          {sections.map((s) => (
+          {sections.map((s, n) => (
             <section key={s.name}>
+              {n === 0 && <img className="pw-photo" src={image} alt="" />}
               <h3>{s.name}</h3>
               {!s.text && <p className="pw-soon">Coming soon.</p>}
               {blocks(s.text).map((b, i) =>

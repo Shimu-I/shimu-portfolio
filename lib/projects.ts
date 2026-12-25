@@ -64,13 +64,13 @@ export function cleanButtons(input: unknown): {
 // The headings of the "Read More" window, and the column each one reads.
 export const headings = [
   ["summary", "Overview"],
+  ["tech_stack", "Tech Stack"],
   ["problem", "Problem Statement"],
   ["solution", "Solution"],
   ["features", "Key Features"],
   ["limitations", "Limitations"],
   ["future_work", "Future Work"],
   ["outcome", "Outcome"],
-  ["tech_stack", "Tech Stack"],
   // two more, whose headings can be changed for each project
   ["extra1", "Challenges"],
   ["extra2", "What I Learned"],

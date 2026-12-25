@@ -100,13 +100,13 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
   const window = page.getByRole("dialog", { name: "Beyond Popularity" });
   await expect(window.getByRole("heading", { level: 3 })).toHaveText([
     "Overview",
+    "Tech Stack",
     "Problem Statement",
     "Solution",
     "Key Features",
     "Limitations",
     "Future Work",
     "Outcome",
-    "Tech Stack",
     "Challenges",
     "What I Learned",
   ]);
