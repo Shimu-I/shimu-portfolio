@@ -1097,3 +1097,34 @@ body:has(.home[data-no-snow]) .btn-snow {
     margin-block: 0.9svh;
   }
 }
+
+/* Light theme: the pale blue sky and ink of the supplied picture */
+[data-theme="light"] .hm-sky[data-default] {
+  background-color: #cfe0fc;
+  /* over the wallpaper set in the page, which is the dark one */
+  background-image: url("/snow-sky-light.webp") !important;
+  filter: none;
+  opacity: 1;
+}
+[data-theme="light"] body:has(.home) {
+  background: #cfe0fc;
+}
+[data-theme="light"] .hm-hero {
+  --hm-text: #05082a;
+  --hm-mute: #0c1440;
+  --hm-blue: #0036c9;
+  --hm-line: rgba(30, 90, 220, 0.42);
+  --hm-card: rgba(255, 255, 255, 0.82);
+  color: var(--hm-text);
+}
+[data-theme="light"] .hm-hero h1 em {
+  background-image: linear-gradient(
+    100deg,
+    #04062a 10%,
+    #06228f 45%,
+    #0a5cff 90%
+  );
+}
+[data-theme="light"] .home .hm-primary {
+  background: linear-gradient(135deg, #0034c2, #0a6cff);
+}
