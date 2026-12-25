@@ -135,7 +135,7 @@ export default function Journey() {
               key={i}
               className={i < walked ? "jn-print jn-on" : "jn-print"}
               // drawn as a right foot pointing along x; the left is its mirror
-              transform={`translate(${p.x} ${p.y}) rotate(${p.angle + (p.right ? 7 : -7)}) scale(1.25 ${p.right ? 1.25 : -1.25})`}
+              transform={`translate(${p.x} ${p.y}) rotate(${(p.angle + (p.right ? 7 : -7)).toFixed(2)}) scale(1.25 ${p.right ? 1.25 : -1.25})`}
             >
               {/* heel, arch and ball in one sole, then the toes, big one inside */}
               <path d="M-11-4.200C-16-4.200-16 4.800-11 4.800C-7 5-3 5.400 1 6.400C6 7.600 9.600 5.200 9.600 1C9.800-4 8-7 4-6.800C0-6.600-1-1.600-5-2C-7-2.400-8-4.200-11-4.200Z" />

@@ -163,6 +163,21 @@ test("turns the falling snow off and on, and remembers it", async ({
   await expect(snow).toBeVisible();
 });
 
+test("stays dark when the browser has to redraw the page", async ({ page }) => {
+  // a server page that differs from the browser's makes React redraw it all
+  await page.route("/", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      'class="nav-link active"',
+      'class="nav-link"',
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.goto("/");
+  await expect(page.locator(".nav-link.active")).toHaveText("Home");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("opens dark, even if light was chosen on an earlier visit", async ({
   page,
 }) => {
