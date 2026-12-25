@@ -945,3 +945,22 @@ html:has(.cms) {
   color: #fff;
   font-size: 19px;
 }
+
+/* The pages under Site settings. The site styles every nav as its top bar. */
+.cms-main nav.cms-tabs {
+  position: static;
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  height: auto;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.cms-tabs [aria-current] {
+  background: var(--deep);
+  border-color: var(--deep);
+}

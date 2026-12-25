@@ -16,16 +16,17 @@ async function open(key: string) {
 }
 type Db = Awaited<ReturnType<typeof open>>["db"];
 
-// Stores a picture, and says where it can be seen.
-async function store(db: Db, folder: string, file: File) {
-  if (file.size > MAX_FILE) return { error: "The picture is over 4 MB." };
+// Stores a picture or a PDF, and says where it can be seen.
+async function store(db: Db, folder: string, file: File, pdf = false) {
+  if (file.size > MAX_FILE) return { error: "The file is over 4 MB." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const found = fileType(bytes);
-  if (!found?.type.startsWith("image/"))
+  if (pdf && found?.ext !== "pdf") return { error: "Choose a PDF file." };
+  if (!pdf && !found?.type.startsWith("image/"))
     return { error: "Choose a PNG, JPG, WebP or GIF picture." };
-  const name = `${folder}/${crypto.randomUUID()}.${found.ext}`;
+  const name = `${folder}/${crypto.randomUUID()}.${found!.ext}`;
   const bucket = db.storage.from("media");
-  const sent = await bucket.upload(name, bytes, { contentType: found.type });
+  const sent = await bucket.upload(name, bytes, { contentType: found!.type });
   if (sent.error) return { error: "The upload failed." };
   return { url: bucket.getPublicUrl(name).data.publicUrl };
 }
@@ -55,7 +56,7 @@ export async function saveSetting(
 
   const file = setting.file && form.get(`${setting.file}__file`);
   if (file instanceof File && file.size > 0) {
-    const stored = await store(db, key, file);
+    const stored = await store(db, key, file, "pdf" in setting);
     if (!stored.url) return { error: stored.error! };
     typed[setting.file!] = stored.url;
   }
