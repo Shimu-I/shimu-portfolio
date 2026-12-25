@@ -4,6 +4,7 @@ import { fail } from "@/lib/content-db";
 import { cleanHero, defaultHero } from "@/lib/hero";
 import { cleanHome, defaultHome } from "@/lib/home";
 import { cleanCv } from "@/lib/cv";
+import { cleanStyles, defaultStyles } from "@/lib/styles";
 import { cleanOwn, defaultOwn } from "@/lib/own";
 import {
   cleanContact,
@@ -43,6 +44,16 @@ export const settings = {
     fallback: defaultOwn as unknown,
     file: null,
     clean: cleanOwn as (input: unknown) => { value: unknown; error?: string },
+  },
+  styles: {
+    page: "/",
+    everywhere: true,
+    fallback: defaultStyles as unknown,
+    file: null,
+    clean: cleanStyles as (input: unknown) => {
+      value: unknown;
+      error?: string;
+    },
   },
   menu: {
     page: "/",

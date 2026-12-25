@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { fileType, MAX_FILE } from "@/lib/collections";
 import { fail } from "@/lib/content-db";
+import { saveStyles } from "./styles";
 import { isSetting, settingRow, settings, type SettingKey } from "./settings";
 
 export type SettingState = { error: string };
@@ -77,6 +78,7 @@ export async function saveSetting(
   }
 
   const intent = String(form.get("intent"));
+  await saveStyles(db, form);
   if (intent === "publish") {
     const updated = await db
       .from("settings")

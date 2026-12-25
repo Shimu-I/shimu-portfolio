@@ -4,7 +4,8 @@ import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import PageSnow from "@/components/PageSnow";
 import SiteSky from "@/components/SiteSky";
-import { getPages } from "@/lib/site-server";
+import { getPages, getStyles } from "@/lib/site-server";
+import { styleSheet } from "@/lib/styles";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +24,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { theme } = await getPages();
+  const [{ theme }, styles] = await Promise.all([getPages(), getStyles()]);
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -36,6 +37,11 @@ export default async function RootLayout({
         <link href={fonts} rel="stylesheet" />
         <script dangerouslySetInnerHTML={{ __html: themeScript(theme) }} />
         <script dangerouslySetInnerHTML={{ __html: snowScript }} />
+        {/* sizes and colours chosen in the admin; cleaned before use */}
+        <style
+          id="cms-styles"
+          dangerouslySetInnerHTML={{ __html: styleSheet(styles) }}
+        />
       </head>
       <body>
         <Chrome>

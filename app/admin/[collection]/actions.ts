@@ -18,6 +18,8 @@ import {
   type Draft,
 } from "@/lib/content-db";
 
+import { saveStyles } from "../styles";
+
 export type FormState = { error: string; values: Values; tries: number };
 
 type Admin = Awaited<ReturnType<typeof open>>;
@@ -145,6 +147,7 @@ export async function save(
     await keepDraft(admin, saved, row);
   }
 
+  await saveStyles(db, form);
   refresh(admin);
   redirect(
     intent === "preview"
