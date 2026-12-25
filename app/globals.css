@@ -7225,8 +7225,9 @@ html {
 #cv-viewer {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: clamp(560px, 86vh, 1100px);
+  width: min(900px, 100%);
+  margin-inline: auto;
+  height: clamp(480px, 76vh, 720px);
   padding: 0;
   background: #282828;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -7328,7 +7329,7 @@ html {
 }
 #cv-side {
   flex: none;
-  width: 250px;
+  width: 160px;
   overflow-y: auto;
   background: #282828;
   border-right: 1px solid #1c1c1c;
@@ -7595,4 +7596,9 @@ body footer[role="contentinfo"] a:hover {
   to {
     top: 0;
   }
+}
+
+.cv-wait {
+  margin-top: 40px;
+  color: #e8eaed;
 }

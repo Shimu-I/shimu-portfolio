@@ -37,7 +37,9 @@ export default function LivePage({
   const title = typed?.title;
   useEffect(() => {
     if (title === undefined) return;
-    const headings = document.querySelectorAll(".pj-card h2, .ce-card h3");
+    const headings = document.querySelectorAll(
+      ".pj-card h2, .ce-card h3, .ce-card h4",
+    );
     Array.from(headings)
       .find((h) => h.textContent?.startsWith(title || "Untitled"))
       ?.scrollIntoView({ block: "center" });

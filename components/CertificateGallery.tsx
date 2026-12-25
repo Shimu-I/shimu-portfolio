@@ -13,27 +13,44 @@ export type Certificate = {
   image?: string | null;
 };
 
-// The filters from the supplied design.
-const groups = [
-  "AI & Machine Learning",
-  "Data Science",
-  "Research",
-  "Development",
-];
+// The filters of the supplied design. Other categories join them when used.
+const groups = ["Machine Learning", "Data Science", "Python", "AI & LLMs"];
+const headings: Record<string, string> = { Python: "Python & Programming" };
 
 // Empty frames, shown until the first real certificate is added.
-const slots: Certificate[] = groups.map((category) => ({
-  id: category,
+const slots: Certificate[] = [0, 1, 2, 3, 4, 5].map((i) => ({
+  id: "slot-" + i,
   title: "Certificate coming soon",
   summary: "",
   url: null,
-  category,
+  category: groups[i % groups.length],
 }));
 
 const icons = {
-  Grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
-  List: "M8 6h13v1H8zM8 12h13v1H8zM8 18h13v1H8zM3 5h2v3H3zM3 11h2v3H3zM3 17h2v3H3z",
+  Gallery: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01",
+  Directory: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
+  calendar: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h.01M12 14h.01M16 14h.01",
 };
+function Icon({ name }: { name: keyof typeof icons }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={icons[name]} />
+    </svg>
+  );
+}
+
+const two = (n: number) => String(n).padStart(2, "0");
+const groupOf = (c: Certificate) => c.category || "Other";
+// the little square before a title: the first letter of who issued it
+const mark = (c: Certificate) => (c.issuer || "✦").trim().charAt(0);
+
+function Link({ c, text }: { c: Certificate; text: string }) {
+  return c.url ? (
+    <a className="ce-link" href={c.url} target="_blank" rel="noopener">
+      {text} <span aria-hidden="true">↗</span>
+    </a>
+  ) : null;
+}
 
 export default function CertificateGallery({
   items,
@@ -41,79 +58,148 @@ export default function CertificateGallery({
   items: Certificate[];
 }) {
   const [filter, setFilter] = useState("All");
-  const [list, setList] = useState(false);
+  const [directory, setDirectory] = useState(false);
   const all = items.length ? items : slots;
-  const categories = new Set([
-    "All",
-    ...groups,
-    ...all.flatMap((c) => (c.category ? [c.category] : [])),
-  ]);
-  const shown = all.filter((c) => filter === "All" || c.category === filter);
+  const categories = [...new Set([...groups, ...all.map(groupOf)])];
+  const shown = all.filter((c) => filter === "All" || groupOf(c) === filter);
+  const stats = [
+    [items.length, "Certificates"],
+    [new Set(items.flatMap((c) => c.category || [])).size, "Learning domains"],
+    [new Set(items.flatMap((c) => c.issuer?.trim() || [])).size, "Platforms"],
+  ] as const;
+
+  const filters = (
+    <div className="ce-chips" role="group" aria-label="Filter">
+      {["All", ...categories].map((f) => (
+        <button
+          key={f}
+          type="button"
+          className="ce-chip"
+          aria-pressed={f === filter}
+          onClick={() => setFilter(f)}
+        >
+          {f}
+        </button>
+      ))}
+    </div>
+  );
+  const views = (
+    <div className="ce-views" role="group" aria-label="Layout">
+      {(["Gallery", "Directory"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          className="ce-view"
+          aria-pressed={directory === (v === "Directory")}
+          onClick={() => setDirectory(v === "Directory")}
+        >
+          <Icon name={v} />
+          {v}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="ct-body ce">
-      <div className="ce-bar">
-        <div className="ce-chips" role="group" aria-label="Filter">
-          {[...categories].map((f) => (
-            <button
-              key={f}
-              type="button"
-              className="ce-chip"
-              aria-pressed={f === filter}
-              onClick={() => setFilter(f)}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-        <div className="ce-views" role="group" aria-label="Layout">
-          {(["Grid", "List"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              className="ce-view"
-              aria-label={v}
-              aria-pressed={list === (v === "List")}
-              onClick={() => setList(v === "List")}
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d={icons[v]} />
-              </svg>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className={list ? "ce-grid ce-list" : "ce-grid"}>
-        {shown.map((c) => (
-          <article key={c.id} className="ce-card" data-drag={`cards:${c.id}`}>
-            <div className="ce-thumb">
-              {c.image ? (
-                <img src={c.image} alt={`${c.title} certificate`} />
-              ) : (
-                <div className="ce-paper" aria-hidden="true">
-                  <b>{c.issuer}</b>
-                  {items.length > 0 && <span>{c.title}</span>}
-                  <s />
-                  <s />
-                  <i>✦</i>
-                </div>
-              )}
-            </div>
-            <div className="ce-info">
-              <h3>{c.title}</h3>
-              <p>{c.issuer || c.category}</p>
-              {c.issued && <p className="ce-date">Issued: {c.issued}</p>}
-              {c.summary && <p className="ce-date">{c.summary}</p>}
-              {c.url && (
-                <a href={c.url} target="_blank" rel="noopener">
-                  View credential ↗
-                </a>
-              )}
-            </div>
-          </article>
+    <div className="ce">
+      <dl className="ce-stats">
+        {stats.map(([n, label]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{two(n)}</dd>
+          </div>
         ))}
+      </dl>
+
+      <div className={directory ? "ce-body ce-directory" : "ce-body"}>
+        {directory ? (
+          <>
+            <div className="ce-head">
+              <div>
+                <p className="ce-kicker">Certificate index</p>
+                <h2>
+                  Learning, <em>documented.</em>
+                </h2>
+              </div>
+              {views}
+            </div>
+            <div className="ce-bar">{filters}</div>
+            {categories.map((g) => {
+              const rows = shown.filter((c) => groupOf(c) === g);
+              if (!rows.length) return null;
+              return (
+                <section key={g} className="ce-group">
+                  <h3>
+                    {headings[g] ?? g} <span>{two(rows.length)}</span>
+                  </h3>
+                  <ul>
+                    {rows.map((c) => (
+                      <li
+                        key={c.id}
+                        className="ce-card"
+                        data-drag={`cards:${c.id}`}
+                      >
+                        <i aria-hidden="true">{mark(c)}</i>
+                        <h4>{c.title}</h4>
+                        <span>{c.issuer}</span>
+                        <span>{c.issued}</span>
+                        <Link c={c} text="View credential" />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </>
+        ) : (
+          <>
+            <div className="ce-bar">
+              {filters}
+              {views}
+            </div>
+            <div className="ce-grid">
+              {shown.map((c) => (
+                <article
+                  key={c.id}
+                  className="ce-card"
+                  data-drag={`cards:${c.id}`}
+                >
+                  <div className="ce-thumb">
+                    {c.image ? (
+                      <img src={c.image} alt={`${c.title} certificate`} />
+                    ) : (
+                      <div
+                        className="ce-paper"
+                        data-tone={all.indexOf(c) % 6}
+                        aria-hidden="true"
+                      >
+                        <b>{c.issuer}</b>
+                        <span>{c.title}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="ce-title">
+                    <i aria-hidden="true">{mark(c)}</i>
+                    <h3>{c.title}</h3>
+                  </div>
+                  <p>{[c.issuer, c.category].filter(Boolean).join(" • ")}</p>
+                  {c.summary && <p>{c.summary}</p>}
+                  <div className="ce-foot">
+                    {c.issued && (
+                      <span>
+                        <Icon name="calendar" />
+                        {c.issued}
+                      </span>
+                    )}
+                    <Link c={c} text="View Credential" />
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+        {shown.length === 0 && <p className="ct-empty">Nothing here yet.</p>}
       </div>
-      {shown.length === 0 && <p className="ct-empty">Nothing here yet.</p>}
     </div>
   );
 }

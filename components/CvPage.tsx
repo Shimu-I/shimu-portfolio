@@ -1,18 +1,33 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { initCvViewer } from "@/lib/cv-viewer";
 import Page from "@/components/Page";
-
-const PDF = "/Jasmin-Sultana-Shimu-CV.pdf";
+import { CV_NAME, CV_PDF } from "@/lib/cv";
+import { pdfPages } from "@/lib/pdf-pages";
 
 export default function CvPage() {
+  const [pages, setPages] = useState<string[]>([]);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const stopViewer = initCvViewer();
-    const open = () => window.open(PDF, "_blank");
+    let left = false;
+    pdfPages(CV_PDF).then(
+      (p) => !left && setPages(p),
+      () => !left && setFailed(true),
+    );
+    return () => {
+      left = true;
+    };
+  }, []);
+  // the viewer needs the pages to be there
+  useEffect(() => {
+    if (pages.length) return initCvViewer();
+  }, [pages]);
+  useEffect(() => {
+    const open = () => window.open(CV_PDF, "_blank");
     const save = () => {
       const a = document.createElement("a");
-      a.href = PDF;
-      a.download = "Jasmin-Sultana-Shimu-CV.pdf";
+      a.href = CV_PDF;
+      a.download = CV_NAME;
       a.click();
     };
     const ac = new AbortController();
@@ -26,10 +41,11 @@ export default function CvPage() {
         .getElementById(id)
         ?.addEventListener("click", save, { signal: ac.signal }),
     );
-    return () => {
-      ac.abort();
-      stopViewer?.();
-    };
+    // the second "open" button sits inside the viewer
+    document
+      .getElementById("cv-open2")
+      ?.addEventListener("click", open, { signal: ac.signal });
+    return () => ac.abort();
   }, []);
   return (
     <Page
@@ -96,8 +112,8 @@ export default function CvPage() {
                   <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
                 </svg>
               </button>
-              <span className="nm" title="Jasmin-Sultana-Shimu-CV.pdf">
-                Jasmin-Sultana-Shimu-CV.pdf
+              <span className="nm" title={CV_NAME}>
+                {CV_NAME}
               </span>
             </div>
             <div className="c">
@@ -109,7 +125,7 @@ export default function CvPage() {
                   defaultValue="1"
                   aria-label="Page number"
                 />
-                <span id="cv-pt">/ 2</span>
+                <span id="cv-pt">/ {pages.length || 1}</span>
               </span>
               <i className="sep"></i>
               <button
@@ -228,20 +244,22 @@ export default function CvPage() {
             ></aside>
             <div className="cv-scroll" id="cv-scroll">
               <div className="cv-inner" id="cv-inner">
-                <div className="pgw">
-                  <img
-                    className="cv-pg"
-                    alt="Jasmin Sultana Shimu CV, page 1 of 2"
-                    src="/cv/page-1.jpg"
-                  />
-                </div>
-                <div className="pgw">
-                  <img
-                    className="cv-pg"
-                    alt="Jasmin Sultana Shimu CV, page 2 of 2"
-                    src="/cv/page-2.jpg"
-                  />
-                </div>
+                {!pages.length && (
+                  <p className="cv-wait">
+                    {failed
+                      ? "The CV could not be shown here. Use Download PDF."
+                      : "Loading the CV…"}
+                  </p>
+                )}
+                {pages.map((src, i) => (
+                  <div className="pgw" key={i}>
+                    <img
+                      className="cv-pg"
+                      alt={`Jasmin Sultana Shimu CV, page ${i + 1} of ${pages.length}`}
+                      src={src}
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           </div>
