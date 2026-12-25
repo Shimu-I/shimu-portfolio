@@ -2,7 +2,7 @@ import Link from "next/link";
 import { fail } from "@/lib/content-db";
 import { requireAdmin } from "@/lib/auth";
 import { discardSetting, useSettingVersion } from "./settings-actions";
-import { loadSetting, type SettingKey } from "./settings";
+import { settingDraft, settingRow, type SettingKey } from "./settings";
 import Shell from "./Shell";
 
 const messages: Record<string, string> = {
@@ -35,17 +35,22 @@ export default async function SettingPage({
   form: (value: unknown, history: React.ReactNode) => React.ReactNode;
 }) {
   const { db, email } = await requireAdmin();
-  const { row, draft } = await loadSetting(db, setting);
+  const row = await settingRow(db, setting);
+  let draft: unknown;
   let versions: { id: number; created_at: string }[] = [];
   if (row) {
-    const history = await db
-      .from("revisions")
-      .select("id, created_at")
-      .eq("table_name", "settings")
-      .eq("row_id", row.id)
-      .order("id", { ascending: false })
-      .limit(10);
+    const [waiting, history] = await Promise.all([
+      settingDraft(db, row.id),
+      db
+        .from("revisions")
+        .select("id, created_at")
+        .eq("table_name", "settings")
+        .eq("row_id", row.id)
+        .order("id", { ascending: false })
+        .limit(10),
+    ]);
     fail(history.error);
+    draft = waiting;
     versions = history.data ?? [];
   }
   const when = new Intl.DateTimeFormat("en-GB", {

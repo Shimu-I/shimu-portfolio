@@ -3,7 +3,12 @@ import { defaultHero as owner } from "@/lib/hero";
 import { signOut } from "./actions";
 import { areas } from "./areas";
 import Icon, { type IconName } from "./Icon";
+import Fresh from "./Fresh";
+import MenuLink from "./MenuLink";
 import Opening from "./Opening";
+
+// when the server made this page
+const now = () => Date.now();
 
 // The sidebar and top bar around every admin page.
 export default function Shell({
@@ -17,7 +22,7 @@ export default function Shell({
 }) {
   const item = (icon: IconName, name: string, href?: string) =>
     href ? (
-      <Link
+      <MenuLink
         key={name}
         href={href}
         className={`cms-item cms-k-${icon}`}
@@ -26,7 +31,7 @@ export default function Shell({
         <Icon name={icon} />
         {name}
         <Opening />
-      </Link>
+      </MenuLink>
     ) : (
       <span key={name} className={`cms-item cms-later cms-k-${icon}`}>
         <Icon name={icon} />
@@ -41,6 +46,7 @@ export default function Shell({
       : (areas.find((a) => a.href === here)?.icon ?? "dashboard");
   return (
     <div className={`cms cms-shell cms-k-${at}`}>
+      <Fresh at={now()} />
       <aside className="cms-side">
         <Link href="/admin" className="cms-brand">
           <b>
