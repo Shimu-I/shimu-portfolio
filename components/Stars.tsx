@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-// A slowly drifting constellation behind the whole Home page.
+// Slowly drifting stars behind the whole Home page; lines reach for the pointer.
 export default function Stars() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -45,15 +45,10 @@ export default function Stars() {
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = light ? "#0f52ba" : "#9cc2ff";
       ctx.strokeStyle = light ? "#2f6bff" : "#6c9cff";
-      stars.forEach((s, i) => {
+      stars.forEach((s) => {
         if (!still) {
           s.x = (s.x + s.vx + w) % w;
           s.y = (s.y + s.vy + h) % h;
-        }
-        for (let j = i + 1; j < stars.length; j++) {
-          const d = Math.hypot(s.x - stars[j].x, s.y - stars[j].y);
-          if (d < 130)
-            line(s.x, s.y, stars[j].x, stars[j].y, (1 - d / 130) * 0.3);
         }
         const near = Math.hypot(s.x - mouse.x, s.y - mouse.y);
         if (near < 170)

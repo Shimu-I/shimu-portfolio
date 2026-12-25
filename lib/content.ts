@@ -5,14 +5,15 @@ export const hero = {
   badge: "Aspiring AI & ML Engineer · AI Research",
   first: "Jasmin Sultana",
   last: "Shimu",
+  // Words between ** are highlighted.
   intro:
-    "I’m a CSE student majoring in Data Science, driven by curiosity to explore how things work. I enjoy learning by building, experimenting with data and models, and exploring ideas across",
+    "I explore and build intelligent systems through **Machine Learning**, **Deep Learning**, and **Artificial Intelligence**. Driven by curiosity, I experiment with data, models, and emerging technologies to turn ideas into practical solutions.",
   focus: [
-    ["Machine Learning", "⚙"],
-    ["Deep Learning", "✳"],
-    ["NLP & LLMs", "💬"],
-    ["Computer Vision", "📷"],
-    ["RAG & AI Systems", "🚀"],
+    "Machine Learning",
+    "Deep Learning",
+    "NLP & LLMs",
+    "Computer Vision",
+    "RAG & AI Systems",
   ],
   stats: [
     { value: 11, label: "Software Projects" },
