@@ -252,6 +252,16 @@ export default function HeroForm({
                 [list]: reorder<unknown>(h[list], Number(from), Number(to)),
               }));
             }}
+            onShape={(list, key, shape) => {
+              if (list !== "chips" && list !== "buttons" && list !== "stats")
+                return;
+              setHero((h) => ({
+                ...h,
+                [list]: (h[list] as object[]).map((item, i) =>
+                  i === Number(key) ? { ...item, shape } : item,
+                ),
+              }));
+            }}
             values={() => (picture ? { ...hero, background: picture } : hero)}
           />
         )}

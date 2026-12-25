@@ -1122,3 +1122,22 @@ body:has(.home[data-no-snow]) .btn-snow {
 [data-theme="light"] .home .hm-primary {
   background: linear-gradient(135deg, #0034c2, #0a6cff);
 }
+
+/* Sizes and outlines drawn in the admin. Phones keep the usual ones. */
+@media (min-width: 721px) {
+  .home [data-shape][data-sw] {
+    box-sizing: border-box;
+    width: var(--sw);
+    max-width: 100%;
+    justify-content: center;
+  }
+  /* at least this tall, so words are never cut off by the box */
+  .home [data-shape][data-sh] {
+    box-sizing: border-box;
+    min-height: var(--sh);
+    align-content: center;
+  }
+  .home [data-shape][data-clip] {
+    clip-path: var(--clip);
+  }
+}

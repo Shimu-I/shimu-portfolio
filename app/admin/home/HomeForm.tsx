@@ -3,6 +3,7 @@ import { startTransition, useActionState, useState } from "react";
 import { MAX_FILE } from "@/lib/collections";
 import { reorder } from "@/lib/reorder";
 import {
+  shapeable,
   journeyIcons,
   lists,
   sectionNames,
@@ -239,6 +240,16 @@ export default function HomeForm({
                   : h;
               })
             }
+            onShape={(key, at, shape) => {
+              if (!shapeable.includes(key)) return;
+              const name = key as "education" | "achievements" | "references";
+              setHome((h) => ({
+                ...h,
+                [name]: h[name].map((item, i) =>
+                  i === Number(at) ? { ...item, shape } : item,
+                ),
+              }));
+            }}
             values={() => ({ ...home, focus })}
           />
         )}
