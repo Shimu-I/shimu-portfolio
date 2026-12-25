@@ -2,17 +2,25 @@
 
 I always wanted a portfolio that is easy to manage, easy to use, and truly feels like me. After many days of building it with Claude, it is finally here!
 
-**[Visit the live site](https://shimu-portfolio-beta.vercel.app)** and feel free to [leave a comment](https://shimu-portfolio-beta.vercel.app/contact). I would love to hear from you.
+Feel free to visit and [leave a comment](https://shimu-portfolio-beta.vercel.app/contact). I would love to hear from you.
 
 [![The front page: my name on a starry winter night with falling snowflakes](docs/home.png)](https://shimu-portfolio-beta.vercel.app)
 
-## 🌌 The inspiration
+**Live on:** [Vercel](https://shimu-portfolio-beta.vercel.app) · [Render](https://shimu-portfolio-mz57.onrender.com)
 
-Winter is my favourite season, yet where I live, I have never seen snow fall. The first time I saw a snowflake, I fell in love with it. I wanted to look at it all the time, so I made a place where it never stops snowing.
+## 🌌 Inspiration
 
-I love the night too, especially a winter night with a sky full of stars. Sapphire blue and star constellations are also close to my heart, so they became part of this design.
+Winter has always been my favourite season. There's just something about it that I can't quite explain. But growing up in Bangladesh, I've never actually experienced snowfall.
 
-This is how I always envisioned my portfolio: a quiet, starry winter night that I can visit whenever I want.
+The first time I saw snow falling was through an anime. I remember being fascinated by those little snowflakes drifting quietly through the air. I loved the feeling so much that I wished I could experience it whenever I wanted. So, I decided to create a little world of my own, somewhere it could snow endlessly.
+
+I'm also someone who loves the night, especially those peaceful winter nights when the sky is filled with stars. I've always been drawn to the deep, beautiful shade of sapphire blue, the kind of blue that reminds me of a star-filled sky. And I've always found constellations fascinating.
+
+Eventually, all these little things I love came together and became the inspiration behind my portfolio.
+
+I wanted it to feel like stepping into a quiet winter night, with falling snow, distant stars, and a little sense of wonder. A place that feels like me, and one I can return to whenever I want.
+
+**Perhaps this portfolio is more than just a place to showcase my work. It's a little piece of my imagination.**
 
 ## ✨ Features
 
@@ -44,16 +52,6 @@ This is how I always envisioned my portfolio: a quiet, starry winter night that 
 - My own domain name
 - A small blog for my learning and research notes
 - A Bangla version of the site
-
-## 💻 Run it yourself
-
-```bash
-npm install
-cp .env.example .env.local   # add your Supabase URL and anon key
-npm run dev
-```
-
-The full steps for the database, admin and deployment are in the [setup guide](docs/SETUP.md).
 
 ## 💙 Credits
 
