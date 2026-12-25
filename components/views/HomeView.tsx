@@ -9,12 +9,22 @@ import Stars from "@/components/Stars";
 import { commas, type Home, type SectionId } from "@/lib/home";
 import { shaped } from "@/lib/shape";
 import { accent } from "@/components/accent";
+import Mine from "@/components/Mine";
+import { anchors, type OwnSection } from "@/lib/own";
 import Toolkit from "@/components/Toolkit";
 
 const lines = (text: string) => text.split("\n").filter((l) => l.trim());
 
 // The Home page, shared by the live site and the admin preview.
-export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
+export default function HomeView({
+  hero,
+  home,
+  own = [],
+}: {
+  hero: Hero;
+  home: Home;
+  own?: OwnSection[];
+}) {
   const sky: CSSProperties = {
     backgroundImage: hero.background
       ? `url(${JSON.stringify(hero.background)})`
@@ -137,6 +147,18 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
     ),
   };
   const shown = home.sections.filter((s) => s.show === "yes" && bodies[s.id]);
+  // your own sections go where each one asked to be
+  const ids = anchors(own);
+  const mine = (place: string) =>
+    own.map(
+      (s, i) =>
+        s.after === place &&
+        s.where === "home" &&
+        s.show === "yes" && <Mine key={ids[i]} id={ids[i]} section={s} />,
+    );
+  const first = own.findIndex(
+    (s) => s.after === "top" && s.where === "home" && s.show === "yes",
+  );
 
   return (
     <div className="home" data-no-snow={hero.snow.on ? undefined : true}>
@@ -152,21 +174,26 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
         <Snow key={JSON.stringify(hero.snow)} settings={hero.snow} />
       )}
 
-      <HomeHero hero={hero} next={shown[0]?.id} />
+      <HomeHero hero={hero} next={first < 0 ? shown[0]?.id : ids[first]} />
 
-      {shown.map((s) => (
+      {mine("top")}
+      {home.sections.map((s) => (
         <Fragment key={s.id}>
-          <Reveal
-            id={s.id}
-            tag={s.tag}
-            title={accent(s.title)}
-            sub={s.sub}
-            drag={`sections:${home.sections.indexOf(s)}`}
-          >
-            {bodies[s.id]}
-          </Reveal>
+          {shown.includes(s) && (
+            <Reveal
+              id={s.id}
+              tag={s.tag}
+              title={accent(s.title)}
+              sub={s.sub}
+              drag={`sections:${home.sections.indexOf(s)}`}
+            >
+              {bodies[s.id]}
+            </Reveal>
+          )}
+          {mine(s.id)}
         </Fragment>
       ))}
+      {mine("end")}
     </div>
   );
 }

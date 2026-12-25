@@ -13,6 +13,8 @@ export function usePreviewShape(...lists: string[]) {
     let shape: Shape = { w: 0, h: 0, points: [] };
     let dragging = false;
     let frame = 0;
+    // letting go of a drag also clicks the page, which must not close this
+    let released = false;
 
     const node = (tag: string, name: string, text = "") => {
       const el = document.createElement(tag);
@@ -66,6 +68,8 @@ export function usePreviewShape(...lists: string[]) {
       dragging = true;
       const stop = () => {
         dragging = false;
+        released = true;
+        setTimeout(() => (released = false));
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", stop);
         draw();
@@ -199,7 +203,7 @@ export function usePreviewShape(...lists: string[]) {
 
     const click = (e: MouseEvent) => {
       const at = e.target as Element;
-      if (box.contains(at)) return;
+      if (released || box.contains(at)) return;
       const hit = at.closest?.("[data-drag]")?.getAttribute("data-drag");
       // phones keep the usual shapes
       if (!hit || !allowed.includes(hit.split(":")[0]) || innerWidth < 721)

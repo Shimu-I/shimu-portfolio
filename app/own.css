@@ -1,0 +1,119 @@
+/* Sections and pages made in the admin. */
+.own {
+  display: grid;
+  gap: 24px;
+  max-width: 980px;
+  margin: 0 auto;
+  color: var(--text);
+}
+.own-pair {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+.own-one {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.own-text p {
+  margin: 0 0 12px;
+  color: var(--text2);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.own-picture {
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+}
+.own-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.own-card {
+  padding: 22px;
+  border: 1px solid rgba(90, 150, 255, 0.35);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.own-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 24px rgba(47, 107, 255, 0.3);
+}
+:root .own-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+.own-card p {
+  margin: 0 0 10px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.own-card a {
+  color: var(--emerald);
+  font-weight: 600;
+}
+.own-chips,
+.own-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.own-chips li {
+  padding: 8px 16px;
+  border: 1px solid rgba(90, 150, 255, 0.4);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  font-weight: 500;
+}
+.own-page {
+  padding: 8px var(--gutter) 72px;
+}
+.own-page .hm-section {
+  padding-top: 44px;
+  text-align: center;
+}
+.own-page .hm-head h2 {
+  margin: 8px 0;
+  font-size: 2rem;
+}
+.own-page .hm-head p:last-child {
+  color: var(--text2);
+  margin-bottom: 24px;
+}
+.own-page .hm-tag {
+  color: var(--emerald);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.own-page .own-card,
+.own-page .own-pair {
+  text-align: left;
+}
+.hm-head .hm-tag:empty,
+.hm-head p:empty,
+.ct-page .ct-tag:empty {
+  display: none;
+}
+@media (max-width: 720px) {
+  .own-pair {
+    grid-template-columns: 1fr;
+  }
+}
+.own-page .hm-head {
+  margin-bottom: 24px;
+}

@@ -1,3 +1,4 @@
+import { cleanOwn } from "./own";
 import { cleanContact, cleanMenu, cleanPages } from "./site";
 import { fetchSetting } from "./supabase";
 
@@ -7,3 +8,4 @@ const read = (name: string) => fetchSetting(name).catch(() => null);
 export const getMenu = async () => cleanMenu(await read("menu")).value;
 export const getContact = async () => cleanContact(await read("contact")).value;
 export const getPages = async () => cleanPages(await read("pages")).value;
+export const getOwn = async () => cleanOwn(await read("custom")).value;
