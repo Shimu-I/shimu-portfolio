@@ -18,25 +18,25 @@ export default async function Admin() {
   const { email } = await requireAdmin();
   return (
     <>
-      <header className="ad-bar">
+      <header className="cms-bar">
         <b>
           JSS<span>.</span> Admin
         </b>
         <div>
           <Link href="/">View site</Link>
           <form action={signOut}>
-            <button className="ad-button ad-quiet">Sign out</button>
+            <button className="cms-button cms-quiet">Sign out</button>
           </form>
         </div>
       </header>
-      <div className="ad-main">
+      <div className="cms-main">
         <h1>
           Your <em>portfolio</em>
         </h1>
         <p>Signed in as {email}. Only this account can make changes.</p>
-        <ul className="ad-areas">
+        <ul className="cms-areas">
           {areas.map(([name, what]) => (
-            <li key={name} className="ad-panel">
+            <li key={name} className="cms-panel">
               <h2>{name}</h2>
               <p>{what}</p>
               <small>Coming soon</small>
