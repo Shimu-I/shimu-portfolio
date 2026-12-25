@@ -425,8 +425,6 @@ test("a work experience card opens and closes its details", async ({
   await card.click();
   await expect(card).toHaveAttribute("aria-expanded", "true");
   await expect(card.locator("em")).toBeVisible();
-  await expect(card.locator(".jn-more")).toHaveText("Show less");
   await card.click();
   await expect(card.locator("em")).toHaveCount(0);
-  await expect(card.locator(".jn-more")).toHaveText("Read more");
 });

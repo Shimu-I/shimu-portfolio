@@ -1311,10 +1311,12 @@
   gap: 16px;
   margin-top: 8px;
 }
-/* Sizes match My Achievements: 19px titles, 16px words. */
+/* Short and plain. Sizes match My Achievements: 19px titles, 16px words. */
 .jn-card {
+  position: relative;
   display: flex;
   flex-direction: column;
+  gap: 4px;
   width: 100%;
   overflow: hidden;
   color: inherit;
@@ -1323,141 +1325,75 @@
   cursor: pointer;
 }
 .home .jn-card {
-  padding: 0;
+  padding: 16px 20px 18px;
 }
-/* the coloured top: quiet until the footsteps arrive */
-.jn-band {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 74px;
-  padding: 14px 22px;
-  overflow: hidden;
-  background: linear-gradient(120deg, #17418f, #10255c 60%, #15134a);
-}
-.jn-band::before {
+/* a thin line across the top, filled when the footsteps arrive */
+.jn-card::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      circle at 88% 10%,
-      rgba(143, 182, 255, 0.5),
-      transparent 55%
-    ),
-    linear-gradient(120deg, #1d5cff, #0f3fae 60%, #2a1f8f);
-  opacity: 0;
-  transition: opacity 0.5s;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--hm-blue);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease);
 }
-.jn-lit .jn-band::before {
-  opacity: 1;
+.jn-lit::before {
+  transform: scaleX(1);
 }
-.home .jn-band small {
-  position: relative;
-  color: #fff;
-  font-size: min(0.95rem, 16px);
+.jn-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.home .jn-card small {
+  color: var(--hm-blue);
+  font-size: min(0.85rem, 14px);
   font-weight: 600;
 }
-/* a job that is still going on has a small beating light */
-.jn-now::before {
-  content: "";
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin-right: 10px;
-  border-radius: 50%;
-  background: #7ff0c8;
-  animation: jn-beat 2s ease-out infinite;
-}
-@keyframes jn-beat {
-  from {
-    box-shadow: 0 0 0 0 rgba(127, 240, 200, 0.6);
-  }
-  to {
-    box-shadow: 0 0 0 9px rgba(127, 240, 200, 0);
-  }
-}
-.jn-card svg {
+.jn-top svg {
+  flex: none;
+  width: 18px;
   fill: none;
-  stroke: currentColor;
+  stroke: var(--hm-blue);
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: transform 0.25s;
 }
-.jn-band svg {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  width: 84px;
-  color: #fff;
-  opacity: 0.26;
-  stroke-width: 1.2;
-  transform: translateY(-50%) rotate(-8deg);
-  transition: transform 0.4s var(--ease);
-}
-/* narrow cards have no room for it beside the dates */
-@media (min-width: 701px) and (max-width: 960px) {
-  .jn-band svg {
-    display: none;
-  }
-}
-.jn-card:hover .jn-band svg {
-  transform: translateY(-50%) rotate(0) scale(1.12);
-}
-.jn-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 20px 22px 16px;
+.jn-card[aria-expanded="true"] .jn-top svg {
+  transform: rotate(180deg);
 }
 .jn-card b {
   font-size: min(1.1rem, 19px);
   line-height: 1.35;
 }
 .jn-place,
-.jn-card em,
-.jn-more {
+.jn-card em {
   color: var(--hm-mute);
   font-size: min(0.95rem, 16px);
   font-style: normal;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .jn-place > * {
   display: block;
 }
-.jn-place strong,
-.jn-more {
-  color: var(--hm-blue);
-  font-weight: 600;
+.jn-place strong {
+  color: var(--hm-text);
+  font-weight: 500;
+}
+.jn-place span {
+  font-size: min(0.85rem, 14px);
 }
 .jn-card em {
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px solid var(--hm-line);
-}
-.jn-more {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
+  margin-top: 8px;
   padding-top: 10px;
-}
-.jn-more svg {
-  width: 18px;
-  stroke-width: 2.2;
-  transition: transform 0.25s;
-}
-.jn-card[aria-expanded="true"] .jn-more svg {
-  transform: rotate(180deg);
+  border-top: 1px solid var(--hm-line);
 }
 .jn-card[aria-expanded="true"] {
   border-color: var(--hm-blue);
   box-shadow: 0 12px 34px rgba(47, 107, 255, 0.3);
-}
-@media (prefers-reduced-motion: reduce) {
-  .jn-now::before {
-    animation: none;
-  }
 }
 .jn-dots {
   display: flex;

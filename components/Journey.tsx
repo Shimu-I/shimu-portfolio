@@ -230,25 +230,15 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
               aria-expanded={i === open}
               onClick={() => go(i)}
             >
-              <span className="jn-band">
-                <small className={/present/i.test(s.when) ? "jn-now" : ""}>
-                  {s.when}
-                </small>
+              <span className="jn-top">
+                <small>{s.when}</small>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={journeyIcons[s.icon as keyof typeof journeyIcons]} />
+                  <path d="M6 9l6 6 6-6" />
                 </svg>
               </span>
-              <span className="jn-body">
-                <b>{s.role}</b>
-                <Place text={s.place} />
-                {i === open && <em>{s.detail}</em>}
-                <span className="jn-more">
-                  {i === open ? "Show less" : "Read more"}
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </span>
-              </span>
+              <b>{s.role}</b>
+              <Place text={s.place} />
+              {i === open && <em>{s.detail}</em>}
             </button>
           </li>
         ))}
