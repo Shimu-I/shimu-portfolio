@@ -61,11 +61,12 @@ const prints = curves.flatMap((curve, i) =>
     const [x, y] = at(curve, t);
     const [nx, ny] = at(curve, t + 0.01);
     const angle = Math.atan2(ny - y, nx - x);
-    const side = k % 2 ? 6 : -6;
+    const side = k % 2 ? 7 : -7;
     return {
       x: x - Math.sin(angle) * side,
       y: y + Math.cos(angle) * side,
       angle: (angle * 180) / Math.PI,
+      right: side > 0,
       after: i,
     };
   }),
@@ -133,15 +134,16 @@ export default function Journey() {
             <g
               key={i}
               className={i < walked ? "jn-print jn-on" : "jn-print"}
-              transform={`translate(${p.x} ${p.y}) rotate(${p.angle - 12}) scale(1.15 ${i % 2 ? -1.15 : 1.15})`}
+              // drawn as a right foot pointing along x; the left is its mirror
+              transform={`translate(${p.x} ${p.y}) rotate(${p.angle + (p.right ? 7 : -7)}) scale(1.35 ${p.right ? 1.35 : -1.35})`}
             >
-              {/* sole, then the five toes in an arc round the front */}
-              <ellipse cx="-3" rx="8" ry="5.3" />
-              <circle cx="7" cy="-8" r="1.1" />
-              <circle cx="10" cy="-4.800" r="1.250" />
-              <circle cx="11.200" cy="-.800" r="1.400" />
-              <circle cx="10.600" cy="3.200" r="1.600" />
-              <circle cx="7.800" cy="7" r="2.200" />
+              {/* heel, arch and ball in one sole, then the toes, big one inside */}
+              <path d="M-11-4.200C-16-4.200-16 4.800-11 4.800C-7 5-3 5.400 1 6.400C6 7.600 9.600 5.200 9.600 1C9.800-4 8-7 4-6.800C0-6.600-1-1.600-5-2C-7-2.400-8-4.200-11-4.200Z" />
+              <ellipse cx="13.800" cy="-4.600" rx="3.100" ry="2.400" />
+              <circle cx="14.200" cy="-.400" r="1.600" />
+              <circle cx="13.200" cy="2.700" r="1.450" />
+              <circle cx="11.600" cy="5.400" r="1.300" />
+              <circle cx="9.400" cy="7.600" r="1.150" />
             </g>
           ))}
         </svg>
