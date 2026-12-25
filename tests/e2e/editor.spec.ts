@@ -29,7 +29,7 @@ test("adds, edits, reorders, hides, deletes and restores", async ({ page }) => {
 
   // a change to a visible entry stays private until published
   await page.goto("/admin/certificates");
-  const rows = page.locator(".cms-main > .cms-rows > li");
+  const rows = page.locator(".cms-editor > .cms-rows > li");
   await expect(rows.locator("h2")).toHaveText(["Second", "First"]);
   await rows.nth(1).getByRole("link", { name: "Edit" }).click();
   await page.getByLabel("Title *").fill("First, edited");
@@ -167,8 +167,10 @@ test("the split view shows what is being typed", async ({ page }) => {
 
 test("edits a project and drags it to another place", async ({ page }) => {
   await signIn(page);
+  // tall enough to drag along the list without scrolling
+  await page.setViewportSize({ width: 1400, height: 2400 });
   await page.goto("/admin/projects");
-  const names = page.locator(".cms-main > .cms-rows h2");
+  const names = page.locator(".cms-editor > .cms-rows h2");
   await expect(names).toHaveCount(9);
   await page
     .getByTitle("Drag DocOcto")
@@ -182,17 +184,50 @@ test("edits a project and drags it to another place", async ({ page }) => {
 
   // the Read More window follows what is typed
   await page
-    .locator(".cms-main > .cms-rows > li")
+    .locator(".cms-editor > .cms-rows > li")
     .filter({ hasText: "DocOcto" })
     .getByRole("link", { name: "Edit" })
     .click();
   await page.getByRole("button", { name: "Live preview" }).click();
   const site = page.frameLocator('iframe[title="Live preview of your site"]');
+  // typing in a section opens that window by itself
   await page.getByLabel("Problem Statement").fill("Typed problem");
-  await site
-    .locator(".pj-card")
-    .filter({ hasText: "DocOcto" })
-    .getByRole("button", { name: "Read More" })
-    .click();
   await expect(site.getByRole("dialog")).toContainText("Typed problem");
+  await page.getByLabel("Title *").click();
+  await expect(site.getByRole("dialog")).toHaveCount(0);
+});
+
+test("renames and adds the project buttons", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/admin/buttons");
+  await page.getByLabel("Text on the button of tab 1").fill("Papers");
+  await page.getByRole("button", { name: "Add a filter" }).click();
+  await page.getByLabel("Text on the button of filter 6").fill("Desktop apps");
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("status")).toContainText("Published");
+
+  // put a project under the new filter
+  await page.goto("/admin/projects");
+  await page
+    .locator(".cms-editor > .cms-rows > li")
+    .filter({ hasText: "Scribble" })
+    .getByRole("link", { name: "Edit" })
+    .click();
+  await page.getByRole("checkbox", { name: "Desktop apps" }).check();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("status")).toContainText("Published");
+
+  await page.goto("/projects");
+  await expect(page.getByRole("button", { name: "Papers" })).toBeVisible();
+  await page.getByRole("button", { name: "Desktop apps" }).click();
+  await expect(page.locator(".pj-card h2")).toHaveText([/Scribble/]);
+
+  // the earlier buttons come back
+  await page.goto("/admin/buttons");
+  await page.getByRole("button", { name: "Use this version" }).first().click();
+  await expect(page.getByLabel("Text on the button of tab 1")).toHaveValue(
+    "Research Projects",
+  );
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("status")).toContainText("Published");
 });

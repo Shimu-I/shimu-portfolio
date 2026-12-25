@@ -77,7 +77,7 @@ export default async function Dashboard() {
 
       <ul className="cms-areas">
         {areas.map((a) => (
-          <li key={a.name} className="cms-card">
+          <li key={a.name} className={`cms-card cms-k-${a.icon}`}>
             <div className="cms-card-head">
               <span className={`cms-badge cms-${a.icon}`}>
                 <Icon name={a.icon} />

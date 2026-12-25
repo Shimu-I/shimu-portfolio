@@ -1,32 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- local logos */
 import { useState, type CSSProperties } from "react";
-import { tools } from "@/lib/content";
+import { commas, type Home } from "@/lib/home";
 import { logo } from "@/lib/logo";
-
-// The tab name and one line of description for each group.
-const about: Record<string, [string, string]> = {
-  "Programming Languages": ["Languages", "Core languages I write in."],
-  "Machine Learning & Data Science": [
-    "ML & Data Science",
-    "Data analysis, modeling and insights.",
-  ],
-  "Deep Learning & Computer Vision": [
-    "DL & CV",
-    "Deep learning and computer vision.",
-  ],
-  "LLM & NLP": ["LLM & NLP", "Language models, RAG and documents."],
-  "Backend & Databases": ["Backend", "Backend frameworks and databases."],
-  "Tools & Platforms": ["Development", "Build, test and collaborate."],
-  "Web Technologies": ["Web", "Technologies for the web."],
-  "Design Tools": ["Design", "Design and prototyping."],
-  "Operating Systems": ["OS", "Systems I work on."],
-  "AI Productivity Tools": ["Productivity", "AI tools that speed up my work."],
-};
 
 // Shown first; the tabs above open everything else.
 const favourite = "Favourites";
-const favourites = ["Python", "Claude", "PyTorch", "scikit-learn", "GitHub"];
 const colours = [
   "#4d9bff",
   "#2fd3c0",
@@ -40,9 +19,32 @@ const colours = [
   "#ff7b7b",
 ];
 
-const total = tools.reduce((n, [, names]) => n + names.length, 0);
+// A tool without a picture shows its first letter.
+function Logo({ src, name }: { src: string; name: string }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return <b>{name.slice(0, 1)}</b>;
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      ref={(img) => {
+        if (img?.complete && !img.naturalWidth) setMissing(true);
+      }}
+      onError={() => setMissing(true)}
+    />
+  );
+}
 
-export default function Toolkit() {
+export default function Toolkit({ home }: { home: Home }) {
+  const tools: [string, string[]][] = home.tools.map((t) => [
+    t.group,
+    commas(t.names),
+  ]);
+  const about = new Map(home.tools.map((t) => [t.group, t]));
+  const favourites = commas(home.favourites);
+  const own = new Map(home.logos.map((l) => [l.name.toLowerCase(), l.picture]));
+  const total = tools.reduce((n, [, names]) => n + names.length, 0);
   const [tab, setTab] = useState(favourite);
   const [query, setQuery] = useState("");
   const find = query.trim().toLowerCase();
@@ -66,7 +68,8 @@ export default function Toolkit() {
     <>
       <div className="tk-head">
         <p className="tk-count">
-          <b>{Math.floor(total / 10) * 10}+</b> Technologies
+          <b>{total < 10 ? total : `${Math.floor(total / 10) * 10}+`}</b>{" "}
+          Technologies
         </p>
       </div>
       <div className="tk-bar">
@@ -78,7 +81,7 @@ export default function Toolkit() {
               aria-pressed={g === tab}
               onClick={() => setTab(g)}
             >
-              {g === "All" ? "All Tools" : (about[g]?.[0] ?? g)}
+              {g === "All" ? "All Tools" : about.get(g)?.tab || g}
             </button>
           ))}
         </div>
@@ -103,13 +106,17 @@ export default function Toolkit() {
             </span>
             <div className="tk-name">
               <h3>{r.group}</h3>
-              <p>{about[r.group]?.[1] ?? "The ones I reach for most."}</p>
+              <p>{about.get(r.group)?.about ?? "The ones I reach for most."}</p>
             </div>
             <ul className="tk-logos">
               {r.names.map((name) => (
                 <li key={name}>
                   <span>
-                    <img src={logo(name)} alt="" loading="lazy" />
+                    <Logo
+                      key={own.get(name.toLowerCase()) || logo(name)}
+                      src={own.get(name.toLowerCase()) || logo(name)}
+                      name={name}
+                    />
                   </span>
                   {name}
                 </li>

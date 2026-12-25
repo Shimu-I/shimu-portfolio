@@ -1,21 +1,104 @@
 import HomeHero from "@/components/views/HomeHero";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { Hero } from "@/lib/hero";
 import Channels from "@/components/Channels";
 import Journey from "@/components/Journey";
 import Reveal from "@/components/Reveal";
 import Snow from "@/components/Snow";
 import Stars from "@/components/Stars";
-import { achievements, education, reference } from "@/lib/content";
+import { commas, type Home, type SectionId } from "@/lib/home";
 import Toolkit from "@/components/Toolkit";
 
+// "**words**" in a heading are drawn in the accent colour.
+const heading = (text: string) =>
+  text.split("**").map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
+
+const lines = (text: string) => text.split("\n").filter((l) => l.trim());
+
 // The Home page, shared by the live site and the admin preview.
-export default function HomeView({ hero }: { hero: Hero }) {
+export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
   const sky: CSSProperties = {
     backgroundImage: hero.background
       ? `url(${JSON.stringify(hero.background)})`
       : "none",
   };
+  // What goes under each heading; a section with nothing in it is left out.
+  const bodies: Record<SectionId, ReactNode> = {
+    education: home.education.length > 0 && (
+      <ol className="hm-timeline">
+        {home.education.map((e, i) => (
+          <li key={i} className="hm-card" data-drag={`education:${i}`}>
+            <small>{e.when}</small>
+            <h3>{e.school}</h3>
+            <p>
+              {e.degree}
+              {e.result && <strong> · {e.result}</strong>}
+            </p>
+            {lines(e.notes).map((n, j) => (
+              <p key={j}>{n}</p>
+            ))}
+            {e.courses && (
+              <ul className="hm-pills" aria-label="Relevant courses">
+                {commas(e.courses).map((c, j) => (
+                  <li key={j}>{c}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+    ),
+    experience: home.experience.length > 0 && (
+      <Journey
+        key={JSON.stringify(home.experience)}
+        entries={home.experience}
+      />
+    ),
+    tools: home.tools.length > 0 && <Toolkit home={home} />,
+    achievements: home.achievements.length > 0 && (
+      <ul className="hm-grid">
+        {home.achievements.map((a, i) => (
+          <li
+            key={i}
+            className="hm-flip"
+            tabIndex={0}
+            data-drag={`achievements:${i}`}
+          >
+            <div>
+              <div className="hm-card hm-front">
+                <span aria-hidden="true">{a.icon}</span>
+                <h3>{a.title}</h3>
+              </div>
+              <div className="hm-card hm-back">
+                <p>{a.detail}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ),
+    reference:
+      home.references.length > 0 &&
+      home.references.map((r, i) => (
+        <div
+          key={i}
+          className="hm-card hm-reference"
+          data-drag={`references:${i}`}
+        >
+          <span aria-hidden="true">{r.initials}</span>
+          <div>
+            <h3>{r.name}</h3>
+            <p>{r.role}</p>
+            <p>{r.place}</p>
+          </div>
+        </div>
+      )),
+    interests: home.channels.length > 0 && (
+      <Channels channels={home.channels} />
+    ),
+  };
+  const shown = home.sections.filter((s) => s.show === "yes" && bodies[s.id]);
+
   return (
     <div className="home" data-no-snow={hero.snow.on ? undefined : true}>
       <div
@@ -30,127 +113,21 @@ export default function HomeView({ hero }: { hero: Hero }) {
         <Snow key={JSON.stringify(hero.snow)} settings={hero.snow} />
       )}
 
-      <HomeHero hero={hero} />
+      <HomeHero hero={hero} next={shown[0]?.id} />
 
-      <Reveal
-        id="education"
-        tag="Education"
-        title={
-          <>
-            My <em>education</em>
-          </>
-        }
-        sub="Where I have studied and what I focused on."
-      >
-        <ol className="hm-timeline">
-          {education.map((e) => (
-            <li key={e.school} className="hm-card">
-              <small>{e.when}</small>
-              <h3>{e.school}</h3>
-              <p>
-                {e.degree}
-                {e.result && <strong> · {e.result}</strong>}
-              </p>
-              {e.notes?.map((n) => (
-                <p key={n}>{n}</p>
-              ))}
-              {e.courses && (
-                <ul className="hm-pills" aria-label="Relevant courses">
-                  {e.courses.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
-      </Reveal>
-
-      <Reveal
-        id="experience"
-        tag="Experience"
-        title={
-          <>
-            Work <em>experience</em>
-          </>
-        }
-        sub="Professional experience and continuous learning."
-      >
-        <Journey />
-      </Reveal>
-
-      <Reveal
-        id="tools"
-        tag="Toolkit"
-        title={
-          <>
-            Tools I have <em>used</em>
-          </>
-        }
-        sub="Technologies, frameworks and tools I have explored through learning and building."
-      >
-        <Toolkit />
-      </Reveal>
-
-      <Reveal
-        id="achievements"
-        tag="Achievements"
-        title={
-          <>
-            My <em>achievements</em>
-          </>
-        }
-        sub="Recognition from my time at university."
-      >
-        <ul className="hm-grid">
-          {achievements.map((a) => (
-            <li key={a.title} className="hm-flip" tabIndex={0}>
-              <div>
-                <div className="hm-card hm-front">
-                  <span aria-hidden="true">{a.icon}</span>
-                  <h3>{a.title}</h3>
-                </div>
-                <div className="hm-card hm-back">
-                  <p>{a.detail}</p>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-
-      <Reveal
-        id="reference"
-        tag="Reference"
-        title={
-          <>
-            Academic <em>reference</em>
-          </>
-        }
-        sub="A teacher who knows my work."
-      >
-        <div className="hm-card hm-reference">
-          <span aria-hidden="true">JN</span>
-          <div>
-            <h3>{reference.name}</h3>
-            <p>{reference.role}</p>
-            <p>{reference.place}</p>
-          </div>
-        </div>
-      </Reveal>
-
-      <Reveal
-        id="interests"
-        tag="Interests"
-        title={
-          <>
-            What I watch on <em>YouTube</em>
-          </>
-        }
-        sub="The channels I learn from and enjoy."
-      >
-        <Channels />
-      </Reveal>
+      {shown.map((s) => (
+        <Fragment key={s.id}>
+          <Reveal
+            id={s.id}
+            tag={s.tag}
+            title={heading(s.title)}
+            sub={s.sub}
+            drag={`sections:${home.sections.indexOf(s)}`}
+          >
+            {bodies[s.id]}
+          </Reveal>
+        </Fragment>
+      ))}
     </div>
   );
 }

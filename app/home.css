@@ -610,6 +610,9 @@
 .hm-flip .hm-back {
   transform: rotateY(180deg);
 }
+.hm-reference + .hm-reference {
+  margin-top: 16px;
+}
 .hm-reference {
   display: flex;
   align-items: center;
@@ -862,7 +865,7 @@
 }
 .jn-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--jn-n, 3), minmax(0, 1fr));
   align-items: start;
   gap: 16px;
   margin-top: 8px;

@@ -7,9 +7,12 @@ const sizes = { Desktop: 1280, Tablet: 820, Phone: 390 };
 export default function LivePreview({
   src,
   values,
+  onMove,
 }: {
   src: string;
   values: () => object;
+  // something was dragged onto something else inside the preview
+  onMove?: (list: string, from: string, to: string) => void;
 }) {
   const [size, setSize] = useState<keyof typeof sizes>("Desktop");
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -46,6 +49,16 @@ export default function LivePreview({
     };
   });
 
+  useEffect(() => {
+    const moved = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow) return;
+      if (e.origin === location.origin && e.data?.type === "cms-move")
+        onMove?.(e.data.list, e.data.from, e.data.to);
+    };
+    window.addEventListener("message", moved);
+    return () => window.removeEventListener("message", moved);
+  });
+
   const width = sizes[size];
   const scale = Math.min(1, box.width / width) || 1;
   return (
@@ -77,7 +90,9 @@ export default function LivePreview({
           </button>
         ))}
         <a
-          href={src.replace(/[?&]embed=1/, "")}
+          href={src
+            .replace(/([?&])(embed|drag)=1&?/g, "$1")
+            .replace(/[?&]$/, "")}
           target="_blank"
           className="cms-button cms-quiet"
         >

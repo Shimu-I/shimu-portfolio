@@ -12,7 +12,8 @@
     "url": "https://github.com/Shimu-I/circrna-mirna-bias-audit",
     "demo_url": "https://github.com/Shimu-I/circrna-mirna-bias-audit#readme",
     "published": true,
-    "position": -9
+    "position": -9,
+    "filters": "research,ml"
   },
   {
     "id": "00000000-0000-4000-9000-000000000001",
@@ -27,7 +28,8 @@
     "url": "https://github.com/Shimu-I/Beyond-Binary-Deepfake-Detection",
     "demo_url": "https://youtu.be/nOJmI-gsr8Y",
     "published": true,
-    "position": -8
+    "position": -8,
+    "filters": "research,ml,vision"
   },
   {
     "id": "00000000-0000-4000-9000-000000000002",
@@ -42,7 +44,8 @@
     "url": "https://github.com/Shimu-I/anemia-research",
     "demo_url": null,
     "published": true,
-    "position": -7
+    "position": -7,
+    "filters": "research,ml,vision"
   },
   {
     "id": "00000000-0000-4000-9000-000000000003",
@@ -57,7 +60,8 @@
     "url": "https://github.com/Shimu-I/personal-study-room",
     "demo_url": null,
     "published": true,
-    "position": -6
+    "position": -6,
+    "filters": "software,ml"
   },
   {
     "id": "00000000-0000-4000-9000-000000000004",
@@ -72,7 +76,8 @@
     "url": "https://github.com/Shimu-I/DocOcto",
     "demo_url": null,
     "published": true,
-    "position": -5
+    "position": -5,
+    "filters": "software,ml"
   },
   {
     "id": "00000000-0000-4000-9000-000000000005",
@@ -87,7 +92,8 @@
     "url": "https://github.com/Shimu-I/ai-document-analyst",
     "demo_url": null,
     "published": true,
-    "position": -4
+    "position": -4,
+    "filters": "software,ml"
   },
   {
     "id": "00000000-0000-4000-9000-000000000006",
@@ -102,7 +108,8 @@
     "url": "https://github.com/Shimu-I/sentiment_analysis_project",
     "demo_url": null,
     "published": true,
-    "position": -3
+    "position": -3,
+    "filters": "software,ml"
   },
   {
     "id": "00000000-0000-4000-9000-000000000007",
@@ -117,7 +124,8 @@
     "url": "https://github.com/Shimu-I/scribble_1.0",
     "demo_url": "https://www.youtube.com/watch?v=PdtZroIYYjE",
     "published": true,
-    "position": -2
+    "position": -2,
+    "filters": "software"
   },
   {
     "id": "00000000-0000-4000-9000-000000000008",
@@ -132,6 +140,7 @@
     "url": "https://github.com/Shimu-I/smart-battery-alert",
     "demo_url": null,
     "published": true,
-    "position": -1
+    "position": -1,
+    "filters": "software,others"
   }
 ]

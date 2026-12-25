@@ -1,27 +1,32 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Certificate } from "@/components/CertificateGallery";
+import { usePreviewDrag } from "../../usePreviewDrag";
 import CertificatesView from "@/components/views/CertificatesView";
 import ProjectsView from "@/components/views/ProjectsView";
 import type { CollectionKey, Row, Values } from "@/lib/collections";
-import type { ProjectRow } from "@/lib/projects";
+import { headings, type Buttons, type ProjectRow } from "@/lib/projects";
 
 // The public page, redrawn with whatever is typed in the editor next to it.
 export default function LivePage({
   collection,
   rows,
   editing,
+  buttons,
 }: {
+  buttons: Buttons;
   collection: CollectionKey;
   rows: Row[];
   editing: string | null;
 }) {
   const [typed, setTyped] = useState<Values | null>(null);
+  usePreviewDrag("cards");
 
   useEffect(() => {
     const listen = (e: MessageEvent) => {
-      if (e.origin === location.origin && e.data?.type === "cms-values")
-        setTyped(e.data.values);
+      if (e.origin !== location.origin || e.data?.type !== "cms-values") return;
+      // a list has nothing being typed
+      if (Object.keys(e.data.values).length) setTyped(e.data.values);
     };
     window.addEventListener("message", listen);
     window.parent.postMessage({ type: "cms-ready" }, location.origin);
@@ -40,6 +45,10 @@ export default function LivePage({
       ?.scrollIntoView({ block: "center" });
   }, [title]);
 
+  // the Read More section of the field being typed in, if it is one
+  const field = typed?._focus?.replace("_title", "");
+  const section = headings.findIndex(([column]) => column === field);
+
   let shown = rows;
   if (typed) {
     const values = { ...typed, title: typed.title || "Untitled" };
@@ -51,7 +60,16 @@ export default function LivePage({
   return collection === "projects" ? (
     <ProjectsView
       rows={shown as unknown as ProjectRow[]}
+      buttons={buttons}
       focus={rows.some((r) => r.id === editing) ? editing : "new"}
+      reading={
+        section < 0
+          ? null
+          : {
+              id: rows.some((r) => r.id === editing) ? editing! : "new",
+              section,
+            }
+      }
     />
   ) : (
     <CertificatesView items={shown as unknown as Certificate[]} />

@@ -134,7 +134,11 @@ export default function CertificateGallery({
                   </h3>
                   <ul>
                     {rows.map((c) => (
-                      <li key={c.id} className="ce-card">
+                      <li
+                        key={c.id}
+                        className="ce-card"
+                        data-drag={`cards:${c.id}`}
+                      >
                         <i aria-hidden="true">{mark(c)}</i>
                         <h4>{c.title}</h4>
                         <span>{c.issuer}</span>
@@ -155,7 +159,11 @@ export default function CertificateGallery({
             </div>
             <div className="ce-grid">
               {shown.map((c) => (
-                <article key={c.id} className="ce-card">
+                <article
+                  key={c.id}
+                  className="ce-card"
+                  data-drag={`cards:${c.id}`}
+                >
                   <div className="ce-thumb">
                     {c.image ? (
                       <img src={c.image} alt={`${c.title} certificate`} />

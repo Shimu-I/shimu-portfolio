@@ -56,3 +56,39 @@ test("edits the hero: preview, draft, publish", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("Published");
   await home("Jasmin Sultana");
 });
+
+test("drags things around inside the live preview", async ({ page }) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("admin@example.com");
+  await page.getByLabel("Password").fill("correct-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  const site = page.frameLocator('iframe[title="Live preview of your site"]');
+
+  // nothing is saved until a button is pressed, so this leaves no trace
+  await page.goto("/admin/hero");
+  const buttons = site.locator(".hm-actions a");
+  await expect(buttons.first()).toHaveClass(/cms-draggable/);
+  await buttons.nth(1).dragTo(buttons.first());
+  await expect(page.getByLabel("Text of button 1")).toHaveValue("Download CV");
+  await expect(buttons.first()).toHaveText("Download CV");
+
+  await page.goto("/admin/buttons");
+  const tabs = site.locator(".pj-tabs button");
+  await expect(tabs.first()).toHaveClass(/cms-draggable/);
+  await tabs.nth(2).dragTo(tabs.first());
+  await expect(page.getByLabel("Text on the button of tab 1")).toHaveValue(
+    "Thesis",
+  );
+
+  // cards on the list page move the entries, as a draft
+  await page.goto("/admin/projects");
+  const cards = site.locator(".pj-card");
+  await expect(cards.first()).toHaveClass(/cms-draggable/);
+  await cards.nth(1).dragTo(cards.first());
+  const names = page.locator(".cms-editor > .cms-rows h2");
+  await expect(names.nth(3)).toHaveText("DocOcto");
+  await page.getByRole("button", { name: "Discard changes" }).click();
+  await expect(names.nth(3)).toHaveText("Personal Study Room");
+});

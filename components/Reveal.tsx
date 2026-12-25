@@ -8,12 +8,14 @@ export default function Reveal({
   title,
   sub,
   children,
+  drag,
 }: {
   id: string;
   tag: string;
   title: ReactNode;
   sub: string;
   children: ReactNode;
+  drag?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function Reveal({
   }, []);
   return (
     <section ref={ref} id={id} className="hm-section">
-      <div className="hm-head">
+      <div className="hm-head" data-drag={drag}>
         <p className="hm-tag">{tag}</p>
         <h2>{title}</h2>
         <p>{sub}</p>

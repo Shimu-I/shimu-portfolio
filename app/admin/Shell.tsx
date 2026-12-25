@@ -3,6 +3,7 @@ import { defaultHero as owner } from "@/lib/hero";
 import { signOut } from "./actions";
 import { areas } from "./areas";
 import Icon, { type IconName } from "./Icon";
+import Opening from "./Opening";
 
 // The sidebar and top bar around every admin page.
 export default function Shell({
@@ -19,21 +20,24 @@ export default function Shell({
       <Link
         key={name}
         href={href}
-        className="cms-item"
+        className={`cms-item cms-k-${icon}`}
         aria-current={href === here ? "page" : undefined}
       >
         <Icon name={icon} />
         {name}
+        <Opening />
       </Link>
     ) : (
-      <span key={name} className="cms-item cms-later">
+      <span key={name} className={`cms-item cms-later cms-k-${icon}`}>
         <Icon name={icon} />
         {name}
         <small>Soon</small>
       </span>
     );
+  // the section being worked on lends the whole page its colour
+  const at = areas.find((a) => a.href === here)?.icon ?? "dashboard";
   return (
-    <div className="cms cms-shell">
+    <div className={`cms cms-shell cms-k-${at}`}>
       <aside className="cms-side">
         <Link href="/admin" className="cms-brand">
           <b>
