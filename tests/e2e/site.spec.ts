@@ -163,6 +163,17 @@ test("turns the falling snow off and on, and remembers it", async ({
   await expect(snow).toBeVisible();
 });
 
+test("piles up snow in the Home footer only", async ({ page }) => {
+  await page.goto("/");
+  const pile = page.locator(".footer-snow");
+  await pile.scrollIntoViewIfNeeded();
+  await expect(pile).toHaveAttribute("data-landed", /\d+/, { timeout: 15000 });
+  await page.getByRole("button", { name: "Falling snow" }).click();
+  await expect(pile).toBeHidden();
+  await page.goto("/contact");
+  await expect(pile).toHaveCount(0);
+});
+
 test("opens dark, even if light was chosen on an earlier visit", async ({
   page,
 }) => {

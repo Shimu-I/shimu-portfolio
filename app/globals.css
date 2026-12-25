@@ -7579,3 +7579,21 @@ body footer[role="contentinfo"] :is(h5, .footer-brand-logo span) {
 body footer[role="contentinfo"] a:hover {
   color: #9fe8ff;
 }
+
+/* the heap of snow along the bottom of the Home footer */
+.footer-snow {
+  display: block;
+  width: 100%;
+  height: 120px;
+}
+body footer[role="contentinfo"]:has(.footer-snow) {
+  padding-bottom: 0;
+}
+[data-snow="off"] .footer-snow,
+body:has(.home[data-no-snow]) .footer-snow {
+  display: none;
+}
+[data-snow="off"] body footer[role="contentinfo"]:has(.footer-snow),
+body:has(.home[data-no-snow]) footer[role="contentinfo"]:has(.footer-snow) {
+  padding-bottom: 28px;
+}
