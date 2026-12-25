@@ -10,8 +10,21 @@ Next.js, TypeScript, Tailwind CSS, Supabase. Preferences: [docs/PREFERENCES.md](
 4. `npm run dev`
 5. Commit the generated `package-lock.json`.
 
-Deploy: import the repo in Vercel and add the same environment variables.
+## Admin
+
+`/admin` is for one account. To set it up:
+
+1. In Supabase, under Authentication, turn off new sign-ups, then add your user with an email and a strong password.
+2. In the SQL editor, run `insert into public.admins select id from auth.users where email = 'YOUR EMAIL';`
+
+Every admin page and action must call `requireAdmin()` from `lib/auth.ts` first. The database checks again: only accounts in `admins` can write.
+
+## Deploy
+
+Import the repo in Vercel and add the same environment variables.
 
 ## Checks
 
 `npm run lint`, `npm run typecheck`, `npm test`, then `npm run build && npm run test:e2e`.
+
+`DATABASE_URL=... npm run test:db` checks who can read and write, on an empty Postgres database (never the live one).

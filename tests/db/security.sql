@@ -1,0 +1,70 @@
+-- Only the admin can change content; visitors see published rows only.
+insert into auth.users values
+  ('00000000-0000-0000-0000-00000000000a'),
+  ('00000000-0000-0000-0000-00000000000b');
+insert into public.admins values ('00000000-0000-0000-0000-00000000000a');
+insert into public.projects (category, title, published) values
+  ('software', 'live', true), ('software', 'draft', false);
+insert into public.certificates (title, published) values
+  ('live', true), ('draft', false);
+
+create function pg_temp.check_that(ok boolean, what text) returns void
+  language plpgsql as $$ begin
+    if ok is not true then raise exception 'FAILED: %', what; end if;
+    raise notice 'ok: %', what;
+  end $$;
+
+-- How many rows a statement changed; -1 when the database refused it.
+create function pg_temp.try(statement text) returns int
+  language plpgsql as $$ declare n int; begin
+    execute statement;
+    get diagnostics n = row_count;
+    return n;
+  exception when insufficient_privilege then return -1;
+  end $$;
+
+create function pg_temp.cannot_write(who text) returns void
+  language plpgsql as $$ declare t text; begin
+    foreach t in array array['projects', 'certificates'] loop
+      perform pg_temp.check_that(
+        (select count(*) from pg_temp.titles(t)) = 1, who || ' sees only published ' || t);
+      perform pg_temp.check_that(pg_temp.try(format(
+        'insert into public.%I (title) values (''x'')', t)) = -1, who || ' cannot add ' || t);
+      perform pg_temp.check_that(pg_temp.try(format(
+        'update public.%I set title = ''x''', t)) <= 0, who || ' cannot edit ' || t);
+      perform pg_temp.check_that(pg_temp.try(format(
+        'delete from public.%I', t)) <= 0, who || ' cannot delete ' || t);
+      perform pg_temp.check_that(pg_temp.try(format(
+        'truncate public.%I', t)) = -1, who || ' cannot empty ' || t);
+    end loop;
+    perform pg_temp.check_that(pg_temp.try(
+      'insert into public.admins values (''00000000-0000-0000-0000-00000000000b'')') = -1,
+      who || ' cannot become an admin');
+  end $$;
+create function pg_temp.titles(t text) returns setof text
+  language plpgsql as $$ begin
+    return query execute format('select title from public.%I', t);
+  end $$;
+
+set role anon;
+select pg_temp.cannot_write('a visitor');
+
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.check_that(not public.is_admin(), 'a stranger with an account is not an admin');
+select pg_temp.check_that((select count(*) = 0 from public.admins), 'a stranger cannot list admins');
+select pg_temp.cannot_write('a stranger with an account');
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.check_that(public.is_admin(), 'the admin is an admin');
+select pg_temp.check_that((select count(*) = 2 from public.projects), 'the admin sees drafts');
+select pg_temp.check_that(pg_temp.try(
+  'insert into public.projects (category, title) values (''software'', ''new'')') = 1, 'the admin can add');
+select pg_temp.check_that(pg_temp.try(
+  'update public.projects set title = ''newer'' where title = ''new''') = 1, 'the admin can edit');
+select pg_temp.check_that(pg_temp.try(
+  'delete from public.projects where title = ''newer''') = 1, 'the admin can delete');
+select pg_temp.check_that(pg_temp.try(
+  'insert into public.admins values (''00000000-0000-0000-0000-00000000000b'')') = -1,
+  'the admin cannot add admins through the API');

@@ -2,9 +2,20 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/e2e",
   use: { baseURL: "http://localhost:3000" },
-  webServer: {
-    command: "npm run start",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: "node tests/e2e/fake-supabase.mjs",
+      url: "http://localhost:54329",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npm run start",
+      url: "http://localhost:3000",
+      reuseExistingServer: !process.env.CI,
+      env: {
+        NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54329",
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "test",
+      },
+    },
+  ],
 });

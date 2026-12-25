@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getAdmin } from "@/lib/auth";
+import LoginForm from "./LoginForm";
+
+export default async function Login() {
+  if (await getAdmin()) redirect("/admin");
+  return (
+    <div className="ad-login">
+      <div className="ad-panel">
+        <h1>
+          Site <em>admin</em>
+        </h1>
+        <p>Sign in to edit your portfolio.</p>
+        <LoginForm />
+        <Link href="/" className="ad-back">
+          ← Back to the site
+        </Link>
+      </div>
+    </div>
+  );
+}

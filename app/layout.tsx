@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Chrome from "@/components/Chrome";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import "./globals.css";
@@ -32,9 +33,13 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: snowScript }} />
       </head>
       <body>
-        <Header />
+        <Chrome>
+          <Header />
+        </Chrome>
         <main>{children}</main>
-        <Footer />
+        <Chrome>
+          <Footer />
+        </Chrome>
       </body>
     </html>
   );
