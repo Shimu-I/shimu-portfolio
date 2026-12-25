@@ -97,8 +97,7 @@
   color: var(--emerald);
   font-weight: 700;
   font-size: 0.82rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .own-page .own-card,
 .own-page .own-pair {

@@ -2,17 +2,16 @@
 import { commas, schoolLogo, type Home } from "@/lib/home";
 import { shaped } from "@/lib/shape";
 
-// "Oct 2022 – Present" as an outlined 2022 with Present under it.
-function When({ text, big }: { text: string; big: boolean }) {
-  const parts = big && text.match(/^(.*?)(\d{4})\s*[–—-]\s*(.+)$/);
+// The newest dates, with the year it began in blue: Oct 2022 – Present.
+function When({ text, main }: { text: string; main: boolean }) {
+  const parts = main && text.match(/^(.*?)(\d{4})(.*)$/);
   if (!parts) return <p className="ed-when">{text}</p>;
-  const [, month, year, end] = parts;
+  const [, before, year, after] = parts;
   return (
-    <p className="ed-when ed-split">
-      {month && <span>{month}</span>}
-      <i>{year}</i>
-      <s> – </s>
-      <b>{end}</b>
+    <p className="ed-when">
+      {before}
+      <strong>{year}</strong>
+      {after}
     </p>
   );
 }
@@ -51,7 +50,7 @@ export default function Education({ entries }: { entries: Home["education"] }) {
             {...shaped(e.shape)}
           >
             <div className="ed-time">
-              <When text={e.when} big={!i} />
+              <When text={e.when} main={!i} />
               <p className="ed-degree">{e.degree}</p>
               {e.result && (
                 <p>

@@ -275,3 +275,50 @@ test("shows every page of the CV file", async ({ page }) => {
   await expect(page.locator("#cv-inner .cv-pg")).toHaveCount(3);
   await expect(page.locator("#cv-pt")).toHaveText("/ 3");
 });
+
+for (const width of [390, 1370, 1920])
+  test(`no text is bigger than its section's heading at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    const tooBig = await page.locator(".hm-section").evaluateAll((sections) =>
+      sections.flatMap((s) => {
+        const size = (el: Element, part?: string) =>
+          parseFloat(getComputedStyle(el, part).fontSize);
+        const most = size(s.querySelector("h2")!);
+        return Array.from(s.querySelectorAll("*"))
+          .filter(
+            (el) =>
+              (Array.from(el.childNodes).some(
+                (n) => n.nodeType === 3 && n.textContent!.trim(),
+              ) &&
+                size(el) > most) ||
+              ["::before", "::after"].some(
+                (part) =>
+                  /["\w]/.test(
+                    getComputedStyle(el, part).content.replace(
+                      /^(none|normal|"")$/,
+                      "",
+                    ),
+                  ) && size(el, part) > most,
+              ),
+          )
+          .map((el) => `${s.id}: ${el.textContent!.slice(0, 30)}`);
+      }),
+    );
+    expect(tooBig).toEqual([]);
+  });
+
+test("section labels are written as typed, not in capitals", async ({
+  page,
+}) => {
+  for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"]) {
+    await page.goto(path);
+    const labels = page.locator(".hm-tag, .ct-tag, .ct-status");
+    // Contact hides its label when the window is short
+    await expect(labels.first()).toBeAttached();
+    for (const label of await labels.all())
+      await expect(label).toHaveCSS("text-transform", "none");
+  }
+});
