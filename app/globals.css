@@ -7598,25 +7598,24 @@ nav[aria-label="Main navigation"] {
 ::view-transition-new(root) {
   animation: none;
 }
-/* the old page lifts away, then the new one rises into focus */
+/* one page dissolves into the next: nothing moves, it only loses and finds
+   focus */
 ::view-transition-old(.page) {
-  animation: page-out 0.28s cubic-bezier(0.5, 0, 0.9, 0.4) both;
+  animation: page-out 0.3s ease-in both;
 }
 ::view-transition-new(.page) {
-  animation: page-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+  animation: page-in 0.6s ease-out 0.2s both;
 }
 @keyframes page-out {
   to {
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(-36px) scale(0.97);
+    filter: blur(14px);
   }
 }
 @keyframes page-in {
   from {
     opacity: 0;
-    filter: blur(10px);
-    transform: translateY(64px) scale(0.97);
+    filter: blur(14px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7886,7 +7885,7 @@ nav[aria-label="Main navigation"] .nav-inner {
   }
 }
 
-/* the stars fade and grow in, and stay live while pages change */
+/* the stars fade in, and stay live while pages change */
 .ct-sky {
   view-transition-name: site-sky;
   animation: sky-in 1.8s ease-out both;
@@ -7894,7 +7893,6 @@ nav[aria-label="Main navigation"] .nav-inner {
 @keyframes sky-in {
   from {
     opacity: 0;
-    scale: 1.08;
   }
 }
 ::view-transition-group(site-sky) {
