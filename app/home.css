@@ -19,7 +19,8 @@
   margin-block: 28px;
   border: 1px solid var(--hm-line);
   border-radius: 22px;
-  background: #e9f0ff;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(15, 40, 110, 0.14);
 }
 [data-theme="light"] .home .hm-card {
@@ -1109,12 +1110,14 @@ body:has(.home[data-no-snow]) .btn-snow {
 [data-theme="light"] body:has(.home) {
   background: #cfe0fc;
 }
-[data-theme="light"] .hm-hero {
+/* the picture's palette on every section, not just the first screen */
+[data-theme="light"] .home {
   --hm-text: #05082a;
   --hm-mute: #0c1440;
   --hm-blue: #0036c9;
   --hm-line: rgba(30, 90, 220, 0.42);
   --hm-card: rgba(255, 255, 255, 0.82);
+  --grad-em: linear-gradient(100deg, #04062a, #06228f 45%, #0a5cff);
   color: var(--hm-text);
 }
 [data-theme="light"] .hm-hero h1 em {
@@ -1127,4 +1130,24 @@ body:has(.home[data-no-snow]) .btn-snow {
 }
 [data-theme="light"] .home .hm-primary {
   background: linear-gradient(135deg, #0034c2, #0a6cff);
+}
+
+[data-theme="light"] body:has(.home) footer {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(30, 90, 220, 0.42);
+  color: #0c1440;
+}
+[data-theme="light"] body:has(.home) footer :is(p, a, h5, span, li) {
+  color: #0c1440;
+}
+[data-theme="light"] body:has(.home) footer .footer-bottom {
+  border-color: rgba(30, 90, 220, 0.3);
+}
+[data-theme="light"] body:has(.home) footer .footer-socials a {
+  border-color: rgba(30, 90, 220, 0.42);
+}
+[data-theme="light"] body:has(.home) footer a:hover,
+[data-theme="light"] body:has(.home) footer .footer-brand-logo span {
+  color: #0036c9;
 }
