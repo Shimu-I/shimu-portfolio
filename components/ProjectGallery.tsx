@@ -58,39 +58,42 @@ export default function ProjectGallery({
     buttons.tabs.find((t) => t.id === picked)?.id ??
     projects.find((p) => p.id === focus)?.tab ??
     buttons.open;
-  const inTab = projects.filter((p) => p.tab === tab);
-  // only the filters that would show something in this tab
-  const filters = buttons.filters.filter((f) =>
-    inTab.some((p) => p.filters.includes(f.id)),
-  );
-  const filter = filters.some((f) => f.id === wanted) ? wanted : "";
+  // All six buttons always show. "All" lists the open tab; any other button
+  // looks through every project, as the filters did before there were tabs.
+  const filter = buttons.filters.some((f) => f.id === wanted) ? wanted : "";
   const matches = filter
-    ? inTab.filter((p) => p.filters.includes(filter))
-    : inTab;
+    ? projects.filter((p) => p.filters.includes(filter))
+    : projects.filter((p) => p.tab === tab);
   const chosen = matches.findIndex((p) => p.id === open);
   return (
     <div className="ct-body pj">
       <div className="pj-tabs" role="group" aria-label="Kind of project">
-        {buttons.tabs.map((t) => (
+        {buttons.tabs.map((t, i) => (
           <button
             key={t.id}
             type="button"
-            aria-pressed={t.id === tab}
-            onClick={() => setTab(t.id)}
+            aria-pressed={!filter && t.id === tab}
+            onClick={() => {
+              setTab(t.id);
+              setFilter("");
+            }}
+            data-drag={`tabs:${i}`}
           >
             {t.name}
           </button>
         ))}
       </div>
-      {filters.length > 0 && (
+      {buttons.filters.length > 0 && (
         <div className="pj-filters" role="group" aria-label="Filter projects">
-          {[{ id: "", name: "All" }, ...filters].map((f) => (
+          {[{ id: "", name: "All" }, ...buttons.filters].map((f, i) => (
             <button
               key={f.id}
               type="button"
               className="pj-chip"
               aria-pressed={f.id === filter}
               onClick={() => setFilter(f.id)}
+              // "All" stays first
+              data-drag={i ? `filters:${i - 1}` : undefined}
             >
               {f.id && (
                 <svg
@@ -118,6 +121,7 @@ export default function ProjectGallery({
             className={p.photo ? "pj-card pj-photo" : "pj-card"}
             onPointerMove={lean}
             onPointerLeave={rest}
+            data-drag={`cards:${p.id}`}
           >
             <div className="pj-panel" aria-hidden="true">
               <img src={p.image} alt="" />

@@ -26,7 +26,11 @@
   --pj-stroke: rgba(15, 14, 31, 0.22);
 }
 .pj-tabs {
-  align-self: flex-start;
+  align-self: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;

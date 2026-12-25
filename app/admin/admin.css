@@ -687,3 +687,11 @@ a.cms-button {
   flex-wrap: wrap;
   gap: 14px;
 }
+/* In a preview, what can be dragged to another place. */
+.cms-draggable {
+  cursor: grab;
+}
+.cms-draggable:hover {
+  outline: 2px dashed #6ea8ff;
+  outline-offset: 3px;
+}

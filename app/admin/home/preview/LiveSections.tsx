@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePreviewDrag } from "../../usePreviewDrag";
 import HomeView from "@/components/views/HomeView";
 import type { Hero } from "@/lib/hero";
 import { cleanHome, type Home } from "@/lib/home";
@@ -14,6 +15,13 @@ export default function LiveSections({
 }) {
   const [home, setHome] = useState(saved);
   const [focus, setFocus] = useState("");
+  usePreviewDrag(
+    "sections",
+    "education",
+    "achievements",
+    "references",
+    "channels",
+  );
 
   useEffect(() => {
     const listen = (e: MessageEvent) => {

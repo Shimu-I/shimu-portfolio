@@ -56,7 +56,7 @@ export default function HomeHero({
       {hero.intro && <p className="hm-intro">{rich(hero.intro)}</p>}
       <ul className="hm-focus">
         {hero.chips.map((c, i) => (
-          <li key={i}>
+          <li key={i} data-drag={`chips:${i}`}>
             <Icon d={icons[c.icon]} />
             {c.name}
           </li>
@@ -66,15 +66,16 @@ export default function HomeHero({
         {hero.buttons.map((b, i) => {
           const name =
             "hm-button" + (b.style === "filled" ? " hm-primary" : "");
+          const drag = { "data-drag": `buttons:${i}` };
           if (/\.pdf($|\?)/i.test(b.link))
             return (
-              <a key={i} href={b.link} download className={name}>
+              <a key={i} href={b.link} download className={name} {...drag}>
                 <Icon d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14" />
                 {b.text}
               </a>
             );
           return b.link.startsWith("/") ? (
-            <Link key={i} href={b.link} className={name}>
+            <Link key={i} href={b.link} className={name} {...drag}>
               {b.text}
             </Link>
           ) : (
@@ -84,6 +85,7 @@ export default function HomeHero({
               target={b.link.startsWith("http") ? "_blank" : undefined}
               rel="noopener"
               className={name}
+              {...drag}
             >
               {b.text}
             </a>
@@ -92,7 +94,7 @@ export default function HomeHero({
       </div>
       <dl className="hm-stats">
         {hero.stats.map((s, i) => (
-          <div key={i}>
+          <div key={i} data-drag={`stats:${i}`}>
             <Icon d={icons[s.icon]} />
             <dt>{s.label}</dt>
             <dd>{s.value}</dd>

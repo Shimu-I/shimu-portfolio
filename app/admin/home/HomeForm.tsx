@@ -1,6 +1,7 @@
 "use client";
 import { startTransition, useActionState, useState } from "react";
 import { MAX_FILE } from "@/lib/collections";
+import { reorder } from "@/lib/reorder";
 import {
   journeyIcons,
   lists,
@@ -226,7 +227,18 @@ export default function HomeForm({
         </div>
         {live && (
           <LivePreview
-            src="/admin/home/preview?embed=1"
+            src="/admin/home/preview?embed=1&drag=1"
+            onMove={(key, from, to) =>
+              setHome((h) => {
+                const list = h[key as List | "sections"];
+                return Array.isArray(list)
+                  ? ({
+                      ...h,
+                      [key]: reorder<unknown>(list, Number(from), Number(to)),
+                    } as Home)
+                  : h;
+              })
+            }
             values={() => ({ ...home, focus })}
           />
         )}

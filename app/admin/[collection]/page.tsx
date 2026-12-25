@@ -38,7 +38,8 @@ export default async function List({
     <Shell email={email} here={`/admin/${key}`}>
       <h1>{label}</h1>
       <SplitList
-        src={`/admin/${key}/preview?embed=1`}
+        collection={key}
+        src={`/admin/${key}/preview?embed=1&drag=1`}
         version={JSON.stringify([rows, [...drafts]])}
       >
         <div className="cms-actions">

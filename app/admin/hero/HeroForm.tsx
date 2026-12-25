@@ -1,6 +1,7 @@
 "use client";
 import { startTransition, useActionState, useState } from "react";
 import { MAX_FILE } from "@/lib/collections";
+import { reorder } from "@/lib/reorder";
 import { defaultHero, icons, shapeNames, type Hero } from "@/lib/hero";
 import LivePreview from "../LivePreview";
 import { useLive } from "../useLive";
@@ -242,7 +243,15 @@ export default function HeroForm({
         </div>
         {live && (
           <LivePreview
-            src="/admin/hero/preview?embed=1"
+            src="/admin/hero/preview?embed=1&drag=1"
+            onMove={(list, from, to) => {
+              if (list !== "chips" && list !== "buttons" && list !== "stats")
+                return;
+              setHero((h) => ({
+                ...h,
+                [list]: reorder<unknown>(h[list], Number(from), Number(to)),
+              }));
+            }}
             values={() => (picture ? { ...hero, background: picture } : hero)}
           />
         )}

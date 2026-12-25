@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Certificate } from "@/components/CertificateGallery";
+import { usePreviewDrag } from "../../usePreviewDrag";
 import CertificatesView from "@/components/views/CertificatesView";
 import ProjectsView from "@/components/views/ProjectsView";
 import type { CollectionKey, Row, Values } from "@/lib/collections";
@@ -19,6 +20,7 @@ export default function LivePage({
   editing: string | null;
 }) {
   const [typed, setTyped] = useState<Values | null>(null);
+  usePreviewDrag("cards");
 
   useEffect(() => {
     const listen = (e: MessageEvent) => {

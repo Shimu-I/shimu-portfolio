@@ -35,7 +35,11 @@ export default function Channels({ channels }: { channels: Home["channels"] }) {
   return (
     <ul className="hm-channels">
       {channels.map((c, i) => (
-        <li key={i} style={{ animationDelay: `${-i * 0.7}s` }}>
+        <li
+          key={i}
+          style={{ animationDelay: `${-i * 0.7}s` }}
+          data-drag={`channels:${i}`}
+        >
           <a
             href={`https://www.youtube.com/@${encodeURIComponent(c.handle)}`}
             target="_blank"

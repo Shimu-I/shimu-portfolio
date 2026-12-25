@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { reorder } from "@/lib/reorder";
 
 export type Spec = {
   key: string;
@@ -38,9 +39,7 @@ export default function Rows<T extends Record<string, string>>({
   // Takes one out and puts it where another is: arrows and dragging.
   const [dragged, setDragged] = useState<number | null>(null);
   const move = (from: number, to: number) => {
-    const next = [...items];
-    next.splice(to, 0, ...next.splice(from, 1));
-    onChange(next);
+    onChange(reorder(items, from, to));
   };
   const change = (i: number, key: string, value: string) =>
     onChange(items.map((x, n) => (n === i ? { ...x, [key]: value } : x)));

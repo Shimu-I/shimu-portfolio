@@ -27,7 +27,7 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
     education: home.education.length > 0 && (
       <ol className="hm-timeline">
         {home.education.map((e, i) => (
-          <li key={i} className="hm-card">
+          <li key={i} className="hm-card" data-drag={`education:${i}`}>
             <small>{e.when}</small>
             <h3>{e.school}</h3>
             <p>
@@ -58,7 +58,12 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
     achievements: home.achievements.length > 0 && (
       <ul className="hm-grid">
         {home.achievements.map((a, i) => (
-          <li key={i} className="hm-flip" tabIndex={0}>
+          <li
+            key={i}
+            className="hm-flip"
+            tabIndex={0}
+            data-drag={`achievements:${i}`}
+          >
             <div>
               <div className="hm-card hm-front">
                 <span aria-hidden="true">{a.icon}</span>
@@ -75,7 +80,11 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
     reference:
       home.references.length > 0 &&
       home.references.map((r, i) => (
-        <div key={i} className="hm-card hm-reference">
+        <div
+          key={i}
+          className="hm-card hm-reference"
+          data-drag={`references:${i}`}
+        >
           <span aria-hidden="true">{r.initials}</span>
           <div>
             <h3>{r.name}</h3>
@@ -102,7 +111,13 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
 
       {shown.map((s) => (
         <Fragment key={s.id}>
-          <Reveal id={s.id} tag={s.tag} title={heading(s.title)} sub={s.sub}>
+          <Reveal
+            id={s.id}
+            tag={s.tag}
+            title={heading(s.title)}
+            sub={s.sub}
+            drag={`sections:${home.sections.indexOf(s)}`}
+          >
             {bodies[s.id]}
           </Reveal>
         </Fragment>

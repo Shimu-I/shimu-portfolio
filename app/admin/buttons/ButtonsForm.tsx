@@ -1,5 +1,6 @@
 "use client";
 import { startTransition, useActionState, useState } from "react";
+import { reorder } from "@/lib/reorder";
 import { cleanButtons, type Button, type Buttons } from "@/lib/projects";
 import LivePreview from "../LivePreview";
 import Rows from "../Rows";
@@ -117,7 +118,14 @@ export default function ButtonsForm({
         </div>
         {live && (
           <LivePreview
-            src="/admin/buttons/preview?embed=1"
+            src="/admin/buttons/preview?embed=1&drag=1"
+            onMove={(key, from, to) => {
+              if (key !== "tabs" && key !== "filters") return;
+              setButtons((b) => ({
+                ...b,
+                [key]: reorder(b[key], Number(from), Number(to)),
+              }));
+            }}
             values={() => cleanButtons(buttons).value}
           />
         )}

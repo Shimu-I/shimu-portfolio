@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePreviewDrag } from "../../usePreviewDrag";
 import HomeView from "@/components/views/HomeView";
 import { cleanHero, type Hero } from "@/lib/hero";
 import type { Home } from "@/lib/home";
@@ -13,6 +14,7 @@ export default function LiveHome({
   home: Home;
 }) {
   const [hero, setHero] = useState(saved);
+  usePreviewDrag("chips", "buttons", "stats");
   useEffect(() => {
     const listen = (e: MessageEvent) => {
       if (e.origin !== location.origin || e.data?.type !== "cms-values") return;

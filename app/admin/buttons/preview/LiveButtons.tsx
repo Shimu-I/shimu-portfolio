@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePreviewDrag } from "../../usePreviewDrag";
 import ProjectsView from "@/components/views/ProjectsView";
 import { cleanButtons, type Buttons, type ProjectRow } from "@/lib/projects";
 
@@ -12,6 +13,7 @@ export default function LiveButtons({
   buttons: Buttons;
 }) {
   const [buttons, setButtons] = useState(saved);
+  usePreviewDrag("tabs", "filters");
 
   useEffect(() => {
     const listen = (e: MessageEvent) => {
