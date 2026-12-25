@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- pictures come from any address */
 import { useState } from "react";
+import { sampleCertificates, sampleCounts } from "@/lib/sample-certificates";
 
 export type Certificate = {
   id: string;
@@ -11,20 +12,14 @@ export type Certificate = {
   issued?: string | null;
   category?: string | null;
   image?: string | null;
+  sample?: boolean;
+  label?: string;
+  icon?: string;
 };
 
 // The filters of the supplied design. Other categories join them when used.
 const groups = ["Machine Learning", "Data Science", "Python", "AI & LLMs"];
 const headings: Record<string, string> = { Python: "Python & Programming" };
-
-// Empty frames, shown until the first real certificate is added.
-const slots: Certificate[] = [0, 1, 2, 3, 4, 5].map((i) => ({
-  id: "slot-" + i,
-  title: "Certificate coming soon",
-  summary: "",
-  url: null,
-  category: groups[i % groups.length],
-}));
 
 const icons = {
   Gallery: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01",
@@ -42,9 +37,10 @@ function Icon({ name }: { name: keyof typeof icons }) {
 const two = (n: number) => String(n).padStart(2, "0");
 const groupOf = (c: Certificate) => c.category || "Other";
 // the little square before a title: the first letter of who issued it
-const mark = (c: Certificate) => (c.issuer || "✦").trim().charAt(0);
+const mark = (c: Certificate) => c.icon || (c.issuer || "✦").trim().charAt(0);
 
 function Link({ c, text }: { c: Certificate; text: string }) {
+  if (c.sample) return <span className="ce-sample">Sample</span>;
   return c.url ? (
     <a className="ce-link" href={c.url} target="_blank" rel="noopener">
       {text} <span aria-hidden="true">↗</span>
@@ -59,14 +55,19 @@ export default function CertificateGallery({
 }) {
   const [filter, setFilter] = useState("All");
   const [directory, setDirectory] = useState(false);
-  const all = items.length ? items : slots;
+  const all = items.length ? items : sampleCertificates;
   const categories = [...new Set([...groups, ...all.map(groupOf)])];
   const shown = all.filter((c) => filter === "All" || groupOf(c) === filter);
-  const stats = [
-    [items.length, "Certificates"],
-    [new Set(items.flatMap((c) => c.category || [])).size, "Learning domains"],
-    [new Set(items.flatMap((c) => c.issuer?.trim() || [])).size, "Platforms"],
-  ] as const;
+  const counts = items.length
+    ? [
+        items.length,
+        new Set(items.flatMap((c) => c.category || [])).size,
+        new Set(items.flatMap((c) => c.issuer?.trim() || [])).size,
+      ]
+    : sampleCounts;
+  const stats = ["Certificates", "Learning domains", "Platforms"].map(
+    (label, i) => [counts[i], label] as const,
+  );
 
   const filters = (
     <div className="ce-chips" role="group" aria-label="Filter">
@@ -112,6 +113,11 @@ export default function CertificateGallery({
       </dl>
 
       <div className={directory ? "ce-body ce-directory" : "ce-body"}>
+        {!items.length && (
+          <p className="ce-note">
+            Sample entries, shown until real certificates are added.
+          </p>
+        )}
         {directory ? (
           <>
             <div className="ce-head">
@@ -137,7 +143,7 @@ export default function CertificateGallery({
                       <li
                         key={c.id}
                         className="ce-card"
-                        data-drag={`cards:${c.id}`}
+                        data-drag={c.sample ? undefined : `cards:${c.id}`}
                       >
                         <i aria-hidden="true">{mark(c)}</i>
                         <h4>{c.title}</h4>
@@ -162,7 +168,7 @@ export default function CertificateGallery({
                 <article
                   key={c.id}
                   className="ce-card"
-                  data-drag={`cards:${c.id}`}
+                  data-drag={c.sample ? undefined : `cards:${c.id}`}
                 >
                   <div className="ce-thumb">
                     {c.image ? (
@@ -171,18 +177,24 @@ export default function CertificateGallery({
                       <div
                         className="ce-paper"
                         data-tone={all.indexOf(c) % 6}
+                        data-issuer={c.issuer}
                         aria-hidden="true"
                       >
                         <b>{c.issuer}</b>
                         <span>{c.title}</span>
                       </div>
                     )}
+                    {c.sample && <em>Sample</em>}
                   </div>
                   <div className="ce-title">
                     <i aria-hidden="true">{mark(c)}</i>
                     <h3>{c.title}</h3>
                   </div>
-                  <p>{[c.issuer, c.category].filter(Boolean).join(" • ")}</p>
+                  <p>
+                    {[c.issuer, c.label ?? c.category]
+                      .filter(Boolean)
+                      .join(" • ")}
+                  </p>
                   {c.summary && <p>{c.summary}</p>}
                   <div className="ce-foot">
                     {c.issued && (
