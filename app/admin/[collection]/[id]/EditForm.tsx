@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState, useSyncExternalStore } from "react";
+import { useActionState, useState } from "react";
 import {
   collections,
   MAX_FILE,
@@ -8,19 +8,9 @@ import {
   type Values,
 } from "@/lib/collections";
 import { save } from "../actions";
-import LivePreview from "./LivePreview";
-
-// Whether the split view is on, remembered in this browser.
-const KEY = "cms-live";
-const subscribe = (changed: () => void) => {
-  window.addEventListener(KEY, changed);
-  return () => window.removeEventListener(KEY, changed);
-};
-const isLive = () => localStorage.getItem(KEY) === "on";
-const setLive = (on: boolean) => {
-  localStorage.setItem(KEY, on ? "on" : "off");
-  window.dispatchEvent(new Event(KEY));
-};
+import LivePreview from "../../LivePreview";
+import { useLive } from "../../useLive";
+import ViewSwitch from "../../ViewSwitch";
 
 export default function EditForm({
   collection,
@@ -38,7 +28,7 @@ export default function EditForm({
     { error: "", values, tries: 0 },
   );
   const [tooBig, setTooBig] = useState(false);
-  const live = useSyncExternalStore(subscribe, isLive, () => false);
+  const live = useLive();
 
   // What is in the form right now, for the preview. A chosen picture is
   // shown from this computer until it is saved.
@@ -89,19 +79,7 @@ export default function EditForm({
 
   return (
     <>
-      <div className="cms-actions cms-views" role="group" aria-label="View">
-        {[false, true].map((on) => (
-          <button
-            key={String(on)}
-            type="button"
-            className="cms-button cms-quiet"
-            aria-pressed={live === on}
-            onClick={() => setLive(on)}
-          >
-            {on ? "Live preview" : "Editor only"}
-          </button>
-        ))}
-      </div>
+      <ViewSwitch live={live} />
       <div className={live ? "cms-work cms-on" : "cms-work"}>
         <div className="cms-editor">
           {/* The key puts the typed values back after an error. */}

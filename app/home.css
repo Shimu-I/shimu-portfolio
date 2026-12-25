@@ -965,3 +965,15 @@ body:has(.home) footer {
     border-right: 0;
   }
 }
+
+.hm-textline {
+  display: contents;
+}
+.home .hm-line .hm-textline,
+.home .hm-intro .hm-textline {
+  color: inherit;
+  font-weight: inherit;
+}
+body:has(.home[data-no-snow]) .btn-snow {
+  display: none;
+}

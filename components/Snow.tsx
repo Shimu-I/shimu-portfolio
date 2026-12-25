@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { drawFlakes, kinds } from "@/lib/flakes";
+import { drawFlakes } from "@/lib/flakes";
+import type { Hero } from "@/lib/hero";
 
 type Flake = {
   x: number;
@@ -19,13 +20,14 @@ type Flake = {
 
 // Snowflakes falling over the whole Home page. They slide away from the
 // pointer, and a click makes one disappear.
-export default function Snow() {
+export default function Snow({ settings }: { settings: Hero["snow"] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const sprites = drawFlakes();
+    const { amount, smallest, largest, color, shapes } = settings;
+    const sprites = drawFlakes(color);
     const mouse = { x: -999, y: -999 };
     let w = 0;
     let h = 0;
@@ -34,13 +36,13 @@ export default function Snow() {
     let popped = 0;
 
     const make = (top: boolean): Flake => {
-      // medium flakes, more of the smaller ones
-      const size = 14 + Math.random() ** 2 * 20;
+      // more of the smaller ones
+      const size = smallest + Math.random() ** 2 * (largest - smallest);
       return {
         x: Math.random() * w,
         y: top ? -size : Math.random() * h,
         size,
-        kind: Math.floor(Math.random() * kinds),
+        kind: shapes[Math.floor(Math.random() * shapes.length)],
         speed: 0.3 + size / 55,
         phase: Math.random() * 7,
         angle: Math.random() * 7,
@@ -116,7 +118,8 @@ export default function Snow() {
     const size = () => {
       w = canvas.width = canvas.clientWidth;
       h = canvas.height = canvas.clientHeight;
-      const count = Math.min(46, Math.round((w * h) / 26000));
+      // fewer on small screens
+      const count = Math.min(amount, Math.round((amount * w * h) / 1200000));
       flakes = Array.from({ length: count }, () => make(false));
       draw();
     };
@@ -155,6 +158,6 @@ export default function Snow() {
       removeEventListener("click", click, true);
       document.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [settings]);
   return <canvas ref={ref} className="hm-snow" aria-hidden="true" />;
 }
