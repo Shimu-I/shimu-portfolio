@@ -263,36 +263,54 @@
   width: 100%;
   font-family: var(--font-body);
 }
+/* kept inside the menu bar's width, with room at both sides */
+.ce-stats,
+.ce-body {
+  width: min(var(--max-w) - 40px, 100% - 48px);
+  margin: 0 auto;
+}
 .ce-stats {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-  padding: 14px 6vw;
-  border-bottom: 1px solid var(--c-line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 20px;
 }
 .ce-stats div {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   align-items: center;
-  width: min(33.3%, 500px);
+  padding: 12px 8px;
+  border-radius: 16px;
+  background: var(--tint);
+  color: #14213d;
 }
-.ce-stats div + div {
-  border-left: 1px solid var(--c-line);
+.ce-stats div:nth-child(1) {
+  --tint: #dbe8ff;
+  --ink: #1148c9;
+}
+.ce-stats div:nth-child(2) {
+  --tint: #ece3ff;
+  --ink: #5b2bc4;
+}
+.ce-stats div:nth-child(3) {
+  --tint: #d6f3ec;
+  --ink: #06705c;
 }
 .ce-stats dd {
   margin: 0;
-  color: var(--sap2);
+  color: var(--ink);
   font-size: 2.2rem;
   font-weight: 700;
   line-height: 1.2;
 }
 .ce-stats dt {
   font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
 }
 .ce-body {
-  width: min(1600px, 100% - 48px);
-  margin: 0 auto;
-  padding: 26px 0 56px;
+  padding: 24px 0 56px;
 }
 .ce-bar {
   display: flex;
@@ -361,7 +379,7 @@
 .ce-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
+  gap: 24px;
 }
 .ce-grid .ce-card {
   display: flex;
@@ -379,6 +397,7 @@
   transform: translateY(-3px);
 }
 .ce-thumb {
+  container-type: inline-size;
   aspect-ratio: 2.72;
   margin: 0 6px 14px;
   overflow: hidden;
@@ -396,9 +415,10 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 12px;
+  gap: 2cqw;
   height: 100%;
-  padding: 0 34% 0 9%;
+  padding: 0 30% 0 8%;
+  line-height: 1.2;
   background: linear-gradient(
       115deg,
       transparent 72%,
@@ -425,12 +445,11 @@
 }
 .ce-paper b {
   color: var(--tone);
-  font-size: 1.5rem;
+  font-size: 6.4cqw;
 }
 .ce-paper span {
-  font-size: 1.25rem;
+  font-size: 5.2cqw;
   font-weight: 600;
-  line-height: 1.25;
 }
 .ce-title {
   display: flex;
@@ -585,21 +604,11 @@
   .ce-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ce-paper {
-    gap: 6px;
-  }
-  .ce-paper b {
-    font-size: 1rem;
-  }
-  .ce-paper span {
-    font-size: 0.9rem;
-  }
   .ce-stats {
-    padding-inline: 8px;
+    gap: 8px;
   }
   .ce-stats dt {
     font-size: 0.85rem;
-    text-align: center;
   }
   .ce-group li {
     grid-template-columns: 34px minmax(0, 1fr);
