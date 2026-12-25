@@ -102,3 +102,18 @@ delete from public.projects where title = 'renamed';
 select pg_temp.check_that(
   (select count(*) = 0 from public.revisions) and (select count(*) = 0 from public.drafts),
   'deleting for good removes drafts and history');
+
+-- Settings: everyone reads, only the admin changes.
+reset role;
+insert into public.settings (key, value) values ('hero', '{"a": 1}');
+set role anon;
+select pg_temp.check_that((select count(*) = 1 from public.settings), 'a visitor can read settings');
+select pg_temp.check_that(pg_temp.try('update public.settings set value = ''{}''') = -1, 'a visitor cannot change settings');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.check_that(pg_temp.try('update public.settings set value = ''{}''') <= 0, 'a stranger cannot change settings');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.check_that(pg_temp.try('update public.settings set value = ''{"a": 2}''') = 1, 'the admin can change settings');
+select pg_temp.check_that(
+  (select count(*) = 1 from public.revisions where table_name = 'settings'), 'the old setting is kept');

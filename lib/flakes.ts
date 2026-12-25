@@ -76,15 +76,16 @@ const arms: Arm[] = [
 export const kinds = arms.length;
 
 // Draws each shape once, with a soft glow, ready to be stamped on the sky.
-export function drawFlakes(): HTMLCanvasElement[] {
+export function drawFlakes(color: string): HTMLCanvasElement[] {
   return arms.map((arm) => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 100;
     const c = canvas.getContext("2d")!;
     c.translate(50, 50);
     c.lineCap = c.lineJoin = "round";
-    c.strokeStyle = "#a9d2ff";
-    c.shadowColor = "#3f8cff";
+    c.strokeStyle = color;
+    // the original pale blue has a deeper blue glow
+    c.shadowColor = color === "#a9d2ff" ? "#3f8cff" : color;
     c.shadowBlur = 8;
     c.lineWidth = 4;
     c.beginPath();

@@ -33,6 +33,7 @@ export default function LivePreview({
     };
     const form = document.getElementById("cms-edit");
     const later = () => setTimeout(send);
+    send();
     window.addEventListener("message", ready);
     form?.addEventListener("input", send);
     form?.addEventListener("change", send);

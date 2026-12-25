@@ -13,6 +13,7 @@ export const areas: Area[] = [
     icon: "hero",
     name: "Hero",
     what: "Name, intro, chips, buttons, background and snow.",
+    href: "/admin/hero",
   },
   {
     icon: "sections",

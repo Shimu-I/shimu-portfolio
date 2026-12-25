@@ -618,3 +618,52 @@ a.cms-button {
     font-size: 1.2rem;
   }
 }
+
+.cms-form fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.cms-form legend {
+  margin-bottom: 10px;
+  font:
+    400 1.25rem "DM Serif Display",
+    serif;
+}
+.cms-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.cms-row {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.cms-form .cms-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+.cms-form .cms-check input {
+  width: 20px;
+  min-height: 20px;
+}
+.cms-form input:is([type="range"], [type="color"]) {
+  padding: 0;
+}
+.cms-grip {
+  width: fit-content;
+  cursor: grab;
+  color: var(--text3);
+  user-select: none;
+}
+.cms-dragged {
+  opacity: 0.5;
+}
