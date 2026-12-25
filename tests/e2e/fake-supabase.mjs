@@ -1,5 +1,6 @@
 // A stand-in for Supabase with two accounts, so the login can be tested
 // without the real project. Only the admin is in the admins table.
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 const users = {
@@ -9,7 +10,9 @@ const users = {
 const part = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const tokens = new Map();
 const tables = {
-  projects: [],
+  projects: JSON.parse(
+    readFileSync(new URL("projects.json", import.meta.url), "utf8"),
+  ),
   certificates: [],
   drafts: [],
   revisions: [],
