@@ -36,7 +36,8 @@ export const areas: Area[] = [
   {
     icon: "settings",
     name: "Site settings",
-    what: "CV file, contact details, menu and footer.",
+    what: "Footer text, links and icons. CV, contact and menu come next.",
+    href: "/admin/footer",
   },
   {
     icon: "own",

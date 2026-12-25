@@ -3,6 +3,7 @@ import type { requireAdmin } from "@/lib/auth";
 import { fail } from "@/lib/content-db";
 import { cleanHero, defaultHero } from "@/lib/hero";
 import { cleanHome, defaultHome } from "@/lib/home";
+import { cleanFooter, defaultFooter } from "@/lib/footer";
 import { cleanButtons, defaultButtons } from "@/lib/projects";
 
 type Db = Awaited<ReturnType<typeof requireAdmin>>["db"];
@@ -25,6 +26,17 @@ export const settings = {
     fallback: defaultHome as unknown,
     file: null,
     clean: cleanHome as (input: unknown) => { value: unknown; error?: string },
+  },
+  footer: {
+    page: "/",
+    // shown on every page, so publishing refreshes all of them
+    everywhere: true,
+    fallback: defaultFooter as unknown,
+    file: null,
+    clean: cleanFooter as (input: unknown) => {
+      value: unknown;
+      error?: string;
+    },
   },
   buttons: {
     page: "/projects",
