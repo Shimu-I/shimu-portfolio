@@ -21,3 +21,10 @@ test("refuses an unsafe logo address", () => {
   expect(value.education[0].logo).toBe("");
   expect(error).toContain("logo");
 });
+
+test("shows the graduation date after the thesis", () => {
+  expect(defaultHome.education[0].notes.split("\n").slice(1)).toEqual([
+    expect.stringMatching(/^Thesis:/),
+    "Graduation: February 2027",
+  ]);
+});

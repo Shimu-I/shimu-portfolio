@@ -1587,7 +1587,7 @@
   display: block;
   margin: 0 0 16px;
 }
-/* outlined first year, with the last one written across it */
+/* outlined first year, with the last one under it */
 .ed-main .ed-split {
   position: relative;
   width: fit-content;
@@ -1601,11 +1601,18 @@
 }
 .ed-split i,
 .ed-main::after {
-  color: transparent;
   font-style: normal;
   font-weight: 700;
   line-height: 0.95;
-  -webkit-text-stroke: 1px var(--hm-line);
+  -webkit-text-stroke: 2px var(--hm-blue);
+}
+/* a light fill, so the outlines read at a glance */
+.ed-split i,
+.ed-main::after {
+  color: color-mix(in srgb, var(--hm-blue) 16%, transparent);
+}
+.ed-main .ed-body p {
+  margin-top: 8px;
 }
 .ed-split i {
   display: block;
@@ -1619,7 +1626,7 @@
 }
 .ed-split b {
   display: block;
-  margin: -0.95em 0 0 0.1em;
+  margin-top: 0.15em;
   font-size: calc(var(--fs-section) * 0.95);
   font-style: italic;
   font-weight: 700;
@@ -1660,10 +1667,17 @@
   content: attr(data-initials);
   position: absolute;
   right: 0;
-  top: -1.6rem;
+  top: 0;
   z-index: -1;
-  font-size: 4.2rem;
+  font-size: 5.2rem;
   pointer-events: none;
+}
+/* the name starts below the initials, so they never touch */
+@media (min-width: 1101px) {
+  .ed-main .ed-body {
+    align-self: start;
+    padding-top: 4.4rem;
+  }
 }
 @media (max-width: 1100px) {
   .ed-main {

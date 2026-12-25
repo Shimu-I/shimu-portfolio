@@ -2,7 +2,7 @@
 import { commas, schoolLogo, type Home } from "@/lib/home";
 import { shaped } from "@/lib/shape";
 
-// "Oct 2022 – Present" as an outlined 2022 with Present across it.
+// "Oct 2022 – Present" as an outlined 2022 with Present under it.
 function When({ text, big }: { text: string; big: boolean }) {
   const parts = big && text.match(/^(.*?)(\d{4})\s*[–—-]\s*(.+)$/);
   if (!parts) return <p className="ed-when">{text}</p>;
@@ -39,6 +39,9 @@ export default function Education({ entries }: { entries: Home["education"] }) {
       {entries.map((e, i) => {
         const logo = schoolLogo(e);
         const courses = commas(e.courses);
+        const notes = e.notes.split("\n").filter((n) => n.trim());
+        // the major belongs with the university and its courses
+        const isMajor = (n: string) => /^\s*major\b/i.test(n);
         return (
           <li
             key={i}
@@ -55,9 +58,8 @@ export default function Education({ entries }: { entries: Home["education"] }) {
                   <strong>{e.result}</strong>
                 </p>
               )}
-              {e.notes
-                .split("\n")
-                .filter((n) => n.trim())
+              {notes
+                .filter((n) => !isMajor(n))
                 .map((n, j) => (
                   <Note key={j} text={n} />
                 ))}
@@ -65,6 +67,9 @@ export default function Education({ entries }: { entries: Home["education"] }) {
             {logo ? <img src={logo} alt="" loading="lazy" /> : <span />}
             <div className="ed-body">
               <h3>{e.school}</h3>
+              {notes.filter(isMajor).map((n, j) => (
+                <Note key={j} text={n} />
+              ))}
               {courses.length > 0 && (
                 <ul className="ed-courses" aria-label="Relevant courses">
                   {courses.map((c, j) => (

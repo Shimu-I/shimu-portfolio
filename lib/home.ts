@@ -110,7 +110,7 @@ export const defaultHome: Home = {
       when: "Oct 2022 – Present",
       result: "",
       notes:
-        "Major: Data Science\nThesis: attention-based multimodal deep learning for anemia screening",
+        "Major: Data Science\nThesis: attention-based multimodal deep learning for anemia screening\nGraduation: February 2027",
       courses:
         "Machine Learning, Digital Image Processing, Data Mining, Introduction to Bioinformatics",
       logo: "",
