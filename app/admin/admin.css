@@ -695,3 +695,150 @@ a.cms-button {
   outline: 2px dashed #6ea8ff;
   outline-offset: 3px;
 }
+
+/* Smaller type through the whole admin. */
+html:has(.cms) {
+  font-size: 14px;
+}
+
+/* A colour for each section, on its menu entry, its card and its pages. */
+.cms-k-dashboard {
+  --accent: #7c5cff;
+}
+.cms-k-hero {
+  --accent: #c04dff;
+}
+.cms-k-sections {
+  --accent: #14b8b0;
+}
+.cms-k-projects {
+  --accent: #3b82f6;
+}
+.cms-k-certificates {
+  --accent: #1fb874;
+}
+.cms-k-settings {
+  --accent: #e39a2d;
+}
+.cms-k-own {
+  --accent: #ec4f9c;
+}
+.cms-k-messages {
+  --accent: #22b8e6;
+}
+.cms-k-analytics {
+  --accent: #f0703a;
+}
+
+.cms-shell {
+  --deep: color-mix(in srgb, var(--accent) 68%, #0a0d30);
+  --emerald: color-mix(in srgb, var(--accent) 85%, #0a0d30);
+  --border: color-mix(in srgb, var(--accent) 34%, transparent);
+  --border2: color-mix(in srgb, var(--accent) 62%, transparent);
+  background:
+    radial-gradient(
+      900px 520px at 85% -5%,
+      color-mix(in srgb, var(--accent) 30%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      700px 600px at 25% 105%,
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      transparent
+    );
+}
+
+/* The menu: each entry keeps its colour; the open one is filled with it. */
+.cms-side {
+  background: linear-gradient(180deg, #0b0f36, #070924);
+}
+.cms-side .cms-item {
+  border: 1px solid transparent;
+}
+.cms-side .cms-item .cms-icon {
+  box-sizing: content-box;
+  width: 17px;
+  height: 17px;
+  padding: 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: color-mix(in srgb, var(--accent) 55%, #fff);
+}
+.cms-side .cms-item:is(a):hover {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.cms-side .cms-item[aria-current] {
+  border-color: color-mix(in srgb, var(--accent) 80%, transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 70%, #0a0d30),
+    color-mix(in srgb, var(--accent) 24%, #0a0d30)
+  );
+  box-shadow:
+    inset 4px 0 0 var(--accent),
+    0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.cms-side .cms-item[aria-current] .cms-icon {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Editing windows: a wash of the section's colour and a fine dot pattern. */
+.cms-shell :is(.cms-panel, .cms-card) {
+  background:
+    radial-gradient(
+        color-mix(in srgb, var(--accent) 30%, transparent) 1px,
+        transparent 1.5px
+      )
+      0 0 / 18px 18px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--accent) 30%, #0c1036),
+      #0a0d30 48%,
+      color-mix(in srgb, var(--accent) 17%, #0a0d30)
+    );
+  border-color: var(--border);
+}
+.cms-shell :is(.cms-form.cms-panel, .cms-rows .cms-panel) {
+  border-top: 3px solid var(--accent);
+}
+.cms-row,
+.cms-group {
+  padding: 4px 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    rgba(4, 6, 26, 0.55)
+  );
+}
+.cms-row {
+  padding-top: 12px;
+}
+.cms-main h1::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.cms-hello h1::after {
+  display: none;
+}
+.cms .cms-hello h1 {
+  font-size: clamp(1.8rem, 2.6vw, 2.3rem);
+}
+.cms-badge,
+.cms-card-head .cms-badge {
+  background: var(--accent);
+}
+.cms-button {
+  min-height: 42px;
+  padding: 0 18px;
+}
+.cms-form :is(input, select, textarea) {
+  min-height: 42px;
+}
