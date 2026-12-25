@@ -92,6 +92,8 @@ test("adds, edits, reorders, hides, deletes and restores", async ({ page }) => {
     "Certificate coming soon",
     "Certificate coming soon",
     "Certificate coming soon",
+    "Certificate coming soon",
+    "Certificate coming soon",
   ]);
   await publish.click();
   await expect(rows).toHaveCount(2);
