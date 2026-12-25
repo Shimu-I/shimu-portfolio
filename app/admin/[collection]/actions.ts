@@ -299,7 +299,9 @@ export async function discard(key: string, id: string) {
   const admin = await open(key, id);
   await dropDraft(admin, id);
   await note(admin.db, admin.key, "Discarded changes to");
-  refresh(admin);
+  // Clears the pages the browser has kept. The public page has not changed, and
+  // expiring it here sets off a rebuild that can overlap the next Publish.
+  revalidatePath(`/admin/${admin.key}`);
   redirect(`/admin/${admin.key}/${id}`);
 }
 

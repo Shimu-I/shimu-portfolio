@@ -43,7 +43,9 @@ test("a page kept in the browser catches up when it is old", async ({
   await entry(page, "Messages").click();
   await expect(page.getByRole("heading", { name: "Messages" })).toBeVisible();
   await entry(page, "Dashboard").click();
-  await expect(page.getByText("Welcome back,")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /welcome back/i }),
+  ).toBeVisible();
 
   const sent = await request.post(
     "http://localhost:54329/rest/v1/rpc/send_message",
