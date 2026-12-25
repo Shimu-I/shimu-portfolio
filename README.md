@@ -8,7 +8,7 @@ Feel free to visit and [leave a comment](https://shimu-portfolio-beta.vercel.app
 
 **Live on:** [Vercel](https://shimu-portfolio-beta.vercel.app) · [Render](https://shimu-portfolio-mz57.onrender.com)
 
-## 🌌 A Little World of My Own
+## 🌌 Inspiration
 
 Winter has always been my favourite season. There's just something about it that I can't quite explain. But growing up in Bangladesh, I've never actually experienced snowfall.
 
