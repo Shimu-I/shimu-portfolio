@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { accent } from "@/components/accent";
 import Page from "@/components/Page";
+import { sendMessage } from "@/lib/send-message";
 import {
   defaultContact,
   defaultPages,
@@ -68,28 +69,42 @@ export default function Contact({
       }).format(new Date()));
     clock();
     const timer = setInterval(clock, 20000);
-    const onSend = () => {
+    const onSend = async () => {
       const [n, e, msg] = ["ct-n", "ct-e", "ct-m"].map((i) =>
         field(i).value.trim(),
       );
       const fb = $("ct-fb");
-      const bad = (t: string) => {
+      const say = (t: string, color = "var(--sap3)") => {
         fb.textContent = t;
-        fb.style.color = "#ff8a8a";
+        fb.style.color = color;
       };
+      const bad = (t: string) => say(t, "#ff8a8a");
       if (!n || !e) return bad("Please add your name and email.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
         return bad("Please enter a valid email address.");
       if (!msg) return bad("Please write a short message.");
+      const done = () => {
+        field("ct-m").value = "";
+        onInput();
+        say("\u2713 Message sent. I\u2019ll reply to your email.");
+      };
+      // a box people cannot see: only a script fills it in
+      if (field("ct-web").value) return done();
+      if (window.location.pathname.startsWith("/admin"))
+        return say("This is the preview, so nothing was sent.");
+      const button = send as HTMLButtonElement;
+      button.disabled = true;
+      say("Sending\u2026");
+      const sent = await sendMessage(n, e, type, msg);
+      button.disabled = false;
+      if (sent) return done();
+      // the old way, so that no message is lost
       window.location.href =
         `mailto:${email}?subject=` +
         encodeURIComponent((type ? type + " \u2014 " : "") + n) +
         "&body=" +
         encodeURIComponent(msg + "\n\n\u2014 " + n + "\n" + e);
-      fb.textContent =
-        "\u2713 Opening your email app\u2026 if nothing opens, write to " +
-        email;
-      fb.style.color = "var(--sap3)";
+      say("Opening your email app\u2026 if nothing opens, write to " + email);
     };
     send.addEventListener("click", onSend);
     return () => {
@@ -262,6 +277,14 @@ export default function Contact({
               0/600
             </span>
           </div>
+          <input
+            id="ct-web"
+            className="ct-web"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
           <button type="button" className="ct-send" id="ct-send">
             <svg
               width="16"

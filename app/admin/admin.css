@@ -1011,3 +1011,18 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
   color: #fff;
   font: inherit;
 }
+
+/* the inbox */
+.cms-rows li.cms-message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 8px;
+}
+.cms-message p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cms-message.cms-new {
+  border-left: 4px solid var(--accent, #6fb0ff);
+}

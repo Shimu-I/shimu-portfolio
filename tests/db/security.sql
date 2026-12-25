@@ -119,3 +119,24 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.check_that(pg_temp.try('update public.settings set value = ''{"a": 2}''') = 1, 'the admin can change settings');
 select pg_temp.check_that(
   (select count(*) = 1 from public.revisions where table_name = 'settings'), 'the old setting is kept');
+
+-- Messages: visitors send, only the admin reads.
+reset role;
+set role anon;
+select pg_temp.check_that(public.send_message('A', 'a@b.co', '', 'hello') = 'ok', 'a visitor can send a message');
+select pg_temp.check_that(public.send_message('A', 'nope', '', 'hello') = 'invalid', 'a bad address is refused');
+select pg_temp.check_that(public.send_message('A', 'a@b.co', '', 'two') = 'ok', 'and a second');
+select pg_temp.check_that(public.send_message('A', 'a@b.co', '', 'three') = 'ok', 'and a third');
+select pg_temp.check_that(public.send_message('A', 'A@B.co', '', 'four') = 'busy', 'but not a fourth in an hour');
+select pg_temp.check_that(pg_temp.try('select * from public.messages') = -1, 'a visitor cannot read messages');
+select pg_temp.check_that(pg_temp.try('insert into public.messages (name, email, body) values (''x'', ''x'', ''x'')') = -1, 'or add one directly');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.check_that((select count(*) = 0 from public.messages), 'a stranger sees no messages');
+select pg_temp.check_that(pg_temp.try('delete from public.messages') <= 0, 'a stranger cannot delete them');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.check_that((select count(*) = 3 from public.messages), 'the admin reads them');
+select pg_temp.check_that(pg_temp.try('update public.messages set read = true') = 3, 'and marks them read');
+select pg_temp.check_that(pg_temp.try('delete from public.messages') = 3, 'and deletes them');
+reset role;
