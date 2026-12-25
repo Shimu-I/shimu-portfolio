@@ -39,7 +39,9 @@ test("adds, edits, reorders, hides, deletes and restores", async ({ page }) => {
   await page.getByRole("button", { name: "Save and preview" }).click();
   await expect(page.locator(".ce-card h3")).toHaveText(["First, edited"]);
   await page.getByRole("link", { name: "Back to editing" }).click();
-  await page.getByRole("button", { name: "Publish" }).click();
+  // the preview has a "Publish changes" button too, so wait to have left it
+  await expect(page.getByLabel("Title *")).toBeVisible();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Published");
 
   // the earlier version can be brought back
@@ -69,6 +71,12 @@ test("adds, edits, reorders, hides, deletes and restores", async ({ page }) => {
     "First, edited",
   ]);
   await page.getByRole("button", { name: "Move Third down" }).click();
+  // leaving before the list has changed would drop the move
+  await expect(rows.locator("h2")).toHaveText([
+    "Second",
+    "First, edited",
+    "Third",
+  ]);
   await expect(publish).toBeVisible();
   await onSite(["Third", "First, edited"]);
   await publish.click();
