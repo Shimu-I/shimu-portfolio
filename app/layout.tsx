@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: siteTitle, description };
 }
 const fonts =
-  "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..700;1,400&family=EB+Garamond:ital,wght@0,500;1,500&family=DM+Serif+Display:ital@0;1&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..700;1,400;1,700&family=EB+Garamond:ital,wght@0,500;1,500&family=DM+Serif+Display:ital@0;1&display=swap";
 // the admin's own screens stay dark; its previews look like the site
 const themeScript = (first: string) =>
   `try{var p=location.pathname;document.documentElement.dataset.theme=/^\\/admin/.test(p)&&!/preview/.test(p)?"dark":sessionStorage.getItem("pf-theme")||"${first}"}catch(e){document.documentElement.dataset.theme="${first}"}`;

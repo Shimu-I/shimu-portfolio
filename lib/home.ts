@@ -26,7 +26,7 @@ export type SectionId = keyof typeof sectionNames;
 export const lists = {
   education: {
     max: 8,
-    keys: ["school", "degree", "when", "result", "notes", "courses"],
+    keys: ["school", "degree", "when", "result", "notes", "courses", "logo"],
   },
   experience: { max: 6, keys: ["role", "place", "when", "detail", "icon"] },
   tools: { max: 16, keys: ["group", "tab", "about", "names"] },
@@ -110,9 +110,10 @@ export const defaultHome: Home = {
       when: "Oct 2022 – Present",
       result: "",
       notes:
-        "Major: Data Science\nThesis: attention-based multimodal deep learning for anemia screening",
+        "Major: Data Science\nThesis: attention-based multimodal deep learning for anemia screening\nGraduation: February 2027",
       courses:
         "Machine Learning, Digital Image Processing, Data Mining, Introduction to Bioinformatics",
+      logo: "",
     },
     {
       school: "Dhaka Commerce College",
@@ -121,6 +122,7 @@ export const defaultHome: Home = {
       result: "",
       notes: "",
       courses: "",
+      logo: "",
     },
     {
       school: "Bashir Uddin Adarsha Higher School",
@@ -129,6 +131,7 @@ export const defaultHome: Home = {
       result: "",
       notes: "",
       courses: "",
+      logo: "",
     },
   ],
   experience: [
@@ -298,6 +301,15 @@ export const defaultHome: Home = {
   ],
 };
 
+// Used for a school that has no logo of its own chosen in the admin.
+const schoolLogos: Record<string, string> = {
+  "united international university": "/schools/uiu.webp",
+  "dhaka commerce college": "/schools/dhaka-commerce-college.webp",
+  "bashir uddin adarsha higher school": "/schools/bashir-uddin-adarsha.webp",
+};
+export const schoolLogo = (e: { school: string; logo: string }) =>
+  e.logo || schoolLogos[e.school.toLowerCase()] || "";
+
 // Items typed on one line, separated by commas.
 export const commas = (text: string) =>
   text
@@ -360,6 +372,11 @@ export function cleanHome(input: unknown): { value: Home; error?: string } {
       }
     Object.assign(value, { [name]: list });
   }
+  for (const e of value.education)
+    if (e.logo && !safePicture.test(e.logo)) {
+      error ??= `The logo of “${e.school}” must start with https:// or /.`;
+      e.logo = "";
+    }
   for (const e of value.experience)
     if (!Object.hasOwn(journeyIcons, e.icon)) e.icon = "work";
   return { value, error };
