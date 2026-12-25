@@ -392,14 +392,14 @@
 .tk-logos li > span {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   color: var(--tk);
   transition: transform 0.25s;
 }
 .tk-logos img {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
 }
 .tk-logos li:hover > span {
@@ -490,12 +490,12 @@
   gap: 8px;
 }
 .tk-fav .tk-logos li > span {
-  width: 46px;
-  height: 46px;
+  width: 54px;
+  height: 54px;
 }
 .tk-fav .tk-logos img {
-  width: 42px;
-  height: 42px;
+  width: 50px;
+  height: 50px;
 }
 /* achievements: a light circles each logo; details wait for the pointer */
 .home {
