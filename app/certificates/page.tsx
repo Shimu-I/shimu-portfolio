@@ -11,18 +11,10 @@ export async function generateMetadata() {
 export const revalidate = 60;
 
 export default async function Certificates() {
-  const began = Date.now();
-  const items = await fetchRows<Certificate>("certificates");
-  console.log(
-    "DBG render",
-    began,
-    Date.now(),
-    items.map((i) => i.title),
-  );
   return (
     <CertificatesView
       head={head(await getPages(), "certificates")}
-      items={items}
+      items={await fetchRows<Certificate>("certificates")}
     />
   );
 }
