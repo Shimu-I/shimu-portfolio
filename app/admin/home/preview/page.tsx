@@ -1,0 +1,39 @@
+import Link from "next/link";
+import Header from "@/components/Header";
+import { requireAdmin } from "@/lib/auth";
+import { cleanHero } from "@/lib/hero";
+import { cleanHome } from "@/lib/home";
+import { loadSetting } from "../../settings";
+import LiveSections from "./LiveSections";
+import "../../../home.css";
+
+export default async function Preview({
+  searchParams,
+}: {
+  searchParams: Promise<{ embed?: string }>;
+}) {
+  const { db } = await requireAdmin();
+  const [hero, { row, draft }] = await Promise.all([
+    loadSetting(db, "hero"),
+    loadSetting(db, "home"),
+  ]);
+  return (
+    <>
+      {!(await searchParams).embed && (
+        <div className="cms-preview">
+          <span>Preview. Visitors cannot see this.</span>
+          <Link href="/admin/home" className="cms-button">
+            Back to editing
+          </Link>
+        </div>
+      )}
+      <div className="cms-still">
+        <Header />
+      </div>
+      <LiveSections
+        hero={cleanHero(hero.row?.value).hero}
+        home={cleanHome(draft ?? row?.value).value}
+      />
+    </>
+  );
+}

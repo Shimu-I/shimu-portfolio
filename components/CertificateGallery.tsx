@@ -85,7 +85,7 @@ export default function CertificateGallery({
       </div>
       <div className={list ? "ce-grid ce-list" : "ce-grid"}>
         {shown.map((c) => (
-          <article key={c.id} className="ce-card">
+          <article key={c.id} className="ce-card" data-drag={`cards:${c.id}`}>
             <div className="ce-thumb">
               {c.image ? (
                 <img src={c.image} alt={`${c.title} certificate`} />

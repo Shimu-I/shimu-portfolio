@@ -19,6 +19,7 @@ export const areas: Area[] = [
     icon: "sections",
     name: "Home sections",
     what: "Education, experience, tools, reference and more.",
+    href: "/admin/home",
   },
   {
     icon: "projects",

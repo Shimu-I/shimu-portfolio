@@ -1,6 +1,14 @@
 import { useState } from "react";
+import { reorder } from "@/lib/reorder";
 
-type Spec = { key: string; label: string; options?: string[] };
+export type Spec = {
+  key: string;
+  label: string;
+  options?: string[];
+  long?: boolean;
+  // can be filled by choosing a file
+  picture?: boolean;
+};
 
 // A short list that can be added to, edited, reordered and emptied.
 export default function Rows<T extends Record<string, string>>({
@@ -11,25 +19,32 @@ export default function Rows<T extends Record<string, string>>({
   blank,
   fields,
   onChange,
+  name,
+  folded,
+  onPicture,
 }: {
   title: string;
   one: string;
   items: T[];
-  max: number;
-  blank: T;
+  max?: number;
+  // left out for a list whose entries are only reordered
+  blank?: T;
   fields: Spec[];
   onChange: (items: T[]) => void;
+  // a heading for each entry
+  name?: (item: T) => string;
+  folded?: boolean;
+  onPicture?: (file: File) => Promise<string | null>;
 }) {
   // Takes one out and puts it where another is: arrows and dragging.
   const [dragged, setDragged] = useState<number | null>(null);
   const move = (from: number, to: number) => {
-    const next = [...items];
-    next.splice(to, 0, ...next.splice(from, 1));
-    onChange(next);
+    onChange(reorder(items, from, to));
   };
-  return (
-    <fieldset>
-      <legend>{title}</legend>
+  const change = (i: number, key: string, value: string) =>
+    onChange(items.map((x, n) => (n === i ? { ...x, [key]: value } : x)));
+  const list = (
+    <>
       {items.map((item, i) => (
         <div
           key={i}
@@ -55,20 +70,17 @@ export default function Rows<T extends Record<string, string>>({
           >
             ⠿ Drag to move
           </span>
+          {name && <b>{name(item)}</b>}
           <div className="cms-pair">
             {fields.map((f) => {
               const props = {
                 "aria-label": `${f.label} of ${one} ${i + 1}`,
                 value: item[f.key],
                 onChange: (e: { target: { value: string } }) =>
-                  onChange(
-                    items.map((x, n) =>
-                      n === i ? { ...x, [f.key]: e.target.value } : x,
-                    ),
-                  ),
+                  change(i, f.key, e.target.value),
               };
               return (
-                <label key={f.key}>
+                <label key={f.key} className={f.long ? "cms-wide" : undefined}>
                   {f.label}
                   {f.options ? (
                     <select {...props}>
@@ -76,8 +88,24 @@ export default function Rows<T extends Record<string, string>>({
                         <option key={o}>{o}</option>
                       ))}
                     </select>
+                  ) : f.long ? (
+                    <textarea rows={3} {...props} />
                   ) : (
                     <input {...props} />
+                  )}
+                  {f.picture && onPicture && (
+                    <input
+                      type="file"
+                      aria-label={`Upload ${f.label} of ${one} ${i + 1}`}
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={async (e) => {
+                        const input = e.currentTarget;
+                        const file = input.files?.[0];
+                        const url = file && (await onPicture(file));
+                        if (url) change(i, f.key, url);
+                        input.value = "";
+                      }}
+                    />
                   )}
                 </label>
               );
@@ -102,18 +130,20 @@ export default function Rows<T extends Record<string, string>>({
             >
               ↓
             </button>
-            <button
-              type="button"
-              className="cms-button cms-quiet"
-              aria-label={`Remove ${one} ${i + 1}`}
-              onClick={() => onChange(items.filter((_, n) => n !== i))}
-            >
-              Remove
-            </button>
+            {blank && (
+              <button
+                type="button"
+                className="cms-button cms-quiet"
+                aria-label={`Remove ${one} ${i + 1}`}
+                onClick={() => onChange(items.filter((_, n) => n !== i))}
+              >
+                Remove
+              </button>
+            )}
           </div>
         </div>
       ))}
-      {items.length < max && (
+      {blank && items.length < (max ?? Infinity) && (
         <button
           type="button"
           className="cms-button cms-quiet"
@@ -122,6 +152,19 @@ export default function Rows<T extends Record<string, string>>({
           Add a {one}
         </button>
       )}
+    </>
+  );
+  return folded ? (
+    <details className="cms-group">
+      <summary>
+        {title} ({items.length})
+      </summary>
+      {list}
+    </details>
+  ) : (
+    <fieldset>
+      <legend>{title}</legend>
+      {list}
     </fieldset>
   );
 }
