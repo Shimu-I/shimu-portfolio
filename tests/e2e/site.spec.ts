@@ -73,14 +73,33 @@ test("the landing page has every section and channel", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("filters the project cards", async ({ page }) => {
+test("shows projects by tab, and opens one to read more", async ({ page }) => {
   await page.goto("/projects");
   const cards = page.locator(".pj-card");
   await expect(cards).toHaveCount(6);
-  await page.getByRole("button", { name: "Explore All Projects" }).click();
-  await expect(cards).toHaveCount(9);
-  await page.getByRole("button", { name: "Computer Vision" }).click();
+  await page.getByRole("button", { name: "Thesis" }).click();
+  await expect(cards).toHaveCount(1);
+  await page.getByRole("button", { name: "Research Projects" }).click();
   await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByRole("link")).toHaveText("View Code");
+
+  await cards.first().getByRole("button", { name: "Read More" }).click();
+  const window = page.getByRole("dialog", { name: "Beyond Popularity" });
+  await expect(window.getByRole("heading", { level: 3 })).toHaveText([
+    "Overview",
+    "Tech Stack",
+  ]);
+  await expect(window.getByRole("link", { name: "GitHub" })).toBeVisible();
+  await expect(window.getByRole("link", { name: "Learn More" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(window).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await cards.first().getByRole("button", { name: "Read More" }).click();
+  const box = await window.boundingBox();
+  expect(box!.width).toBeLessThanOrEqual(390);
+  await window.getByRole("button", { name: "Close" }).click();
+  await expect(window).toHaveCount(0);
 });
 
 test("shows certificate frames with filters and a list view", async ({

@@ -47,7 +47,10 @@ export default function LivePage({
   }
 
   return collection === "projects" ? (
-    <ProjectsView rows={shown as unknown as ProjectRow[]} showAll />
+    <ProjectsView
+      rows={shown as unknown as ProjectRow[]}
+      focus={rows.some((r) => r.id === editing) ? editing : "new"}
+    />
   ) : (
     <CertificatesView items={shown as unknown as Certificate[]} />
   );

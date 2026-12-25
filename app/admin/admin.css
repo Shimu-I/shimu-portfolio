@@ -667,3 +667,7 @@ a.cms-button {
 .cms-dragged {
   opacity: 0.5;
 }
+.cms-rows .cms-name {
+  flex: 1;
+  min-width: 200px;
+}
