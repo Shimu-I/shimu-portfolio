@@ -9,6 +9,7 @@ export type Ball = {
   fall: number; // px per frame, downwards
   angle: number;
   squash: number; // 1 right after landing, then back to 0
+  to?: number; // where it is tumbling to
 };
 // Balls standing on each other, the lowest first.
 export type Stack = Ball[];
@@ -113,15 +114,16 @@ export function restingHeights(stack: Stack, ground: number) {
   });
 }
 
-// Puts a ball down: on the nearest stack under it that has room, or else on
-// the snow, next to anything in the way.
+// Puts a ball down: on the nearest stack under it, or else on the snow, next
+// to anything in the way. One ball too many is allowed: it brings the stack
+// down (see topple).
 export function drop(stacks: Stack[], ball: Ball, width: number): Stack[] {
   const gap = (s: Stack) => Math.abs(s[0].x - ball.x);
   const near = stacks
     .filter((s) => gap(s) < s[0].r + ball.r)
     .sort((a, b) => gap(a) - gap(b));
   const open = near.find(
-    (s) => s.length < maxStack && ball.y > s[0].y + s[0].r * 0.6,
+    (s) => s.length <= maxStack && ball.y > s[0].y + s[0].r * 0.6,
   );
   if (open)
     return stacks.map((s) => (s === open ? [...s, { ...ball, x: s[0].x }] : s));
@@ -139,6 +141,31 @@ export function drop(stacks: Stack[], ball: Ball, width: number): Stack[] {
   return next.flat().length > maxBalls && loose < next.length - 1
     ? next.filter((_, i) => i !== loose)
     : next;
+}
+
+// The stack falls apart: every ball gets a place of its own on the snow, to
+// the left and right in turn, clear of the other balls.
+export function topple(stacks: Stack[], fallen: Stack, width: number): Stack[] {
+  const rest = stacks.filter((s) => s !== fallen);
+  const taken = rest.map((s) => ({ x: s[0].x, r: s[0].r }));
+  const middle = fallen[0].x;
+  const loose = fallen.map((b, i): Stack => {
+    const free = (x: number) =>
+      x >= b.r &&
+      x <= width - b.r &&
+      taken.every((t) => Math.abs(t.x - x) > t.r + b.r + 3);
+    let to = middle;
+    for (let away = 16; away < width; away += 4) {
+      const side = i % 2 ? 1 : -1;
+      const place = [middle + side * away, middle - side * away].find(free);
+      if (place === undefined) continue;
+      to = place;
+      break;
+    }
+    taken.push({ x: to, r: b.r });
+    return [{ ...b, to, fall: -1.5 - i * 0.6 }];
+  });
+  return [...rest, ...loose];
 }
 
 // Takes one ball out of its stack; the ones above it come down.

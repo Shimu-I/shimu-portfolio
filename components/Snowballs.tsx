@@ -7,10 +7,12 @@ import {
   lift,
   lump,
   maxRadius,
+  maxStack,
   restingHeights,
   snowAgain,
   snowHeight,
   snowPath,
+  topple,
   type Ball,
   type Stack,
 } from "@/lib/snowballs";
@@ -105,7 +107,8 @@ function Snowball({ ball }: { ball: Ball }) {
 
 // Snow that can be played with. Moving through it rolls a snowball, with or
 // without pressing. A click picks a ball up and the next click puts it down;
-// dragging works too. Two or three on top of each other make a snowman. A very quick swipe only brushes the snow away; it snows back
+// dragging works too. Two or three on top of each other make a snowman;
+// a fourth makes it fall apart. A very quick swipe only brushes the snow away; it snows back
 // slowly.
 export default function Snowballs() {
   const ref = useRef<HTMLDivElement>(null);
@@ -212,27 +215,44 @@ export default function Snowballs() {
         if (released && !busy) letGo(held);
         busy = true;
       }
+      let falling: Stack | undefined;
       for (const stack of stacks) {
+        const [first] = stack;
+        if (first.to !== undefined) {
+          const dx = (first.to - first.x) * (still ? 1 : 0.09);
+          first.x += dx;
+          first.angle += (dx / first.r) * 57.3;
+          if (Math.abs(first.to - first.x) < 0.3) first.to = undefined;
+          busy = true;
+        }
         restingHeights(stack, ground(stack[0].x)).forEach((rest, i) => {
           const b = stack[i];
           if (b.squash > 0.02) {
             b.squash *= 0.85;
             busy = true;
           } else b.squash = 0;
-          if (still || b.y <= rest) {
+          if (still || (b.y <= rest && b.fall >= 0)) {
             if (!still && b.fall > 1.5) {
               // everything under it gives way a little too
               for (const under of stack.slice(0, i + 1)) under.squash = 1;
               busy = true;
             }
-            b.fall = 0;
+            // tumbling balls bounce
+            b.fall = b.to !== undefined && b.fall > 2 ? -b.fall * 0.4 : 0;
             b.y = rest;
+            if (i === maxStack) falling = stack;
             return;
           }
           b.fall += 0.5;
           b.y = Math.max(rest, b.y - b.fall);
           busy = true;
         });
+      }
+      if (falling) {
+        for (const b of falling)
+          for (let i = 0; i < 3; i++) crumble(b.x, b.y, i - 1);
+        stacks = topple(stacks, falling, width);
+        busy = true;
       }
       crumbs = crumbs.filter((c) => {
         c.fall += 0.18;
@@ -299,7 +319,7 @@ export default function Snowballs() {
       pointer = e.pointerId;
       target = place(e);
       if (found) {
-        held = { ...found, fall: 0, squash: 0 };
+        held = { ...found, fall: 0, squash: 0, to: undefined };
         stacks = lift(stacks, id);
         pressed = target;
         target = { x: held.x, y: held.y + 12 }; // it comes up a little

@@ -6,6 +6,7 @@ import {
   lift,
   snowAgain,
   snowHeight,
+  topple,
   type Ball,
   type Stack,
 } from "../../lib/snowballs";
@@ -21,12 +22,17 @@ const ball = (id: number, x: number): Ball => ({
 });
 const ids = (stacks: Stack[]) => stacks.map((s) => s.map((b) => b.id));
 
-test("balls stack up to three, and a fourth lies beside them", () => {
-  let stacks: Stack[] = [];
-  for (const id of [1, 2, 3, 4]) stacks = drop(stacks, ball(id, 100 + id), 800);
-  expect(ids(stacks)).toEqual([[1, 2, 3], [4]]);
-  expect(stacks[1][0].x - stacks[0][0].x).toBeGreaterThan(20);
-  expect(ids(lift(stacks, 2))).toEqual([[1, 3], [4]]);
+test("balls stack up to three, and a fourth makes them fall apart", () => {
+  let stacks = drop([], ball(9, 130), 800);
+  for (const id of [1, 2, 3]) stacks = drop(stacks, ball(id, 200 + id), 800);
+  expect(ids(stacks)).toEqual([[9], [1, 2, 3]]);
+  expect(ids(lift(stacks, 2))).toEqual([[9], [1, 3]]);
+  stacks = drop(stacks, ball(4, 200), 800);
+  stacks = topple(stacks, stacks[1], 800);
+  expect(ids(stacks)).toEqual([[9], [1], [2], [3], [4]]);
+  // every ball lies clear of the others
+  const places = stacks.map((s) => s[0].to ?? s[0].x).sort((a, b) => a - b);
+  places.slice(1).forEach((x, i) => expect(x - places[i]).toBeGreaterThan(20));
 });
 
 test("a far ball stays loose, and too many melt but snowmen stay", () => {

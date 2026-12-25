@@ -98,6 +98,13 @@ test("snowballs are rolled out of the snow and stacked into a snowman", async ({
   // the third, now drawn last, adds a scarf
   await drag(await middle(2), [base[0] - 3, base[1] - 90]);
   await expect(page.locator('[data-stack="3"] .snowman-part')).toHaveCount(3);
+
+  // a fourth is one too many: the snowman falls apart into loose balls
+  await drag([700, y], [860, y]);
+  await expect(balls).toHaveCount(4);
+  await drag(await middle(3), [base[0] + 2, base[1] - 110]);
+  await expect(page.locator('[data-stack="3"]')).toHaveCount(0);
+  await expect(page.locator('[data-stack="1"]')).toHaveCount(4);
 });
 
 test("moving the mouse through the snow rolls a ball without pressing", async ({
