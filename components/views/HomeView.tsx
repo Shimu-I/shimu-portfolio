@@ -131,10 +131,6 @@ export default function HomeView({
         s.where === "home" &&
         s.show === "yes" && <Mine key={ids[i]} id={ids[i]} section={s} />,
     );
-  const first = own.findIndex(
-    (s) => s.after === "top" && s.where === "home" && s.show === "yes",
-  );
-
   return (
     <div className="home" data-no-snow={hero.snow.on ? undefined : true}>
       <div
@@ -149,7 +145,7 @@ export default function HomeView({
         <Snow key={JSON.stringify(hero.snow)} settings={hero.snow} />
       )}
 
-      <HomeHero hero={hero} next={first < 0 ? shown[0]?.id : ids[first]} />
+      <HomeHero hero={hero} />
 
       {mine("top")}
       {home.sections.map((s) => (

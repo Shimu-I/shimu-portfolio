@@ -31,14 +31,7 @@ function rich(text: string) {
   ));
 }
 
-export default function HomeHero({
-  hero,
-  next,
-}: {
-  hero: Hero;
-  // the first section below, for "Scroll to explore"
-  next?: string;
-}) {
+export default function HomeHero({ hero }: { hero: Hero }) {
   return (
     <header className="hm-hero">
       {hero.badge && (
@@ -51,9 +44,6 @@ export default function HomeHero({
         {hero.first} <em>{hero.last}</em>
       </h1>
       {hero.tagline && <p className="hm-line">{rich(hero.tagline)}</p>}
-      <div className="hm-rule" aria-hidden="true">
-        ✦
-      </div>
       {hero.intro && <p className="hm-intro">{rich(hero.intro)}</p>}
       <ul className="hm-focus">
         {hero.chips.map((c, i) => (
@@ -102,11 +92,6 @@ export default function HomeHero({
           </div>
         ))}
       </dl>
-      {next && (
-        <a className="hm-scroll" href={`#${next}`}>
-          <span aria-hidden="true">↓</span> Scroll to explore
-        </a>
-      )}
     </header>
   );
 }

@@ -435,7 +435,7 @@ a.cms-button {
 }
 .cms-count {
   padding: 0 10px;
-  border-radius: 99px;
+  border-radius: 6px;
   background: var(--bg3);
   font-size: 0.9rem;
 }
