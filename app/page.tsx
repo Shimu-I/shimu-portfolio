@@ -1,24 +1,49 @@
-/* eslint-disable @next/next/no-img-element -- small local logos */
 import Link from "next/link";
 import Channels from "@/components/Channels";
+import Journey from "@/components/Journey";
 import Reveal from "@/components/Reveal";
+import Snow from "@/components/Snow";
 import Stars from "@/components/Stars";
-import {
-  achievements,
-  education,
-  experience,
-  hero,
-  reference,
-  tools,
-} from "@/lib/content";
-import { logo } from "@/lib/logo";
+import { achievements, education, hero, reference } from "@/lib/content";
+import Toolkit from "@/components/Toolkit";
 import "./home.css";
+
+// Line icons for the focus pills and the two counts, in the same order.
+const focusIcons = [
+  "M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+  "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v6M12 15v6M4.2 7.5l5.2 3M14.6 13.5l5.2 3M4.2 16.5l5.2-3M14.6 10.5l5.2-3",
+  "M3 5h13v9H8l-4 3v-3H3zM16 9h5v9h-1v3l-4-3h-5v-4",
+  "M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+  "M14 4c3-1.5 6-1 6-1s.5 3-1 6l-6 7-5-5zM8 11H4l3-4h4M13 16v4l4-3v-4M6 16l-3 5 5-3",
+];
+const statIcons = [
+  "M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16",
+  "M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9",
+];
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      className="hm-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
 
 export default function Home() {
   return (
     <div className="home">
       <div className="hm-sky" aria-hidden="true" />
       <Stars />
+      <Snow />
 
       <header className="hm-hero">
         <p className="hm-badge">
@@ -37,13 +62,14 @@ export default function Home() {
           ✦
         </div>
         <p className="hm-intro">
-          {hero.intro} <span>Machine Learning</span>, <span>Deep Learning</span>
-          , and <span>AI</span>.
+          {hero.intro
+            .split("**")
+            .map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part))}
         </p>
         <ul className="hm-focus">
-          {hero.focus.map(([name, icon]) => (
+          {hero.focus.map((name, i) => (
             <li key={name}>
-              <span aria-hidden="true">{icon}</span>
+              <Icon d={focusIcons[i]} />
               {name}
             </li>
           ))}
@@ -53,23 +79,34 @@ export default function Home() {
             View Projects ↗
           </Link>
           <a href="/Jasmin-Sultana-Shimu-CV.pdf" download className="hm-button">
-            ↓ Download CV
+            <Icon d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14" />
+            Download CV
           </a>
         </div>
         <dl className="hm-stats">
-          {hero.stats.map((s) => (
+          {hero.stats.map((s, i) => (
             <div key={s.label}>
+              <Icon d={statIcons[i]} />
               <dt>{s.label}</dt>
               <dd>{s.value}</dd>
             </div>
           ))}
         </dl>
         <a className="hm-scroll" href="#education">
-          Scroll to explore <span aria-hidden="true">↓</span>
+          <span aria-hidden="true">↓</span> Scroll to explore
         </a>
       </header>
 
-      <Reveal id="education" title="Education">
+      <Reveal
+        id="education"
+        tag="Education"
+        title={
+          <>
+            My <em>education</em>
+          </>
+        }
+        sub="Where I have studied and what I focused on."
+      >
         <ol className="hm-timeline">
           {education.map((e) => (
             <li key={e.school} className="hm-card">
@@ -94,39 +131,42 @@ export default function Home() {
         </ol>
       </Reveal>
 
-      <Reveal id="experience" title="Experience">
-        <ul className="hm-grid">
-          {experience.map((x) => (
-            <li key={x.place} className="hm-card">
-              <small>{x.when}</small>
-              <h3>{x.role}</h3>
-              <p>{x.place}</p>
-            </li>
-          ))}
-        </ul>
+      <Reveal
+        id="experience"
+        tag="Experience"
+        title={
+          <>
+            Work <em>experience</em>
+          </>
+        }
+        sub="Professional experience and continuous learning."
+      >
+        <Journey />
       </Reveal>
 
-      <Reveal id="tools" title="Tools I have used">
-        <div className="hm-grid hm-tools">
-          {tools.map(([group, names]) => (
-            <div key={group} className="hm-card">
-              <h3>{group}</h3>
-              <ul className="hm-logos">
-                {names.map((name) => (
-                  <li key={name}>
-                    <span>
-                      <img src={logo(name)} alt="" loading="lazy" />
-                    </span>
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+      <Reveal
+        id="tools"
+        tag="Toolkit"
+        title={
+          <>
+            Tools I have <em>used</em>
+          </>
+        }
+        sub="Technologies, frameworks and tools I have explored through learning and building."
+      >
+        <Toolkit />
       </Reveal>
 
-      <Reveal id="achievements" title="Achievements">
+      <Reveal
+        id="achievements"
+        tag="Achievements"
+        title={
+          <>
+            My <em>achievements</em>
+          </>
+        }
+        sub="Recognition from my time at university."
+      >
         <ul className="hm-grid">
           {achievements.map((a) => (
             <li key={a.title} className="hm-flip" tabIndex={0}>
@@ -144,7 +184,16 @@ export default function Home() {
         </ul>
       </Reveal>
 
-      <Reveal id="reference" title="Academic reference">
+      <Reveal
+        id="reference"
+        tag="Reference"
+        title={
+          <>
+            Academic <em>reference</em>
+          </>
+        }
+        sub="A teacher who knows my work."
+      >
         <div className="hm-card hm-reference">
           <span aria-hidden="true">JN</span>
           <div>
@@ -155,7 +204,16 @@ export default function Home() {
         </div>
       </Reveal>
 
-      <Reveal id="interests" title="What I watch on YouTube">
+      <Reveal
+        id="interests"
+        tag="Interests"
+        title={
+          <>
+            What I watch on <em>YouTube</em>
+          </>
+        }
+        sub="The channels I learn from and enjoy."
+      >
         <Channels />
       </Reveal>
     </div>

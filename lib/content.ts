@@ -5,14 +5,15 @@ export const hero = {
   badge: "Aspiring AI & ML Engineer · AI Research",
   first: "Jasmin Sultana",
   last: "Shimu",
+  // Words between ** are highlighted.
   intro:
-    "I’m a CSE student majoring in Data Science, driven by curiosity to explore how things work. I enjoy learning by building, experimenting with data and models, and exploring ideas across",
+    "I explore and build intelligent systems through **Machine Learning**, **Deep Learning**, and **Artificial Intelligence**. Driven by curiosity, I experiment with data, models, and emerging technologies to turn ideas into practical solutions.",
   focus: [
-    ["Machine Learning", "⚙"],
-    ["Deep Learning", "✳"],
-    ["NLP & LLMs", "💬"],
-    ["Computer Vision", "📷"],
-    ["RAG & AI Systems", "🚀"],
+    "Machine Learning",
+    "Deep Learning",
+    "NLP & LLMs",
+    "Computer Vision",
+    "RAG & AI Systems",
   ],
   stats: [
     { value: 11, label: "Software Projects" },
@@ -54,16 +55,22 @@ export const experience = [
     role: "Machine Learning & Data Science Intern",
     place: "Datheon – AI Systems & Automation Studio",
     when: "Nov 2026 – Dec 2026",
+    detail:
+      "A four-week virtual, project-based internship: Scikit-learn classification and regression pipelines, a Random Forest and XGBoost churn classifier, and a TF-IDF sentiment classifier.",
   },
   {
     role: "Machine Learning Intern",
     place: "FlyRank AI",
     when: "July 2026 – Present",
+    detail:
+      "Started with an Anthropic course on Claude and large language models. Now applying embeddings, clustering and classification in assignments and a capstone project.",
   },
   {
     role: "Private Tutor",
     place: "SSC student tutoring",
     when: "Feb 2026 – Present",
+    detail:
+      "Teaching SSC-level subjects to a student through regular tutoring sessions.",
   },
 ];
 

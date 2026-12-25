@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "Data Science & Machine Learning portfolio of Jasmin Sultana Shimu, CSE student at United International University.",
 };
 const fonts =
-  "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..700;1,400&family=DM+Serif+Display:ital@0;1&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..700;1,400&family=EB+Garamond:ital,wght@0,500;1,500&family=DM+Serif+Display:ital@0;1&display=swap";
 const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem("pf-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
 
 export default function RootLayout({

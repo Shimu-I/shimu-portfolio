@@ -24,20 +24,16 @@
   pointer-events: none;
   z-index: 0;
 }
+/* the sky and snowflakes from the supplied picture */
 .hm-sky {
-  background: url("/nebula.webp") center / cover;
-  animation: hmDrift 60s ease-in-out infinite alternate;
+  background: #020716 url("/snow-sky.webp") center / cover;
 }
 [data-theme="dark"] body:has(.home) {
-  background: #02040c;
+  background: #020716;
 }
 [data-theme="light"] .hm-sky {
-  opacity: 0.22;
-}
-@keyframes hmDrift {
-  to {
-    transform: scale(1.1);
-  }
+  filter: invert(1) hue-rotate(180deg);
+  opacity: 0.55;
 }
 body:has(.home) footer {
   position: relative;
@@ -80,12 +76,18 @@ body:has(.home) footer {
 }
 .hm-hero h1 {
   position: relative;
-  font-size: clamp(2.8rem, min(8vw, 11svh), 5.6rem);
-  line-height: 0.98;
+  font-family: "EB Garamond", var(--font-head);
+  font-weight: 500;
+  font-size: clamp(3rem, min(8vw, 13.5svh), 6.8rem);
+  line-height: 0.92;
 }
 .hm-hero h1 em {
   display: block;
-  background-image: var(--grad-em);
+  padding-inline: 0.1em;
+  background: linear-gradient(175deg, #eef5ff 18%, #9cc2ff 48%, #3f7dff 82%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(63, 125, 255, 0.45));
 }
 /* the orbit ring around the name, with a star travelling on it */
 .hm-hero h1::after {
@@ -111,8 +113,24 @@ body:has(.home) footer {
     opacity: 0.55;
   }
 }
+[data-theme="light"] .hm-hero h1 em {
+  background-image: linear-gradient(175deg, #0a1226, #0f52ba 55%, #2f6bff);
+  filter: none;
+}
+/* the second star, at the start of the ring */
+.hm-hero h1::before {
+  content: "✦";
+  position: absolute;
+  left: -9%;
+  bottom: 24%;
+  color: var(--hm-blue);
+  font: 0.9rem/1 sans-serif;
+  text-shadow: 0 0 12px var(--hm-blue);
+}
 .hm-line {
-  font: clamp(1.2rem, 2.2vw, 1.7rem) / 1.3 var(--font-head);
+  font:
+    500 clamp(1.3rem, min(2.4vw, 4.6svh), 2.1rem) / 1.15 "EB Garamond",
+    var(--font-head);
 }
 .home .hm-line span,
 .home .hm-intro span {
@@ -156,8 +174,16 @@ body:has(.home) footer {
     transform 0.2s,
     box-shadow 0.2s;
 }
+.hm-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--hm-blue);
+}
+.home .hm-button .hm-icon {
+  color: currentColor;
+}
 .hm-focus li {
-  padding: 6px 16px;
+  padding: 6px 18px;
   font-size: 0.88rem;
 }
 .hm-button {
@@ -176,26 +202,57 @@ body:has(.home) footer {
 }
 .hm-stats {
   display: flex;
-  gap: 40px;
 }
 .hm-stats div {
-  display: flex;
-  flex-direction: column-reverse;
-  padding: 0 14px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 14px;
+  padding: 0 28px;
+}
+.hm-stats div + div {
+  border-left: 1px solid var(--hm-line);
+}
+.hm-stats .hm-icon {
+  grid-area: 1 / 1 / 3;
+  width: 30px;
+  height: 30px;
 }
 .hm-stats dd {
-  font: 2rem/1.1 var(--font-head);
+  grid-area: 1 / 2;
+  font:
+    500 2rem/1 "EB Garamond",
+    var(--font-head);
 }
 .hm-stats dt {
+  grid-area: 2 / 2;
   font-size: 0.85rem;
   color: var(--hm-mute);
 }
 .hm-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-size: 0.85rem;
   color: var(--hm-mute);
 }
 .hm-scroll span {
-  display: inline-block;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--hm-line);
+  border-radius: 50%;
+}
+/* in the corner on wide screens, as in the picture */
+@media (min-width: 1100px) {
+  .hm-scroll {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 28px;
+  }
+}
+.hm-scroll span {
   animation: hmBob 1.6s ease-in-out infinite;
 }
 @keyframes hmBob {
@@ -214,10 +271,35 @@ body:has(.home) footer {
   opacity: 0;
   transform: translateY(36px);
 }
-.hm-section h2 {
+/* every section opens like the inner pages: label, two-tone title, line */
+.hm-head {
   text-align: center;
+  margin-bottom: 28px;
+}
+.hm-head .hm-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--hm-line);
+  border-radius: 4px;
+  background: var(--hm-card);
+  color: var(--hm-blue);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.hm-section h2 {
+  margin: 12px 0 6px;
   font-size: var(--fs-section);
-  margin-bottom: 24px;
+}
+.hm-section h2 em {
+  padding-right: 0.08em;
+  background: var(--grad-em);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hm-head > p:last-child {
+  color: var(--hm-mute);
 }
 .hm-card {
   border: 1px solid var(--hm-line);
@@ -270,9 +352,6 @@ body:has(.home) footer {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-.hm-tools {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .hm-pills {
   display: flex;
   flex-wrap: wrap;
@@ -298,46 +377,148 @@ body:has(.home) footer {
   color: #fff;
 }
 /* tool logos, each on a white tile so every colour shows */
-.hm-tools {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.tk-head {
+  display: flex;
+  justify-content: flex-end;
+  color: var(--hm-mute);
 }
-.hm-logos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 14px 8px;
-  margin-top: 14px;
+.tk-count {
   text-align: center;
 }
-.hm-logos li {
+.tk-count b {
+  display: block;
+  font: 2.6rem/1.1 var(--font-head);
+  color: var(--hm-blue);
+}
+.tk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--hm-line);
+}
+.tk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+}
+.tk-tabs button {
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--hm-mute);
+  font: 500 0.82rem var(--font-body);
+  cursor: pointer;
+}
+.tk-tabs button:hover {
+  color: var(--hm-text);
+}
+.tk-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--hm-blue);
+  color: var(--hm-blue);
+}
+.tk-search {
+  width: 160px;
+  margin-bottom: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--hm-line);
+  border-radius: 99px;
+  background: var(--hm-card);
+  color: var(--hm-text);
+  font-size: 0.9rem;
+}
+.tk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.tk-row {
+  display: grid;
+  grid-template-columns: 34px 138px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hm-line);
+}
+.tk-num {
+  align-self: start;
+  font: 1.5rem/1.2 var(--font-head);
+  color: var(--hm-mute);
+  opacity: 0.7;
+}
+.tk-name {
+  align-self: stretch;
+  padding-right: 12px;
+  border-right: 1px solid var(--hm-line);
+}
+.home .tk-name h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.tk-name p {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--hm-mute);
+}
+.tk-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px 4px;
+  text-align: center;
+}
+.tk-logos li {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  font-size: 0.76rem;
+  gap: 3px;
+  font-size: 0.68rem;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
-.hm-logos li > span {
+.tk-logos li > span {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background: #fff;
   box-shadow: 0 0 0 1px var(--hm-line);
   transition:
     transform 0.25s,
     box-shadow 0.25s;
 }
-.hm-logos img {
-  width: 34px;
-  height: 34px;
+.tk-logos img {
+  width: 18px;
+  height: 18px;
   object-fit: contain;
 }
-.hm-logos li:hover > span {
-  transform: translateY(-6px) rotate(-6deg) scale(1.12);
+.tk-logos li:hover > span {
+  transform: translateY(-5px) rotate(-6deg) scale(1.12);
   box-shadow:
     0 0 0 2px var(--hm-blue),
     0 10px 24px rgba(47, 139, 255, 0.6);
+}
+@media (max-width: 1000px) {
+  .tk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .tk-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+  .tk-name {
+    border: 0;
+  }
+  .tk-logos {
+    grid-column: 1 / -1;
+  }
+  .tk-search {
+    width: 100%;
+  }
 }
 /* achievement cards turn over on hover, tap or keyboard focus */
 .hm-flip {
@@ -470,9 +651,6 @@ body:has(.home) footer {
 }
 @media (max-width: 800px) {
   .hm-grid,
-  .hm-tools {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .hm-channels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -484,10 +662,10 @@ body:has(.home) footer {
     padding-block: 8px 10px;
   }
   .hm-hero h1 {
-    font-size: 3rem;
+    font-size: 4.5rem;
   }
   .hm-line {
-    font-size: 1.15rem;
+    font-size: 1.4rem;
   }
   .hm-intro {
     max-width: 940px;
@@ -508,5 +686,187 @@ body:has(.home) footer {
   .hm-stats dt,
   .hm-scroll {
     font-size: 0.75rem;
+  }
+}
+/* A tall phone screen shows only a slice: take the side with the snowflakes. */
+@media (max-width: 700px) {
+  .hm-sky {
+    background-position: 3% center;
+  }
+}
+
+/* snow falls in front of everything, but never blocks a click */
+.hm-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+[data-theme="light"] .hm-snow {
+  filter: brightness(0.65) saturate(1.6);
+}
+
+/* work experience: a walk along a trail */
+.jn {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.jn-trail {
+  position: relative;
+}
+.jn-trail > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.jn-path {
+  fill: none;
+  stroke: var(--hm-blue);
+  stroke-width: 2;
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.jn-print {
+  fill: transparent;
+  stroke: var(--hm-blue);
+  stroke-width: 1;
+  opacity: 0.35;
+  transition:
+    opacity 0.25s,
+    fill 0.25s;
+}
+.jn-print.jn-on {
+  fill: var(--hm-text);
+  stroke: transparent;
+  opacity: 1;
+}
+.jn-stop {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(34px, 6vw, 62px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--hm-blue);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--hm-blue);
+  cursor: pointer;
+  transition:
+    width 0.3s,
+    background 0.3s;
+}
+.jn-stop svg {
+  width: 46%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jn-stop[aria-pressed="true"] {
+  width: clamp(42px, 7.6vw, 80px);
+  background: linear-gradient(135deg, #2f6bff, #0f52ba);
+  color: #fff;
+  box-shadow: 0 0 26px rgba(47, 107, 255, 0.6);
+}
+.jn-arrow {
+  position: absolute;
+  top: 24px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hm-blue);
+  border-radius: 50%;
+  background: var(--hm-card);
+  color: var(--hm-blue);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.jn-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.jn-prev {
+  left: -56px;
+}
+.jn-next {
+  right: -56px;
+}
+.jn-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  margin-top: 8px;
+}
+.jn-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.jn-card b {
+  font: 400 1.1rem/1.3 var(--font-head);
+}
+.jn-card span,
+.jn-card em {
+  color: var(--hm-mute);
+  font-size: 0.9rem;
+  font-style: normal;
+}
+.jn-card em {
+  padding-top: 8px;
+  border-top: 1px solid var(--hm-line);
+  line-height: 1.5;
+}
+.jn-card[aria-pressed="true"] {
+  border-color: var(--hm-blue);
+  box-shadow: 0 12px 34px rgba(47, 107, 255, 0.3);
+}
+.jn-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.jn-dots i {
+  width: 42px;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--hm-line);
+  transition: width 0.3s;
+}
+.jn-dots i.jn-on {
+  width: 66px;
+  background: var(--hm-blue);
+}
+.jn-hint {
+  margin-top: 6px;
+  text-align: center;
+  color: var(--hm-mute);
+  font-size: 0.85rem;
+}
+@media (max-width: 1180px) {
+  .jn {
+    padding-inline: 0;
+  }
+  .jn-arrow {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .jn-cards {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 20px;
   }
 }
