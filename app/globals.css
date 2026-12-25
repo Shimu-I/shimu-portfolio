@@ -7744,7 +7744,7 @@ body footer[role="contentinfo"] .footer-socials a {
   filter: brightness(0.65) saturate(1.6);
 }
 
-/* snow at the end of the Home footer: specks fall behind the text, and the
+/* snow at the end of the footer: specks fall behind the text, and the
    snowballs are in front of it, where they can be picked up */
 .footer-snow,
 .footer-balls,
@@ -7844,15 +7844,15 @@ body footer[role="contentinfo"] .footer-socials a {
     top: 100%;
   }
 }
-[data-snow="off"] :is(.footer-snow, .footer-balls),
-body:has([data-no-snow]) :is(.footer-snow, .footer-balls) {
+[data-snow="off"] :is(.footer-snow, .footer-balls) {
   display: none;
 }
 
 [data-snow="off"] .hm-snow {
   visibility: hidden;
 }
-body:has([data-no-snow]) .btn-snow {
+/* no button when there is no snow at all, falling or in the footer */
+body:has([data-no-snow]):not(:has(.footer-snow)) .btn-snow {
   display: none;
 }
 

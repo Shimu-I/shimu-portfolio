@@ -1,16 +1,20 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // the balls that visitors make; 1 and 2 are the snowman that is always there
 const rolled = '[data-ball]:not([data-ball="1"], [data-ball="2"])';
 
-test("edits the footer: preview, draft, publish on every page", async ({
-  page,
-}) => {
+const signIn = async (page: Page) => {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("admin@example.com");
   await page.getByLabel("Password").fill("correct-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+};
+
+test("edits the footer: preview, draft, publish on every page", async ({
+  page,
+}) => {
+  await signIn(page);
   await page.getByRole("link", { name: "Manage Site Settings" }).click();
   await page.getByRole("link", { name: "Footer", exact: true }).click();
 
@@ -39,20 +43,59 @@ test("edits the footer: preview, draft, publish on every page", async ({
   await shows("Jasmin.");
 });
 
-test("snow lies in the Home footer only, and adds no height", async ({
+test("snow lies in the footer of every page, and adds no height", async ({
   page,
 }) => {
-  await page.goto("/");
   const footer = page.getByRole("contentinfo");
   const snow = page.locator(".footer-snow");
-  await expect(snow).toBeVisible();
-  const height = (await footer.boundingBox())!.height;
-  await page.evaluate(() => (document.documentElement.dataset.snow = "off"));
-  await expect(snow).toBeHidden();
-  expect((await footer.boundingBox())!.height).toBe(height);
-  await page.goto("/projects");
-  await expect(footer).toBeVisible();
+  for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"]) {
+    await page.goto(path);
+    await expect(snow).toBeVisible();
+    await expect(page.locator(".snowman-eyes")).toHaveCount(1);
+    const height = (await footer.boundingBox())!.height;
+    await page.evaluate(() => (document.documentElement.dataset.snow = "off"));
+    await expect(snow).toBeHidden();
+    expect((await footer.boundingBox())!.height).toBe(height);
+  }
+});
+
+test("the admin chooses which pages have snow in the footer", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/admin/footer");
+  const choice = (name: string) =>
+    page.getByRole("checkbox", { name, exact: true });
+  const publish = async () => {
+    await page.getByRole("button", { name: "Publish" }).click();
+    await expect(page.getByRole("status")).toContainText("Published");
+  };
+  await expect(choice("Home")).toBeChecked();
+  await choice("CV").uncheck();
+  await publish();
+  const snow = page.locator(".footer-snow");
+  await page.goto("/cv");
+  await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(snow).toHaveCount(0);
+  // going to another page from there brings it back
+  await page.getByRole("link", { name: "Projects" }).first().click();
+  await expect(page).toHaveURL(/projects$/);
+  await expect(snow).toHaveCount(1);
+
+  await page.goto("/admin/footer");
+  await expect(choice("CV")).not.toBeChecked();
+  await page.getByRole("button", { name: "Live preview" }).click();
+  const site = page.frameLocator('iframe[title="Live preview of your site"]');
+  await expect(site.locator(".footer-snow")).toHaveCount(1);
+  await page.getByRole("button", { name: "No pages" }).click();
+  await expect(choice("Home")).not.toBeChecked();
+  await expect(site.locator(".footer-snow")).toHaveCount(0);
+
+  // put it back for the tests that follow
+  await page.getByRole("button", { name: "All pages" }).click();
+  await publish();
+  await page.goto("/cv");
+  await expect(snow).toHaveCount(1);
 });
 
 test("snowballs are rolled out of the snow and stacked into a snowman", async ({
