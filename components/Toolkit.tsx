@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- local logos */
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { tools } from "@/lib/content";
 import { logo } from "@/lib/logo";
 
@@ -24,19 +24,43 @@ const about: Record<string, [string, string]> = {
   "AI Productivity Tools": ["Productivity", "AI tools that speed up my work."],
 };
 
+// Shown first; the tabs above open everything else.
+const favourite = "Favourites";
+const favourites = ["Python", "Claude", "PyTorch", "scikit-learn", "GitHub"];
+const colours = [
+  "#4d9bff",
+  "#2fd3c0",
+  "#ff8a5c",
+  "#b48cff",
+  "#4fd67a",
+  "#ffc24d",
+  "#ff6fae",
+  "#57c8ff",
+  "#a5d64c",
+  "#ff7b7b",
+];
+
 const total = tools.reduce((n, [, names]) => n + names.length, 0);
 
 export default function Toolkit() {
-  const [tab, setTab] = useState("All");
+  const [tab, setTab] = useState(favourite);
   const [query, setQuery] = useState("");
   const find = query.trim().toLowerCase();
-  const rows = tools
+  // a search looks through every tool, not only the favourites
+  const groups: [string, string[]][] =
+    tab === favourite && !find ? [[favourite, favourites]] : tools;
+  const rows = groups
     .map(([group, names], i) => ({
       group,
       number: String(i + 1).padStart(2, "0"),
+      colour: colours[i % colours.length],
       names: names.filter((n) => n.toLowerCase().includes(find)),
     }))
-    .filter((r) => r.names.length && (tab === "All" || tab === r.group));
+    .filter(
+      (r) =>
+        r.names.length &&
+        (tab === "All" || tab === favourite || tab === r.group),
+    );
 
   return (
     <>
@@ -47,7 +71,7 @@ export default function Toolkit() {
       </div>
       <div className="tk-bar">
         <div className="tk-tabs" role="group" aria-label="Tool group">
-          {["All", ...tools.map(([group]) => group)].map((g) => (
+          {[favourite, "All", ...tools.map(([group]) => group)].map((g) => (
             <button
               key={g}
               type="button"
@@ -69,13 +93,17 @@ export default function Toolkit() {
       </div>
       <div className="tk-grid">
         {rows.map((r) => (
-          <div key={r.group} className="tk-row">
+          <div
+            key={r.group}
+            className={r.group === favourite ? "tk-row tk-fav" : "tk-row"}
+            style={{ "--tk-base": r.colour } as CSSProperties}
+          >
             <span className="tk-num" aria-hidden="true">
-              {r.number}.
+              {r.group === favourite ? "★" : `${r.number}.`}
             </span>
             <div className="tk-name">
               <h3>{r.group}</h3>
-              <p>{about[r.group]?.[1]}</p>
+              <p>{about[r.group]?.[1] ?? "The ones I reach for most."}</p>
             </div>
             <ul className="tk-logos">
               {r.names.map((name) => (

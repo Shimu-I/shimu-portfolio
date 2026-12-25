@@ -98,6 +98,10 @@ test("shows certificate frames with filters and a list view", async ({
 test("filters the tools by group and by search", async ({ page }) => {
   await page.goto("/");
   const rows = page.locator(".tk-row");
+  // the favourites show first
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator(".tk-logos li")).toHaveCount(5);
+  await page.getByRole("button", { name: "All Tools" }).click();
   await expect(rows).toHaveCount(10);
   await page.getByRole("button", { name: "Design", exact: true }).click();
   await expect(rows).toHaveCount(1);
