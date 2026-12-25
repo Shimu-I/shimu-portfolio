@@ -311,51 +311,54 @@
 /* kept inside the menu bar's width, with room at both sides */
 .ce-stats,
 .ce-body {
-  width: min(var(--max-w) - 40px, 100% - 48px);
+  width: min(1200px, 100% - 48px);
   margin: 0 auto;
 }
+/* one slim strip, each count with its own light colour */
 .ce-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  padding-top: 20px;
+  padding-top: 12px;
 }
 .ce-stats div {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
   align-items: center;
-  padding: 12px 8px;
-  border-radius: 16px;
-  background: var(--tint);
-  color: #14213d;
+  padding: 5px 8px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.ce-stats div:first-child {
+  border-radius: 12px 0 0 12px;
+}
+.ce-stats div:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.ce-stats div + div {
+  border-left: 1px solid var(--c-line);
 }
 .ce-stats div:nth-child(1) {
-  --tint: #dbe8ff;
-  --ink: #1148c9;
+  --ink: #4f8cff;
 }
 .ce-stats div:nth-child(2) {
-  --tint: #ece3ff;
-  --ink: #5b2bc4;
+  --ink: #9b72ff;
 }
 .ce-stats div:nth-child(3) {
-  --tint: #d6f3ec;
-  --ink: #06705c;
+  --ink: #1fb894;
 }
 .ce-stats dd {
   margin: 0;
-  color: var(--ink);
-  font-size: 2.2rem;
+  color: color-mix(in srgb, var(--ink) 75%, var(--text));
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.2;
 }
 .ce-stats dt {
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 13px;
   text-align: center;
 }
 .ce-body {
-  padding: 24px 0 56px;
+  padding: 16px 0 56px;
 }
 .ce-bar {
   display: flex;
@@ -363,21 +366,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 .ce-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
 }
 .ce-chip {
-  height: 42px;
-  padding: 0 24px;
+  height: 34px;
+  padding: 0 16px;
   border: 1px solid var(--c-line);
   border-radius: 99px;
   background: var(--c-panel);
   color: var(--c-tx);
-  font: 500 15px var(--font-body);
+  font: 500 13px var(--font-body);
   cursor: pointer;
 }
 .ce-chip:hover {
@@ -399,13 +402,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
-  padding: 0 22px;
+  height: 30px;
+  padding: 0 14px;
   border: 0;
   border-radius: 99px;
   background: transparent;
   color: var(--c-tx);
-  font: 600 15px var(--font-body);
+  font: 600 13px var(--font-body);
   cursor: pointer;
 }
 .ce-view[aria-pressed="true"] {
@@ -413,8 +416,8 @@
   color: #fff;
 }
 .ce svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -424,14 +427,14 @@
 .ce-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 16px;
 }
 .ce-grid .ce-card {
   display: flex;
   flex-direction: column;
-  padding: 12px 22px 16px;
+  padding: 8px 14px 10px;
   border: 1px solid var(--c-line);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--c-panel);
   transition:
     border-color 0.2s,
@@ -442,9 +445,10 @@
   transform: translateY(-3px);
 }
 .ce-thumb {
+  position: relative;
   container-type: inline-size;
-  aspect-ratio: 2.72;
-  margin: 0 6px 14px;
+  aspect-ratio: 3;
+  margin: 0 0 8px;
   overflow: hidden;
   border-radius: 4px;
   background: #f7f8fb;
@@ -453,6 +457,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: left top;
 }
 /* stands in for a certificate that has no picture */
 .ce-paper {
@@ -460,7 +465,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2cqw;
+  gap: 1.5cqw;
   height: 100%;
   padding: 0 30% 0 8%;
   line-height: 1.2;
@@ -492,55 +497,108 @@
   color: var(--tone);
   font-size: 6.4cqw;
 }
+.ce-paper[data-issuer="Coursera"] b {
+  color: #0056d2;
+}
+.ce-paper[data-issuer="Udemy"] b {
+  color: #1c1d1f;
+}
+.ce-paper[data-issuer="Kaggle Learn"] b {
+  color: #0d8fc4;
+}
+.ce-paper[data-issuer="Codecademy"] b {
+  color: #3a10e5;
+}
+.ce-paper[data-issuer="OpenAI"] b {
+  color: #10a37f;
+}
+.ce-paper[data-issuer="Hugging Face"] b {
+  color: #c07a00;
+}
+.ce-note {
+  margin: 0 0 10px;
+  color: var(--c-mu);
+  font-size: 12px;
+  text-align: center;
+}
 .ce-paper span {
   font-size: 5.2cqw;
   font-weight: 600;
 }
+.ce-thumb > em {
+  position: absolute;
+  right: 2cqw;
+  bottom: 2cqw;
+  padding: 0.4cqw 2.4cqw;
+  border-radius: 99px;
+  background: #14213d;
+  color: #fff;
+  font-size: max(10px, 3cqw);
+  font-style: normal;
+  font-weight: 700;
+}
 .ce-title {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 .ce-title i {
   display: grid;
   place-items: center;
   flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 12px;
   background: var(--sap);
   color: #fff;
   font-style: normal;
   font-weight: 700;
+  line-height: 1;
 }
 .ct-page .ce-title h3 {
   margin: 0;
-  font: 700 1.15rem/1.3 var(--font-body);
+  font: 700 14.5px/1.3 var(--font-body);
 }
 .ce-grid .ce-card p {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   color: var(--c-mu);
+  font-size: 12.5px;
 }
 .ce-foot {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 8px;
+  font-size: 12.5px;
 }
 .ce-foot > span {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .ce-foot .ce-link {
   margin-left: auto;
   white-space: nowrap;
-  padding: 5px 18px;
+  padding: 2px 12px;
   border: 1px solid var(--sap2);
   border-radius: 99px;
-  font-size: 0.9rem;
+  font-size: 11.5px;
   font-weight: 600;
+}
+.ce-foot > .ce-sample {
+  margin-left: auto;
+  padding: 2px 12px;
+  border: 1px dashed var(--c-line);
+  border-radius: 99px;
+  color: var(--c-mu);
+  font-size: 11px;
+}
+.ce-group .ce-sample {
+  grid-column: 5;
+  color: var(--c-mu);
+  font-size: 12px;
 }
 .ce-foot .ce-link:hover {
   background: var(--sap);
@@ -558,14 +616,14 @@
 .ce-kicker {
   margin: 0;
   color: var(--sap2);
-  font-size: 0.95rem;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 .ct-page .ce-head h2 {
   margin: 0;
-  font: 400 clamp(2rem, 4vw, 3.1rem) / 1.2 var(--font-head);
+  font: 400 30px / 1.2 var(--font-head);
 }
 .ce-head h2 em {
   color: var(--sap2);
@@ -579,7 +637,7 @@
   gap: 8px;
 }
 .ce-directory .ce-chip {
-  height: 34px;
+  height: 30px;
   border-color: transparent;
   background: transparent;
 }
@@ -587,7 +645,7 @@
   background: var(--sap);
 }
 .ce-group {
-  padding: 16px 0 10px;
+  padding: 10px 0 6px;
   border-bottom: 1px solid var(--c-line);
 }
 .ct-page .ce-group h3 {
@@ -595,7 +653,7 @@
   padding-left: 12px;
   border-left: 4px solid var(--sap2);
   color: var(--sap2);
-  font: 700 0.95rem/1.3 var(--font-body);
+  font: 700 12px/1.3 var(--font-body);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -611,11 +669,12 @@
 .ce-group li {
   display: grid;
   grid-template-columns:
-    34px minmax(0, 2.3fr) minmax(0, 1.3fr) minmax(0, 1fr)
+    28px minmax(0, 2.3fr) minmax(0, 1.3fr) minmax(0, 1fr)
     auto;
   align-items: center;
-  gap: 24px;
-  padding: 4px 0 4px 6px;
+  gap: 20px;
+  padding: 2px 0 2px 6px;
+  font-size: 13px;
 }
 .ce-group li:hover {
   background: var(--c-panel);
@@ -623,18 +682,19 @@
 .ce-group li i {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 24px;
+  width: 26px;
+  height: 20px;
   border-radius: 5px;
   background: #e8ecf6;
   color: #14213d;
-  font-size: 0.85rem;
+  font-size: 11px;
   font-style: normal;
   font-weight: 700;
+  line-height: 1;
 }
 .ct-page .ce-group h4 {
   margin: 0;
-  font: 500 1rem/1.4 var(--font-body);
+  font: 500 13.5px/1.4 var(--font-body);
 }
 .ce-group .ce-link {
   grid-column: 5;
@@ -649,11 +709,8 @@
   .ce-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ce-stats {
-    gap: 8px;
-  }
   .ce-stats dt {
-    font-size: 0.85rem;
+    font-size: 12px;
   }
   .ce-group li {
     grid-template-columns: 34px minmax(0, 1fr);
@@ -661,7 +718,8 @@
     padding-block: 8px;
   }
   .ce-group li > :not(i),
-  .ce-group li > .ce-link {
+  .ce-group li > .ce-link,
+  .ce-group li > .ce-sample {
     grid-column: 2;
   }
   .ce-group li > i {
@@ -669,6 +727,9 @@
   }
 }
 
+.ce {
+  font-size: 13px;
+}
 /* The "Read More" window of a project. */
 .pw-shade {
   position: fixed;

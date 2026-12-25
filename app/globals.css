@@ -7581,21 +7581,50 @@ body footer[role="contentinfo"] a:hover {
   color: #9fe8ff;
 }
 
-/* pages ease in; "top" rather than "transform" keeps fixed backgrounds still */
-@media (prefers-reduced-motion: no-preference) {
-  .page-in:not(:has(.cms)) {
-    position: relative;
-    animation: page-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+/* One page melts into the next while the menu bar stays put. Browsers
+   without view transitions just switch. */
+nav[aria-label="Main navigation"] {
+  view-transition-name: site-nav;
+}
+::view-transition-group(site-nav) {
+  z-index: 10;
+  animation: none;
+}
+::view-transition-old(site-nav) {
+  display: none;
+}
+::view-transition-new(site-nav),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page) {
+  animation: page-out 0.18s ease-in both;
+}
+::view-transition-new(.page) {
+  animation: page-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
   }
 }
 @keyframes page-in {
   from {
     opacity: 0;
-    top: 22px;
+    transform: translateY(10px);
   }
-  to {
-    top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
+}
+/* the admin is a tool: no animation between its screens */
+html:has(.cms)::view-transition-new(.page) {
+  animation: none;
 }
 
 .cv-wait {
