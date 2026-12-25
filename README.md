@@ -5,7 +5,7 @@ Next.js, TypeScript, Tailwind CSS, Supabase. Preferences: [docs/PREFERENCES.md](
 ## Setup
 
 1. `npm install`
-2. Run `supabase/migrations/0001_init.sql` in the Supabase SQL editor.
+2. Run the files in `supabase/migrations/` in order in the Supabase SQL editor.
 3. Copy `.env.example` to `.env.local` and fill it in (anon key only, never service_role).
 4. `npm run dev`
 5. Commit the generated `package-lock.json`.

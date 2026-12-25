@@ -1,12 +1,15 @@
+import CertificateGallery, {
+  type Certificate,
+} from "@/components/CertificateGallery";
 import Page from "@/components/Page";
-import EntryList from "@/components/EntryList";
-import type { Entry } from "@/lib/projects";
 import { fetchRows } from "@/lib/supabase";
+import "../gallery.css";
 
 export const metadata = { title: "Certificates | Jasmin Sultana Shimu" };
 export const revalidate = 60;
 
 export default async function Certificates() {
+  const items = await fetchRows<Certificate>("certificates");
   return (
     <Page
       id="certificates"
@@ -18,11 +21,7 @@ export default async function Certificates() {
       }
       intro="Courses and training I have completed."
     >
-      <div className="ct-body">
-        <section className="ct-spot ct-panel">
-          <EntryList items={await fetchRows<Entry>("certificates")} />
-        </section>
-      </div>
+      <CertificateGallery items={items} />
     </Page>
   );
 }

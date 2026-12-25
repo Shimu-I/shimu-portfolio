@@ -1,13 +1,17 @@
 import Page from "@/components/Page";
-import EntryList from "@/components/EntryList";
-import { groupProjects, type Project } from "@/lib/projects";
+import ProjectGallery from "@/components/ProjectGallery";
+import { projects } from "@/lib/content";
+import { fromRow, type ProjectRow } from "@/lib/projects";
 import { fetchRows } from "@/lib/supabase";
+import "../gallery.css";
 
 export const metadata = { title: "Projects | Jasmin Sultana Shimu" };
 export const revalidate = 60;
 
 export default async function Projects() {
-  const groups = groupProjects(await fetchRows<Project>("projects"));
+  const rows = await fetchRows<ProjectRow>("projects");
+  // "Test project" was only a connection check.
+  const added = rows.filter((r) => r.title !== "Test project").map(fromRow);
   return (
     <Page
       id="projects"
@@ -19,14 +23,7 @@ export default async function Projects() {
       }
       intro="My research, software projects and undergraduate thesis."
     >
-      <div className="ct-body">
-        {groups.map((group) => (
-          <section key={group.title} className="ct-spot ct-panel">
-            <h2>{group.title}</h2>
-            <EntryList items={group.items} />
-          </section>
-        ))}
-      </div>
+      <ProjectGallery projects={[...projects, ...added]} />
     </Page>
   );
 }
