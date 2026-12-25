@@ -6,7 +6,7 @@ Feel free to visit and [leave a comment](https://shimu-portfolio-beta.vercel.app
 
 [![The front page: my name on a starry winter night with falling snowflakes](docs/home.png)](https://shimu-portfolio-beta.vercel.app)
 
-**Live on:** [Vercel](https://shimu-portfolio-beta.vercel.app) · [Render](https://shimu-portfolio-mz57.onrender.com)
+**Live on:** [Vercel](https://shimu-portfolio-beta.vercel.app) · [Render](https://shimu-s-portfolio.onrender.com)
 
 ## 🌌 Inspiration
 
