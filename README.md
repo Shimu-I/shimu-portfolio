@@ -56,3 +56,7 @@ I wanted it to feel like stepping into a quiet winter night, with falling snow, 
 ## 💙 Credits
 
 Imagined and designed by me, **Jasmin Sultana Shimu**, with **Claude** by Anthropic as my helping hand. Together, we brought this vision to life.
+
+## 📄 License
+
+© 2026 Jasmin Sultana Shimu. All rights reserved. You are welcome to look around, but please don't copy or reuse this project without my permission. See [LICENSE](LICENSE).
