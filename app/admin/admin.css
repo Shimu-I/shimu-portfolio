@@ -858,3 +858,11 @@ html:has(.cms) {
     rotate: 1turn;
   }
 }
+
+/* The footer preview sits at the bottom of the screen, as on a real page. */
+.cms-bottom {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}

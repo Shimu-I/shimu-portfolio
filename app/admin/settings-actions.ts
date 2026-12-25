@@ -83,7 +83,10 @@ export async function saveSetting(
       .eq("id", row.id);
     fail(updated.error);
     await dropDraft(db, row.id);
-    revalidatePath(setting.page);
+    revalidatePath(
+      setting.page,
+      "everywhere" in setting ? "layout" : undefined,
+    );
   } else {
     await writeDraft(db, row.id, value);
   }
