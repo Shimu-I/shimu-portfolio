@@ -5,6 +5,7 @@ import { usePreviewDrag } from "../../usePreviewDrag";
 import CertificatesView from "@/components/views/CertificatesView";
 import ProjectsView from "@/components/views/ProjectsView";
 import type { CollectionKey, Row, Values } from "@/lib/collections";
+import type { Head } from "@/lib/site";
 import { headings, type Buttons, type ProjectRow } from "@/lib/projects";
 
 // The public page, redrawn with whatever is typed in the editor next to it.
@@ -13,7 +14,9 @@ export default function LivePage({
   rows,
   editing,
   buttons,
+  head,
 }: {
+  head: Head;
   buttons: Buttons;
   collection: CollectionKey;
   rows: Row[];
@@ -59,6 +62,7 @@ export default function LivePage({
 
   return collection === "projects" ? (
     <ProjectsView
+      head={head}
       rows={shown as unknown as ProjectRow[]}
       buttons={buttons}
       focus={rows.some((r) => r.id === editing) ? editing : "new"}
@@ -72,6 +76,6 @@ export default function LivePage({
       }
     />
   ) : (
-    <CertificatesView items={shown as unknown as Certificate[]} />
+    <CertificatesView head={head} items={shown as unknown as Certificate[]} />
   );
 }

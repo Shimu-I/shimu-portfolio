@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
 import Chrome from "@/components/Chrome";
 import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import Nav from "@/components/Nav";
+import { getPages } from "@/lib/site-server";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Jasmin Sultana Shimu | AI Research Portfolio",
-  description:
-    "Data Science & Machine Learning portfolio of Jasmin Sultana Shimu, CSE student at United International University.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteTitle, description } = await getPages();
+  return { title: siteTitle, description };
+}
 const fonts =
   "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..700;1,400&family=EB+Garamond:ital,wght@0,500;1,500&family=DM+Serif+Display:ital@0;1&display=swap";
-const themeScript = `try{document.documentElement.dataset.theme=sessionStorage.getItem("pf-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
+// the admin's own screens stay dark; its previews look like the site
+const themeScript = (first: string) =>
+  `try{var p=location.pathname;document.documentElement.dataset.theme=/^\\/admin/.test(p)&&!/preview/.test(p)?"dark":sessionStorage.getItem("pf-theme")||"${first}"}catch(e){document.documentElement.dataset.theme="${first}"}`;
 const snowScript = `try{document.documentElement.dataset.snow=localStorage.getItem("pf-snow")||"on"}catch(e){}`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { theme } = await getPages();
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -29,12 +32,12 @@ export default function RootLayout({
           crossOrigin=""
         />
         <link href={fonts} rel="stylesheet" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript(theme) }} />
         <script dangerouslySetInnerHTML={{ __html: snowScript }} />
       </head>
       <body>
         <Chrome>
-          <Header />
+          <Nav />
         </Chrome>
         <main>{children}</main>
         <Chrome>
