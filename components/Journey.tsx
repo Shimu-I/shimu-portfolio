@@ -90,6 +90,17 @@ function trail(stops: number) {
   return { curves, prints, path };
 }
 
+// "Datheon – AI Systems Studio" as the name and a quieter line below it.
+function Place({ text }: { text: string }) {
+  const [name, ...rest] = text.split(" – ");
+  return (
+    <span className="jn-place">
+      <strong>{name}</strong>
+      {rest.length > 0 && <span>{rest.join(" – ")}</span>}
+    </span>
+  );
+}
+
 export default function Journey({ entries }: { entries: Home["experience"] }) {
   // Oldest first, so the walk goes forward in time from left to right.
   const stops = [...entries].reverse();
@@ -210,14 +221,34 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
           <li key={i}>
             <button
               type="button"
-              className="hm-card jn-card"
+              // a card lights up when the footsteps reach its stop
+              className={
+                seen && walked >= before[i]
+                  ? "hm-card jn-card jn-lit"
+                  : "hm-card jn-card"
+              }
               aria-expanded={i === open}
               onClick={() => go(i)}
             >
-              <small>{s.when}</small>
-              <b>{s.role}</b>
-              <span>{s.place}</span>
-              {i === open && <em>{s.detail}</em>}
+              <span className="jn-band">
+                <small className={/present/i.test(s.when) ? "jn-now" : ""}>
+                  {s.when}
+                </small>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={journeyIcons[s.icon as keyof typeof journeyIcons]} />
+                </svg>
+              </span>
+              <span className="jn-body">
+                <b>{s.role}</b>
+                <Place text={s.place} />
+                {i === open && <em>{s.detail}</em>}
+                <span className="jn-more">
+                  {i === open ? "Show less" : "Read more"}
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </span>
+              </span>
             </button>
           </li>
         ))}
@@ -227,7 +258,6 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
           <i key={i} className={i === active ? "jn-on" : ""} />
         ))}
       </div>
-      <p className="jn-hint">Select an entry to read more</p>
     </div>
   );
 }

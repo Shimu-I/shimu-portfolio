@@ -415,3 +415,18 @@ test("a topic chip slips from its place when pointed at, and returns", async ({
   await expect.poll(falling, { timeout: 8000 }).toBe(0);
   expect(await chip.boundingBox()).toEqual(place);
 });
+
+test("a work experience card opens and closes its details", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const card = page.locator(".jn-card").first();
+  await expect(card.locator("em")).toHaveCount(0);
+  await card.click();
+  await expect(card).toHaveAttribute("aria-expanded", "true");
+  await expect(card.locator("em")).toBeVisible();
+  await expect(card.locator(".jn-more")).toHaveText("Show less");
+  await card.click();
+  await expect(card.locator("em")).toHaveCount(0);
+  await expect(card.locator(".jn-more")).toHaveText("Read more");
+});
