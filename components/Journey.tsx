@@ -108,7 +108,7 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
   // how many footprints lie before each stop
   const before = stops.map((_, i) => prints.filter((p) => p.after <= i).length);
   const [active, setActive] = useState(stops.length - 1);
-  // the card whose description is showing: none until one is clicked
+  // the open card: none until one is pointed at or clicked
   const [open, setOpen] = useState<number | null>(null);
   const [walked, setWalked] = useState(0);
   const [seen, setSeen] = useState(false);
@@ -135,6 +135,24 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
     return () => view.disconnect();
   }, []);
 
+  // the open card closes on a click on an empty part of the page, or Escape
+  useEffect(() => {
+    // a touch that scrolls the page ends in pointercancel, not pointerup
+    const away = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.(".jn-card, .jn-stop, .jn-arrow"))
+        setOpen(null);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(null);
+    };
+    document.addEventListener("pointerup", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerup", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+
   // one footstep at a time, forwards or back, until the chosen stop
   useEffect(() => {
     if (walked === target) return;
@@ -150,7 +168,7 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
     const next = Math.max(0, Math.min(stops.length - 1, i));
     setSeen(true);
     setActive(next);
-    setOpen(open === next ? null : next);
+    setOpen(next);
   };
   const arrived = walked >= before[active];
 
@@ -221,13 +239,9 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
           <li key={i}>
             <button
               type="button"
-              // a card lights up when the footsteps reach its stop
-              className={
-                seen && walked >= before[i]
-                  ? "hm-card jn-card jn-lit"
-                  : "hm-card jn-card"
-              }
+              className="hm-card jn-card"
               aria-expanded={i === open}
+              onPointerEnter={(e) => e.pointerType === "mouse" && go(i)}
               onClick={() => go(i)}
             >
               <span className="jn-top">

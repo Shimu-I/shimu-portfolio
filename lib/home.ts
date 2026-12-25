@@ -153,7 +153,7 @@ export const defaultHome: Home = {
     },
     {
       role: "Private Tutor",
-      place: "SSC student tutoring",
+      place: "Self-Employed – SSC student tutoring",
       when: "Feb 2026 – Present",
       detail:
         "Teaching SSC-level subjects to a student through regular tutoring sessions.",

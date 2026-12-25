@@ -1313,12 +1313,10 @@
 }
 /* Short and plain. Sizes match My Achievements: 19px titles, 16px words. */
 .jn-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  overflow: hidden;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -1326,20 +1324,6 @@
 }
 .home .jn-card {
   padding: 16px 20px 18px;
-}
-/* a thin line across the top, filled when the footsteps arrive */
-.jn-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--hm-blue);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.6s var(--ease);
-}
-.jn-lit::before {
-  transform: scaleX(1);
 }
 .jn-top {
   display: flex;
@@ -1380,8 +1364,8 @@
   display: block;
 }
 .jn-place strong {
-  color: var(--hm-text);
-  font-weight: 500;
+  color: var(--hm-blue);
+  font-weight: 700;
 }
 .jn-place span {
   font-size: min(0.85rem, 14px);
@@ -1506,12 +1490,25 @@
   overflow-wrap: normal;
 }
 
-/* the three job boxes are the same size */
-.jn-cards {
-  align-items: stretch;
-}
+/* The closed job boxes are the same height. Only the open one grows. */
 .jn-cards li {
   display: flex;
+  align-items: flex-start;
+}
+@media (min-width: 701px) {
+  .jn-card {
+    min-height: 9.25rem;
+  }
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  .jn-card {
+    min-height: 11rem;
+  }
+}
+@media (min-width: 701px) and (max-width: 780px) {
+  .jn-card {
+    min-height: 13.25rem;
+  }
 }
 
 @media (max-width: 560px) {
