@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import MenuIcon from "./MenuIcon";
+import NavArt from "./NavArt";
 import { defaultMenu, type Menu } from "@/lib/site";
 
 export default function Header({
@@ -71,6 +73,7 @@ export default function Header({
       />
       <nav role="navigation" aria-label="Main navigation">
         <div className="nav-inner">
+          <NavArt />
           <Link href="/" className="nav-logo">
             {menu.logo}
             <span>.</span>
@@ -82,8 +85,11 @@ export default function Header({
                 href={l.url}
                 data-drag={`links:${i}`}
                 className={"nav-link" + (active(l.url) ? " active" : "")}
+                aria-current={active(l.url) ? "page" : undefined}
+                title={l.label}
               >
-                {l.label}
+                <MenuIcon label={l.label} url={l.url} />
+                <span className="nav-label">{l.label}</span>
               </Link>
             ))}
           </div>
@@ -126,9 +132,10 @@ export default function Header({
           <Link
             key={i}
             href={l.url}
-            className="mobile-nav-link"
+            className={"mobile-nav-link" + (active(l.url) ? " active" : "")}
             onClick={() => setOpen(false)}
           >
+            <MenuIcon label={l.label} url={l.url} />
             {l.label}
           </Link>
         ))}
