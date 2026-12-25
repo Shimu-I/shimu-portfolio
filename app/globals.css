@@ -26,7 +26,8 @@
   --radius: 16px;
   --radius-sm: 10px;
   --radius-xs: 7px;
-  --max-w: 1680px;
+  /* Content is 1120px wide on laptops and grows to 1360px on big screens */
+  --max-w: calc(clamp(1120px, 66vw, 1360px) + 2 * var(--gutter));
   --gutter: clamp(16px, 4vw, 64px);
   --nav-h: 58px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -5940,7 +5941,7 @@ footer {
   margin: 0 auto;
   padding: 24px var(--gutter) 72px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
   align-items: stretch;
   position: relative;
@@ -6255,22 +6256,6 @@ footer {
 .ct-page .ct-panel h2 {
   margin: 0 0 16px;
 }
-.ct-page .ct-cards {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-.ct-page .ct-cards .ct-panel {
-  grid-column: span 2;
-}
-.ct-page .ct-cards .ct-panel:nth-last-child(-n + 2) {
-  grid-column: span 3;
-}
-.ct-page .ct-list li {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--c-line);
-}
-.ct-page .ct-list li:last-child {
-  border-bottom: 0;
-}
 .ct-page .ct-entries {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
@@ -6287,9 +6272,6 @@ footer {
   }
   .ct-page .ct-body {
     padding: 20px var(--gutter) 56px;
-  }
-  .ct-page .ct-cards .ct-panel:nth-child(n) {
-    grid-column: 1 / -1;
   }
   .ct-page .ct-panel,
   .ct-page .ct-left,
@@ -6928,6 +6910,55 @@ body {
   background: var(--ac, #4d8dff);
   color: #04060c;
   box-shadow: none;
+}
+
+/* Home, until it gets its own design */
+.simple {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+.simple h1 {
+  font-family: "DM Serif Display", serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+  margin-bottom: 12px;
+}
+.simple h2 {
+  font-family: "DM Serif Display", serif;
+  font-weight: 400;
+  font-size: 1.6rem;
+  color: var(--emerald);
+  margin-bottom: 8px;
+}
+.simple section {
+  padding: 22px 26px;
+  margin: 18px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+}
+.simple li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.simple li:last-child {
+  border: 0;
+}
+.simple a {
+  color: var(--emerald);
+}
+.simple .tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  border: 1px solid var(--border2);
 }
 
 /* Headings use DM Serif Display, which has no bold: never fake one */

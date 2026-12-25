@@ -23,12 +23,12 @@ test("navigates between pages and toggles the theme", async ({ page }) => {
 });
 
 for (const width of [390, 1440]) {
-  test(`every page shares one header design at ${width}px`, async ({
+  test(`inner pages share one header design at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     const sizes = new Set<string>();
-    for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"]) {
+    for (const path of ["/projects", "/cv", "/certificates", "/contact"]) {
       await page.goto(path);
       const title = page.locator(".ct-hero h1");
       await expect(title).toBeVisible();
@@ -46,7 +46,7 @@ test("at least a third of the first screen shows page content", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1370, height: 634 });
-  for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"]) {
+  for (const path of ["/projects", "/cv", "/certificates", "/contact"]) {
     await page.goto(path);
     const content = await page.locator(".ct-hero + *").boundingBox();
     expect(content!.y).toBeLessThanOrEqual((634 * 2) / 3);

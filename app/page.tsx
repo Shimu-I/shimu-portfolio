@@ -1,29 +1,19 @@
-import Page from "@/components/Page";
 import { hero, sections } from "@/lib/content";
 
 export default function Home() {
   return (
-    <Page
-      id="home"
-      tag={hero.badge}
-      title={
-        <>
+    <div className="page active">
+      <div className="container simple">
+        <span className="tag">{hero.badge}</span>
+        <h1>
           Jasmin Sultana <em>Shimu</em>
-        </>
-      }
-      intro={
-        <>
-          {hero.headline}
-          <br />
-          {hero.intro}
-        </>
-      }
-    >
-      <div className="ct-body ct-cards">
+        </h1>
+        <p className="text-xl">{hero.headline}</p>
+        <p>{hero.intro}</p>
         {sections.map((section) => (
-          <section key={section.title} className="ct-spot ct-panel">
+          <section key={section.title}>
             <h2>{section.title}</h2>
-            <ul className="ct-list">
+            <ul>
               {section.items.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -31,6 +21,6 @@ export default function Home() {
           </section>
         ))}
       </div>
-    </Page>
+    </div>
   );
 }
