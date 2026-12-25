@@ -7930,3 +7930,12 @@ nav[aria-label="Main navigation"] .nav-inner {
     animation: none;
   }
 }
+
+/* a trap for scripts that fill in every box */
+.ct-page input.ct-web {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}

@@ -17,6 +17,7 @@ const tables = {
   drafts: [],
   revisions: [],
   settings: [],
+  messages: [],
 };
 
 const files = new Map();
@@ -100,9 +101,21 @@ function table(req, res, url, body, admin, send) {
 
 createServer(async (req, res) => {
   const send = (status, body) => {
-    res.writeHead(status, { "Content-Type": "application/json" });
+    res.writeHead(status, {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+    });
     res.end(body === undefined ? "" : JSON.stringify(body));
   };
+  // the browser asks first before a request to another address
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "*",
+      "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE",
+    });
+    return res.end();
+  }
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
   const bytes = Buffer.concat(chunks);
@@ -148,6 +161,19 @@ createServer(async (req, res) => {
       email === "admin@example.com" ? [{ user_id: user.id }] : [],
     );
   const admin = email === "admin@example.com";
+  if (url.pathname === "/rest/v1/rpc/send_message") {
+    const m = JSON.parse(text);
+    tables.messages.push({
+      id: crypto.randomUUID(),
+      created_at: new Date().toISOString(),
+      name: m.p_name,
+      email: m.p_email,
+      topic: m.p_topic,
+      body: m.p_body,
+      read: false,
+    });
+    return send(200, "ok");
+  }
   if (url.pathname.startsWith("/storage/v1/object/public/media/")) {
     const file = files.get(url.pathname.replace("/public", ""));
     if (!file) return send(404, {});

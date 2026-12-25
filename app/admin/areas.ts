@@ -49,6 +49,7 @@ export const areas: Area[] = [
     icon: "messages",
     name: "Messages",
     what: "Read what visitors send from your contact form.",
+    href: "/admin/messages",
   },
   {
     icon: "analytics",
