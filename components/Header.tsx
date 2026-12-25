@@ -11,7 +11,9 @@ const links = [
   ["/contact", "Contact"],
 ];
 export default function Header() {
-  const path = usePathname();
+  // When Vercel rebuilds the Home page in the background it calls it "/index".
+  // Left as is, the server and browser pages differ and the theme is lost.
+  const path = usePathname().replace(/^\/index$/, "/");
   const orbs = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState("dark");
   const [open, setOpen] = useState(false);
@@ -26,9 +28,17 @@ export default function Header() {
       o.style.cssText = `width:${s}px;height:${s}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 13}s;animation-delay:-${Math.random() * 11}s;opacity:${0.05 + Math.random() * 0.07}`;
       layer.appendChild(o);
     }
+    // put the choices back if React had to redraw the page and dropped them
+    const root = document.documentElement.dataset;
+    try {
+      root.theme ||= sessionStorage.getItem("pf-theme") || "dark";
+      root.snow ||= localStorage.getItem("pf-snow") || "on";
+    } catch {
+      root.theme ||= "dark";
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
-    setTheme(document.documentElement.dataset.theme || "dark");
-    setSnow(document.documentElement.dataset.snow !== "off");
+    setTheme(root.theme);
+    setSnow(root.snow !== "off");
     return () => layer.replaceChildren();
   }, []);
   const toggle = () => {
