@@ -116,6 +116,8 @@ test("moving the mouse through the snow rolls a ball without pressing", async ({
   await page.evaluate(() =>
     scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
   );
+  // the snowman appears when the snow's script has started
+  await expect(page.locator(".snowman-eyes")).toBeVisible();
   const y = page.viewportSize()!.height - 5;
   await page.mouse.move(600, y - 60);
   for (let x = 600; x <= 780; x += 6) {
