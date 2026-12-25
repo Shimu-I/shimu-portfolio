@@ -20,7 +20,7 @@ export default function SiteSky() {
   const path = usePathname();
   // the admin shows it only in its previews of those pages
   const none = path.startsWith("/admin")
-    ? !/^\/admin\/(projects|certificates|cv|contact|pages)\/preview/.test(path)
+    ? !/^\/admin\/(projects|certificates|cv|contact|pages|custom)\/preview/.test(path)
     : path === "/" || path === "/index";
   return none ? null : <Sky />;
 }
