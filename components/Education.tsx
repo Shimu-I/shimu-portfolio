@@ -2,16 +2,17 @@
 import { commas, schoolLogo, type Home } from "@/lib/home";
 import { shaped } from "@/lib/shape";
 
-// The newest dates, with the year it began in blue: Oct 2022 – Present.
+// "Oct 2022 – Present" with 2022 as large outlined artwork.
 function When({ text, main }: { text: string; main: boolean }) {
-  const parts = main && text.match(/^(.*?)(\d{4})(.*)$/);
+  const parts = main && text.match(/^(.*?)(\d{4})\s*[–—-]\s*(.+)$/);
   if (!parts) return <p className="ed-when">{text}</p>;
-  const [, before, year, after] = parts;
+  const [, month, year, end] = parts;
   return (
-    <p className="ed-when">
-      {before}
-      <strong>{year}</strong>
-      {after}
+    <p className="ed-when ed-split">
+      {month && <span>{month}</span>}
+      <i data-art>{year}</i>
+      <s> – </s>
+      <b>{end}</b>
     </p>
   );
 }

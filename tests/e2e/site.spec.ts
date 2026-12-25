@@ -287,7 +287,7 @@ for (const width of [390, 1370, 1920])
         const size = (el: Element, part?: string) =>
           parseFloat(getComputedStyle(el, part).fontSize);
         const most = size(s.querySelector("h2")!);
-        return Array.from(s.querySelectorAll("*"))
+        return Array.from(s.querySelectorAll("*:not([data-art])"))
           .filter(
             (el) =>
               (Array.from(el.childNodes).some(
@@ -296,12 +296,15 @@ for (const width of [390, 1370, 1920])
                 size(el) > most) ||
               ["::before", "::after"].some(
                 (part) =>
+                  // the outlined year and initials are artwork
+                  !el.matches(".ed-main") &&
                   /["\w]/.test(
                     getComputedStyle(el, part).content.replace(
                       /^(none|normal|"")$/,
                       "",
                     ),
-                  ) && size(el, part) > most,
+                  ) &&
+                  size(el, part) > most,
               ),
           )
           .map((el) => `${s.id}: ${el.textContent!.slice(0, 30)}`);
@@ -321,4 +324,14 @@ test("section labels are written as typed, not in capitals", async ({
     for (const label of await labels.all())
       await expect(label).toHaveCSS("text-transform", "none");
   }
+});
+
+test("a school's logo moves while it is pointed at", async ({ page }) => {
+  await page.goto("/");
+  const logo = page.locator(".ed-item img").first();
+  await expect(logo).toHaveCSS("animation-name", "none");
+  await logo.hover();
+  await expect(logo).toHaveCSS("animation-name", "edSway");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(logo).toHaveCSS("animation-name", "none");
 });

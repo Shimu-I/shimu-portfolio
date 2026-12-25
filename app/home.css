@@ -1540,8 +1540,18 @@
   object-fit: contain;
   transition: transform 0.25s;
 }
+/* pointing at a school lifts its logo, which then sways gently */
 .ed-item:hover img {
-  transform: scale(1.05);
+  transform: translateY(-8px) scale(1.06);
+  animation: edSway 1.8s ease-in-out 0.25s infinite;
+}
+@keyframes edSway {
+  25% {
+    transform: translateY(-11px) rotate(-5deg) scale(1.06);
+  }
+  75% {
+    transform: translateY(-5px) rotate(5deg) scale(1.06);
+  }
 }
 /* the upright line that fades at both ends */
 .ed-time {
@@ -1584,17 +1594,54 @@
   display: block;
   margin: 0 0 16px;
 }
-/* the school's initials, in the corner */
+/* The year and the school's initials are artwork, so they alone may be
+   bigger than the section's heading. */
+.ed-split i,
+.ed-main::after {
+  color: color-mix(in srgb, var(--hm-blue) 16%, transparent);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 0.95;
+  -webkit-text-stroke: 2px var(--hm-blue);
+}
+.ed-split i {
+  display: block;
+  font-size: 6.6rem;
+  letter-spacing: -0.02em;
+}
 .ed-main::after {
   content: attr(data-initials);
   position: absolute;
   right: 0;
   top: 0;
-  color: var(--hm-blue);
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 5.2rem;
   pointer-events: none;
+}
+.ed-main .ed-split {
+  position: relative;
+  width: fit-content;
+  line-height: 1;
+}
+.ed-split span {
+  display: block;
+  color: var(--hm-blue);
+  font-size: 1.05rem;
+}
+/* read aloud, but the design shows no dash */
+.ed-split s {
+  position: absolute;
+  opacity: 0;
+}
+.ed-split b {
+  display: block;
+  margin-top: 0.3em;
+}
+/* the name starts below the initials, so they never touch */
+@media (min-width: 1101px) {
+  .ed-main .ed-body {
+    align-self: start;
+    padding-top: 4.4rem;
+  }
 }
 .ed-main .ed-body p {
   margin-top: 8px;
@@ -1682,7 +1729,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ed-item img {
+  .ed-item img,
+  .ed-item:hover img {
+    transform: none;
     transition: none;
+    animation: none;
   }
 }
