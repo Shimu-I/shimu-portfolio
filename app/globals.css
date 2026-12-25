@@ -7650,3 +7650,55 @@ html:has(.cms)::view-transition-new(.page) {
   border-bottom: 0;
   background: none;
 }
+.ct-page .ct-sky .ct-neural {
+  display: block;
+}
+
+/* A short footer with small text. In px, so that big screens, where the
+   root text size grows, do not stretch it. */
+body footer[role="contentinfo"] {
+  padding: 24px 0 16px;
+}
+body footer[role="contentinfo"] .footer-grid {
+  gap: 32px;
+  padding-bottom: 16px;
+  margin-bottom: 12px;
+}
+body footer[role="contentinfo"] .footer-brand-logo {
+  margin-bottom: 4px;
+  font-size: 20px;
+}
+body footer[role="contentinfo"] p {
+  max-width: 340px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+body footer[role="contentinfo"] .footer-col h5 {
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+body footer[role="contentinfo"] .footer-col ul li {
+  margin-bottom: 0;
+  font-size: 13px;
+  line-height: 1.75;
+}
+body footer[role="contentinfo"] .footer-col ul li a {
+  font-size: 13px;
+}
+body footer[role="contentinfo"] .footer-bottom p {
+  max-width: none;
+  font-size: 12px;
+}
+body footer[role="contentinfo"] .footer-socials a {
+  width: 30px;
+  height: 30px;
+}
+@media (max-width: 680px) {
+  body footer[role="contentinfo"] .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  body footer[role="contentinfo"] .footer-grid > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
