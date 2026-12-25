@@ -118,13 +118,26 @@ export default function ProjectWindow({
           </div>
           <div className="pw-actions">
             {code && (
-              <a href={code} target="_blank" rel="noopener" className="pw-main">
+              <a
+                href={code}
+                target="_blank"
+                rel="noopener"
+                className="pw-main"
+                data-track="project"
+                data-label={title}
+              >
                 {github && <GitHub />}
                 {github ? "View on GitHub" : "View Code"}
               </a>
             )}
             {more && (
-              <a href={more} target="_blank" rel="noopener">
+              <a
+                href={more}
+                target="_blank"
+                rel="noopener"
+                data-track="project"
+                data-label={title}
+              >
                 Learn More
               </a>
             )}

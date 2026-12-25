@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import PageSnow from "@/components/PageSnow";
 import SiteSky from "@/components/SiteSky";
+import Tracker from "@/components/Tracker";
 import { getPages, getStyles } from "@/lib/site-server";
 import { styleSheet } from "@/lib/styles";
 import "./globals.css";
@@ -47,6 +48,7 @@ export default async function RootLayout({
         <Chrome>
           <Nav />
         </Chrome>
+        <Tracker />
         <SiteSky />
         <main>{children}</main>
         <Chrome>

@@ -1026,3 +1026,216 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
 .cms-message.cms-new {
   border-left: 4px solid var(--accent, #6fb0ff);
 }
+
+/* analytics */
+.cms-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+.cms-ranges a {
+  display: inline-flex;
+  align-items: center;
+}
+.cms-page h2 {
+  font-size: 1.15rem;
+  margin: 0 0 12px;
+}
+.cms-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.cms-tiles > div {
+  padding: 16px 18px;
+}
+.cms-tiles dt {
+  color: var(--text2);
+}
+.cms-tiles dd {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+.cms-chart {
+  position: relative;
+  padding-top: 18px;
+  border-bottom: 1px solid var(--border2);
+}
+.cms-chart > small {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--text3);
+}
+.cms-chart ol {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 180px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.cms-chart li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.cms-chart i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+.cms-chart li:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.cms-chart li:is(:hover, :focus-visible)::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50%;
+  z-index: 2;
+  padding: 6px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  background: #050a1c;
+  color: var(--text);
+  white-space: nowrap;
+}
+.cms-chart li:nth-child(-n + 3)::after {
+  left: 0;
+  translate: none;
+}
+.cms-chart li:nth-last-child(-n + 3)::after {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+.cms-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text3);
+  margin-block: 6px 12px;
+}
+.cms-page table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.cms-page :is(th, td) {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.cms-tops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.cms-tops ol {
+  padding: 0;
+  list-style: none;
+}
+.cms-tops li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cms-tops span {
+  overflow-wrap: anywhere;
+}
+/* small boxes, so most of it is seen at once */
+.cms-analytics {
+  max-width: 820px;
+  font-size: 0.9rem;
+}
+.cms-analytics .cms-panel {
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+.cms-analytics > :is(section, .cms-tiles, .cms-tops, .cms-mid) {
+  margin-block: 8px;
+}
+.cms-analytics .cms-button {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 0.9rem;
+}
+.cms-analytics .cms-ranges {
+  margin-block: 6px;
+}
+.cms-analytics h2 {
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+.cms-analytics > .cms-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px;
+}
+.cms-analytics > .cms-tiles > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+.cms-analytics .cms-tiles dd {
+  margin: 0;
+  font-size: 1rem;
+}
+.cms-mid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+.cms-mid > :first-child {
+  grid-column: span 2;
+}
+@media (max-width: 640px) {
+  .cms-mid > :first-child {
+    grid-column: auto;
+  }
+}
+.cms-mid .cms-tiles {
+  display: block;
+  margin: 0;
+}
+.cms-mid .cms-tiles > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cms-analytics .cms-chart {
+  padding-top: 14px;
+}
+.cms-analytics .cms-chart ol {
+  height: 70px;
+  margin: 0;
+}
+.cms-analytics .cms-axis {
+  margin-block: 2px;
+}
+.cms-analytics .cms-tops {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+.cms-analytics .cms-tops :is(ol, p) {
+  margin: 0;
+}
+.cms-analytics .cms-tops li {
+  padding: 1px 0;
+}
+.cms-analytics > p:last-child {
+  margin: 6px 0 0;
+}

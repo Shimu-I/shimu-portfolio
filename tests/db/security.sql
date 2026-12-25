@@ -140,3 +140,24 @@ select pg_temp.check_that((select count(*) = 3 from public.messages), 'the admin
 select pg_temp.check_that(pg_temp.try('update public.messages set read = true') = 3, 'and marks them read');
 select pg_temp.check_that(pg_temp.try('delete from public.messages') = 3, 'and deletes them');
 reset role;
+
+-- Analytics: visits are added through record_event only; only the admin reads.
+reset role;
+set role anon;
+select pg_temp.check_that(public.record_event('view', '/', '', 'google.com', 'BD', 'phone', 'visitor-1'), 'a visit is recorded');
+select pg_temp.check_that(public.record_event('project', '/projects', 'Demo', '', 'BD', 'phone', 'visitor-1'), 'a project click is recorded');
+select pg_temp.check_that(public.record_event('scroll', '/', '50', '', 'BD', 'phone', 'visitor-1'), 'and how far down they read');
+select pg_temp.check_that(not public.record_event('spam', '/', '', '', '', '', 'visitor-1'), 'an unknown kind is refused');
+select pg_temp.check_that(pg_temp.try('select * from public.events') = -1, 'a visitor cannot read visits');
+select pg_temp.check_that(pg_temp.try('select public.analytics(7)') = -1, 'or the totals');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.check_that((public.analytics(7) ->> 'views')::int = 0, 'a stranger gets no numbers');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.check_that(
+  (select a ->> 'views' = '1' and a ->> 'visitors' = '1' and a ->> 'projects' = '1'
+     and jsonb_array_length(a -> 'series') = 7 and jsonb_array_length(a -> 'top') = 6
+   from public.analytics(7) a),
+  'the admin gets the totals');
+reset role;

@@ -42,7 +42,14 @@ const mark = (c: Certificate) => c.icon || (c.issuer || "✦").trim().charAt(0);
 function Link({ c, text }: { c: Certificate; text: string }) {
   if (c.sample) return <span className="ce-sample">Sample</span>;
   return c.url ? (
-    <a className="ce-link" href={c.url} target="_blank" rel="noopener">
+    <a
+      className="ce-link"
+      href={c.url}
+      target="_blank"
+      rel="noopener"
+      data-track="certificate"
+      data-label={c.title}
+    >
       {text} <span aria-hidden="true">↗</span>
     </a>
   ) : null;

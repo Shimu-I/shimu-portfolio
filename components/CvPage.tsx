@@ -63,7 +63,12 @@ export default function CvPage({
       intro={head.intro}
       actions={
         <>
-          <button type="button" id="cv-dl" className="btn btn-primary">
+          <button
+            type="button"
+            id="cv-dl"
+            data-track="cv"
+            className="btn btn-primary"
+          >
             <svg
               width="14"
               height="14"
@@ -78,7 +83,12 @@ export default function CvPage({
             </svg>{" "}
             Download PDF
           </button>
-          <button type="button" id="cv-open" className="btn btn-outline">
+          <button
+            type="button"
+            id="cv-open"
+            data-track="cv"
+            className="btn btn-outline"
+          >
             <svg
               width="14"
               height="14"
@@ -209,6 +219,7 @@ export default function CvPage({
               <button
                 type="button"
                 id="cv-dl2"
+                data-track="cv"
                 aria-label="Download"
                 title="Download"
               >
@@ -225,6 +236,7 @@ export default function CvPage({
               <button
                 type="button"
                 id="cv-open2"
+                data-track="cv"
                 aria-label="Open in new tab"
                 title="Open in new tab"
               >

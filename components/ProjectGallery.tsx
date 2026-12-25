@@ -153,12 +153,23 @@ export default function ProjectGallery({
               </ul>
               <div className="pj-links">
                 {p.code && (
-                  <a href={p.code} target="_blank" rel="noopener">
+                  <a
+                    href={p.code}
+                    target="_blank"
+                    rel="noopener"
+                    data-track="project"
+                    data-label={p.title}
+                  >
                     <GitHub />
                     View Code
                   </a>
                 )}
-                <button type="button" onClick={() => setOpen(p.id)}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(p.id)}
+                  data-track="project"
+                  data-label={p.title}
+                >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <path d="M7 4.5v15l12-7.5z" strokeLinejoin="round" />
                   </svg>
