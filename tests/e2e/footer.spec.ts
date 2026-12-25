@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// the balls that visitors make; 1 and 2 are the snowman that is always there
+const rolled = '[data-ball]:not([data-ball="1"], [data-ball="2"])';
+
 test("edits the footer: preview, draft, publish on every page", async ({
   page,
 }) => {
@@ -34,4 +37,133 @@ test("edits the footer: preview, draft, publish on every page", async ({
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByRole("status")).toContainText("Published");
   await shows("Jasmin.");
+});
+
+test("snow lies in the Home footer only, and adds no height", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const snow = page.locator(".footer-snow");
+  await expect(snow).toBeVisible();
+  const height = (await footer.boundingBox())!.height;
+  await page.evaluate(() => (document.documentElement.dataset.snow = "off"));
+  await expect(snow).toBeHidden();
+  expect((await footer.boundingBox())!.height).toBe(height);
+  await page.goto("/projects");
+  await expect(footer).toBeVisible();
+  await expect(snow).toHaveCount(0);
+});
+
+test("snowballs are rolled out of the snow and stacked into a snowman", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  // one small snowman is there from the start, made of balls 1 and 2
+  const snowmen = page.locator("[data-stack]:has(.snowman-eyes)");
+  await expect(snowmen).toHaveCount(1);
+  const balls = page.locator(rolled);
+  await expect(balls).toHaveCount(0);
+
+  const drag = async (from: number[], to: number[]) => {
+    await page.mouse.move(from[0], from[1]);
+    await page.mouse.down();
+    await page.mouse.move(to[0], to[1], { steps: 12 });
+    await page.mouse.up();
+    await expect(page.locator(".footer-balls.holding")).toHaveCount(0);
+  };
+  const size = (n: number) =>
+    balls.nth(n).locator("circle").first().boundingBox();
+  const middle = async (n: number) => {
+    const b = (await size(n))!;
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  // pressing the snow and moving along rolls a ball that grows
+  const y = page.viewportSize()!.height - 3;
+  await drag([200, y], [400, y]);
+  await expect(balls).toHaveCount(1);
+  expect((await size(0))!.width).toBeGreaterThan(20);
+  await drag([600, y], [750, y]);
+  await drag([800, y], [880, y]);
+  await expect(balls).toHaveCount(3);
+  await expect(snowmen).toHaveCount(1);
+
+  const base = await middle(0);
+  // the second ball onto the first: arms and a face
+  await drag(await middle(1), [base[0] + 4, base[1] - 60]);
+  await expect(snowmen).toHaveCount(2);
+  // the third, now drawn last, adds a scarf
+  await drag(await middle(2), [base[0] - 3, base[1] - 90]);
+  await expect(page.locator('[data-stack="3"] .snowman-part')).toHaveCount(3);
+
+  // a fourth is one too many: the snowman falls apart and its balls
+  // melt into the snow, so only the one from the start is left
+  await drag([440, y], [560, y]);
+  await expect(balls).toHaveCount(4);
+  await drag(await middle(3), [base[0] + 2, base[1] - 110]);
+  await expect(page.locator('[data-stack="3"]')).toHaveCount(0);
+  await expect(balls).toHaveCount(0);
+  await expect(snowmen).toHaveCount(1);
+});
+
+test("the mouse sweeps the snow away; a click picks a ball up", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  // the snowman appears when the snow's script has started
+  await expect(page.locator(".snowman-eyes")).toBeVisible();
+  const ball = page.locator(rolled);
+  const y = page.viewportSize()!.height - 5;
+  const height = (x: number) =>
+    page
+      .locator(".footer-drift > path")
+      .first()
+      .evaluate((path: SVGPathElement, at) => {
+        // the outline has a point every few px
+        const points = [
+          ...path.getAttribute("d")!.matchAll(/L([\d.]+) ([\d.]+)/g),
+        ];
+        const near = points.find((p) => Number(p[1]) >= at)!;
+        return 100 - Number(near[2]);
+      }, x);
+  const sweep = async (from: number, to: number) => {
+    for (let x = from; x <= to; x += 6) {
+      await page.mouse.move(x, y);
+      await page.waitForTimeout(8);
+    }
+    await page.mouse.move(to + 10, y - 80);
+  };
+
+  // passing through without pressing clears the snow and makes no ball
+  expect(await height(700)).toBeGreaterThan(10);
+  await page.mouse.move(640, y - 60);
+  await sweep(640, 760);
+  await expect.poll(() => height(700)).toBeLessThan(5);
+  await expect(ball).toHaveCount(0);
+
+  // pressing and moving along does make one
+  await page.mouse.move(790, y - 60);
+  await page.mouse.move(790, y);
+  await page.mouse.down();
+  await page.mouse.move(900, y, { steps: 15 });
+  await page.mouse.up();
+  await expect(page.locator(".footer-balls.holding")).toHaveCount(0);
+  await expect(ball).toHaveCount(1);
+
+  // picked up with one click and put on the snowman with another
+  const box = (await ball.locator("circle").first().boundingBox())!;
+  await page.mouse.click(box.x + 10, box.y + 6);
+  await expect(page.locator(".footer-balls.holding")).toHaveCount(1);
+  const snowman = (await page.locator(".snowman-eyes").boundingBox())!;
+  await page.mouse.move(snowman.x + 5, snowman.y - 35, { steps: 10 });
+  await page.waitForTimeout(400);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator('[data-stack="3"] .snowman-eyes')).toHaveCount(1);
 });

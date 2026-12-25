@@ -7741,6 +7741,111 @@ body footer[role="contentinfo"] .footer-socials a {
   filter: brightness(0.65) saturate(1.6);
 }
 
+/* snow at the end of the Home footer: specks fall behind the text, and the
+   snowballs are in front of it, where they can be picked up */
+.footer-snow,
+.footer-balls,
+.footer-balls-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.footer-balls {
+  z-index: 2;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* measured from the bottom of the footer */
+.footer-balls-art > g {
+  transform: translateY(100%);
+}
+/* easy to press, also where the snow has been cleared */
+.footer-snow-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 18px;
+}
+.footer-snow-ground,
+.footer-balls-art [data-ball] {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+/* while a ball is held, nothing under it reacts */
+.footer-balls.holding {
+  pointer-events: auto;
+  cursor: grabbing;
+}
+.footer-balls.holding * {
+  cursor: grabbing;
+}
+.footer-drift {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100px;
+}
+.snowman-part {
+  animation: snowman-part 0.3s 0.45s ease-out both;
+}
+/* a blink now and then, once and then twice */
+.snowman-eyes {
+  transform-origin: 0 -3.5px;
+  animation: snowman-blink 6s infinite;
+}
+@keyframes snowman-blink {
+  0%,
+  32%,
+  36%,
+  78%,
+  82%,
+  85%,
+  89%,
+  100% {
+    transform: none;
+  }
+  34%,
+  80%,
+  87% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes snowman-part {
+  from {
+    opacity: 0;
+  }
+}
+.footer-snow i {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.55;
+  animation: footer-speck linear infinite;
+}
+.footer-snow i:nth-child(3n) {
+  width: 2px;
+  height: 2px;
+}
+@keyframes footer-speck {
+  50% {
+    translate: 14px 0;
+  }
+  to {
+    top: 100%;
+  }
+}
+[data-snow="off"] :is(.footer-snow, .footer-balls),
+body:has([data-no-snow]) :is(.footer-snow, .footer-balls) {
+  display: none;
+}
+
 [data-snow="off"] .hm-snow {
   visibility: hidden;
 }

@@ -1,0 +1,46 @@
+"use client";
+import { usePathname } from "next/navigation";
+import Snowballs from "./Snowballs";
+
+// where each speck falls (% from the left), how long it takes and when it
+// starts, in seconds
+const specks = [
+  [4, 13, 2],
+  [11, 17, 9],
+  [19, 14, 6],
+  [27, 19, 14],
+  [36, 15, 1],
+  [44, 18, 11],
+  [52, 13, 7],
+  [59, 16, 3],
+  [67, 19, 16],
+  [74, 14, 10],
+  [82, 17, 5],
+  [89, 15, 13],
+  [96, 18, 8],
+];
+
+// Snow along the bottom edge of the Home footer, to make snowmen with, and a
+// few specks falling behind the text. It lies over the footer's own padding
+// and adds no height.
+export default function FooterSnow() {
+  const path = usePathname();
+  if (path !== "/" && path !== "/index") return null;
+  return (
+    <>
+      <div className="footer-snow" aria-hidden="true">
+        {specks.map(([left, time, start]) => (
+          <i
+            key={left}
+            style={{
+              left: `${left}%`,
+              animationDuration: `${time}s`,
+              animationDelay: `-${start}s`,
+            }}
+          />
+        ))}
+      </div>
+      <Snowballs />
+    </>
+  );
+}

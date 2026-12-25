@@ -51,7 +51,13 @@ test("makes a page and sections, then removes them", async ({ page }) => {
 
   // remove both again
   await page.goto("/admin/custom");
-  await page.getByRole("button", { name: "Remove page 1" }).click();
+  // a click that comes before the form's scripts have started does nothing
+  const removePage = page.getByRole("button", { name: "Remove page 1" });
+  await expect(removePage).toBeVisible();
+  await expect(async () => {
+    if (await removePage.count()) await removePage.click();
+    await expect(removePage).toHaveCount(0, { timeout: 500 });
+  }).toPass();
   await page.getByRole("button", { name: "Remove section 2" }).click();
   await page.getByRole("button", { name: "Remove section 1" }).click();
   await publish(page);
