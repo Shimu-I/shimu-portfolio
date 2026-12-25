@@ -476,7 +476,17 @@
   width: 34px;
   height: 34px;
 }
-/* achievements: a light circles each logo; the text waits for the pointer */
+/* achievements: a light circles each logo; details wait for the pointer */
+.home {
+  --ac-ring: #ffc65c;
+  --ac-spark: #fffbe8;
+  --ac-quiet: #929dd4;
+}
+[data-theme="light"] .home {
+  --ac-ring: #c26a00;
+  --ac-spark: #e88a00;
+  --ac-quiet: #33437a;
+}
 .ac-paints {
   position: absolute;
   width: 0;
@@ -487,15 +497,21 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 24px 32px;
+  gap: 24px;
 }
 .ac-item {
-  flex: 0 1 min(320px, calc((100% - 64px) / 3));
+  flex: 0 1 calc((100% - 48px) / 3);
   text-align: center;
+}
+.ac-main {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  cursor: pointer;
 }
 .ac-logo {
   display: block;
-  width: min(100%, 240px);
+  width: min(100%, 190px);
   margin: 0 auto;
   padding: 0;
   border: 0;
@@ -513,50 +529,56 @@
   overflow: visible;
 }
 .ac-art {
-  transform-origin: 120px 100px;
+  transform-origin: 468px 400px;
   transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .ac-open .ac-art {
-  transform: translateY(-5px) scale(1.08);
-}
-.ac-floor {
-  opacity: 0.4;
-  transition: opacity 0.4s;
-}
-.ac-open .ac-floor {
-  opacity: 0.8;
+  transform: scale(1.07);
 }
 .ac-track,
+.ac-trail,
 .ac-comet > path {
   fill: none;
   stroke: var(--ac-ring);
-  stroke-width: 1.4;
-}
-.home {
-  --ac-ring: #ffc65c;
-  --ac-spark: #fffbe8;
-}
-[data-theme="light"] .home {
-  --ac-ring: #c26a00;
-  --ac-spark: #e08600;
+  stroke-width: 6;
 }
 .ac-track {
-  opacity: 0.4;
+  stroke: url(#ac-ends);
+  opacity: 0.8;
+}
+.ac-haze {
+  stroke-width: 20;
+  opacity: 0.22;
+}
+.ac-ends {
+  stop-color: var(--ac-ring);
+}
+.ac-ends stop {
+  stop-color: inherit;
+}
+.ac-trail {
+  opacity: 0.55;
 }
 .ac-comet > path {
-  stroke-width: 2.6;
+  stroke-width: 9;
   opacity: 0.45;
-  animation: ac-tail 4.5s linear infinite;
+  animation: ac-tail 5s linear infinite;
 }
-.ac-head {
+.ac-spark,
+.ac-star {
   fill: var(--ac-spark);
-  offset-path: path("M104 0A104 27 0 0 1 -104 0A104 27 0 0 1 104 0");
+}
+.ac-spark {
   offset-rotate: 0deg;
-  animation: ac-head 4.5s linear infinite;
+  animation: ac-spark 5s linear infinite;
 }
 /* the second light is half a turn behind */
-.ac-second > * {
-  animation-delay: -2.25s !important;
+.ac-comet.ac-second > * {
+  animation-delay: -2.5s;
+}
+.ac-dust {
+  fill: var(--ac-ring);
+  animation: ac-dust 2.6s ease-in-out infinite alternate;
 }
 @keyframes ac-tail {
   from {
@@ -566,50 +588,70 @@
     stroke-dashoffset: calc(var(--long) - 100px);
   }
 }
-@keyframes ac-head {
+@keyframes ac-spark {
   to {
     offset-distance: 100%;
   }
 }
-.ac-text {
-  min-height: 7.2em;
-  padding-top: 10px;
+@keyframes ac-dust {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+.ac-item h3 {
+  margin-top: 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.ac-item h3 span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ac-quiet);
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+.ac-more {
+  max-width: 320px;
+  min-height: 5.4em;
+  margin: 0 auto;
+  padding-top: 12px;
+  color: var(--hm-mute);
+  text-wrap: balance;
   opacity: 0;
-  transform: translateY(-14px);
+  transform: translateY(-12px);
   pointer-events: none;
   transition:
     opacity 0.25s,
     transform 0.35s ease-out;
 }
-.ac-open .ac-text {
+.ac-open .ac-more {
   opacity: 1;
   transform: none;
   pointer-events: auto;
 }
-.ac-text h3 {
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-.ac-text p {
-  margin-top: 6px;
-  color: var(--hm-mute);
-  text-wrap: balance;
-}
-/* on a phone the logos share a row and the chosen text goes under them all */
+/* on a phone the logos share a row and the details go under them all */
 @media (max-width: 760px) {
   .ac-list {
     gap: 20px 10px;
-    padding-bottom: 150px;
+    padding-bottom: 110px;
   }
   .ac-item {
     flex: 0 1 calc((100% - 20px) / 3);
   }
-  .ac-text {
+  .ac-item h3 {
+    font-size: 1rem;
+  }
+  .ac-item h3 span {
+    font-size: 0.95rem;
+  }
+  .ac-more {
     position: absolute;
     inset: auto 0 0;
-    height: 140px;
+    height: 100px;
     min-height: 0;
   }
 }
