@@ -154,6 +154,11 @@ export default async function Dashboard() {
                 {label}
               </Link>
             ))}
+            {/* a plain link: it downloads a file rather than opening a page */}
+            <a href="/admin/backup" download>
+              <Icon name="out" />
+              Download a backup
+            </a>
           </div>
         </section>
       </div>

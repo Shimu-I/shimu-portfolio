@@ -950,6 +950,7 @@ html:has(.cms) {
 .cms-main nav.cms-tabs {
   position: static;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-start;
   gap: 8px;
   height: auto;

@@ -25,6 +25,10 @@ The dashboard shows real counts and recent changes. **Live preview** splits the 
 
 The top of the Home page (words, chips, buttons, counters, wallpaper and snowflakes) is edited at `/admin/hero`. Its defaults are in `lib/hero.ts`.
 
+## Backup
+
+The Dashboard has **Download a backup**: one JSON file with projects, certificates, settings, drafts and messages. Pictures and PDFs are in it as links.
+
 ## Deploy
 
 Import the repo in Vercel and add the same environment variables.

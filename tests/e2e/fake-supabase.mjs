@@ -25,7 +25,11 @@ const files = new Map();
 
 const matches = (row, query) =>
   [...query].every(([name, rule]) => {
-    if (["select", "order", "limit", "on_conflict", "columns"].includes(name))
+    if (
+      ["select", "order", "limit", "offset", "on_conflict", "columns"].includes(
+        name,
+      )
+    )
       return true;
     if (rule === "is.null") return row[name] == null;
     if (rule === "not.is.null") return row[name] != null;
