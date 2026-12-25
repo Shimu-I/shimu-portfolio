@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 test("navigates between pages and toggles the theme", async ({ page }) => {
   await page.goto("/");
   for (const [link, heading] of [
-    ["Projects", "Projects"],
+    ["Projects", "Research & projects"],
     ["CV", "Curriculum Vitae"],
-    ["Certificates", "Certificates"],
+    ["Certificates", "My certificates"],
     ["Contact", "Let’s connect"],
   ]) {
     await page
@@ -20,4 +20,35 @@ test("navigates between pages and toggles the theme", async ({ page }) => {
   const before = await html.getAttribute("data-theme");
   await page.getByRole("button", { name: "Toggle dark mode" }).click();
   await expect(html).not.toHaveAttribute("data-theme", before!);
+});
+
+for (const width of [390, 1440]) {
+  test(`every page shares one header design at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = new Set<string>();
+    for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"]) {
+      await page.goto(path);
+      const title = page.locator(".ct-hero h1");
+      await expect(title).toBeVisible();
+      sizes.add(await title.evaluate((el) => getComputedStyle(el).fontSize));
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    }
+    expect(sizes.size).toBe(1);
+  });
+}
+
+test("at least a third of the first screen shows page content", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1370, height: 634 });
+  for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"]) {
+    await page.goto(path);
+    const content = await page.locator(".ct-hero + *").boundingBox();
+    expect(content!.y).toBeLessThanOrEqual((634 * 2) / 3);
+  }
 });
