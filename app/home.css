@@ -287,7 +287,7 @@
   color: var(--hm-blue);
   font-weight: 700;
 }
-/* tool logos, each on a white tile so every colour shows */
+/* tool logos, with nothing behind them */
 .tk-head {
   display: flex;
   justify-content: flex-end;
@@ -394,23 +394,53 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--hm-line);
-  transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+  color: var(--tk);
+  transition: transform 0.25s;
 }
 .tk-logos img {
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
 }
 .tk-logos li:hover > span {
   transform: translateY(-5px) rotate(-6deg) scale(1.12);
-  box-shadow:
-    0 0 0 2px var(--hm-blue),
-    0 10px 24px rgba(47, 139, 255, 0.6);
+}
+/* logos too dark for the night sky, or too pale for the light one */
+[data-theme="dark"]
+  .tk-logos
+  img:is(
+    [src="/logos/bge-embeddings.svg"],
+    [src="/logos/chatgpt.svg"],
+    [src="/logos/flask.svg"],
+    [src="/logos/github.svg"],
+    [src="/logos/notebooklm.svg"],
+    [src="/logos/ollama.svg"],
+    [src="/logos/tesseract-ocr.svg"]
+  ) {
+  filter: invert(1);
+}
+[data-theme="dark"]
+  .tk-logos
+  img:is(
+    [src="/logos/mysql.svg"],
+    [src="/logos/pdfplumber.svg"],
+    [src="/logos/pypdf.svg"],
+    [src="/logos/python-docx.svg"],
+    [src="/logos/rag.svg"],
+    [src="/logos/sql.svg"]
+  ) {
+  filter: brightness(1.8);
+}
+[data-theme="dark"] .tk-logos img[src="/logos/pandas.svg"] {
+  content: url("/logos/pandas-dark.svg");
+}
+[data-theme="dark"] .tk-logos img[src="/logos/scikit-learn.svg"] {
+  content: url("/logos/scikit-learn-dark.svg");
+}
+[data-theme="light"]
+  .tk-logos
+  img:is([src="/logos/c.svg"], [src="/logos/scipy.svg"]) {
+  filter: brightness(0.65);
 }
 @media (max-width: 1000px) {
   .tk-grid {
@@ -445,18 +475,10 @@
 .tk-name {
   border-right: 2px solid var(--tk);
 }
-.tk-logos li > span {
-  box-shadow: 0 0 0 2px var(--tk);
-}
-.tk-logos li:hover > span {
-  box-shadow:
-    0 0 0 2px var(--tk),
-    0 10px 24px var(--tk);
-}
 [data-theme="light"] .tk-row {
   --tk: color-mix(in srgb, var(--tk-base) 62%, #000);
 }
-/* the favourites get the whole width and bigger tiles */
+/* the favourites get the whole width and bigger logos */
 .tk-fav {
   grid-column: 1 / -1;
 }
@@ -468,13 +490,12 @@
   gap: 8px;
 }
 .tk-fav .tk-logos li > span {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
 }
 .tk-fav .tk-logos img {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
 }
 /* achievements: a light circles each logo; details wait for the pointer */
 .home {
@@ -1467,18 +1488,18 @@
 }
 .tk-name p {
   margin-top: 6px;
-  font-size: 0.92rem;
-  line-height: 1.55;
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 .tk-logos li {
-  font-size: 0.82rem;
+  font-size: 0.75rem;
 }
 .tk-fav .tk-logos li {
-  font-size: 0.95rem;
+  font-size: 0.87rem;
 }
 @media (min-width: 561px) {
   .tk-row {
-    grid-template-columns: 34px 158px minmax(0, 1fr);
+    grid-template-columns: 1.9rem 8.8rem minmax(0, 1fr);
     column-gap: 12px;
   }
 }
