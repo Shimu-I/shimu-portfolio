@@ -34,14 +34,14 @@ export default function Snow() {
     let popped = 0;
 
     const make = (top: boolean): Flake => {
-      // small flakes, most of them tiny
-      const size = 8 + Math.random() ** 2 * 14;
+      // medium flakes, more of the smaller ones
+      const size = 14 + Math.random() ** 2 * 20;
       return {
         x: Math.random() * w,
         y: top ? -size : Math.random() * h,
         size,
         kind: Math.floor(Math.random() * kinds),
-        speed: 0.3 + size / 45,
+        speed: 0.3 + size / 55,
         phase: Math.random() * 7,
         angle: Math.random() * 7,
         spin: (Math.random() - 0.5) * 0.01,
