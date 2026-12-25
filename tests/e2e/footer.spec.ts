@@ -51,3 +51,41 @@ test("snow lies in the Home footer only, and adds no height", async ({
   await expect(footer).toBeVisible();
   await expect(snow).toHaveCount(0);
 });
+
+test("snowballs are rolled out of the snow and stacked into a snowman", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  const balls = page.locator("[data-ball]");
+  const snowman = page.locator(".snowman-part");
+  await expect(balls).toHaveCount(3);
+  await expect(snowman).toHaveCount(0);
+
+  const drag = async (from: number[], to: number[]) => {
+    await page.mouse.move(from[0], from[1]);
+    await page.mouse.down();
+    await page.mouse.move(to[0], to[1], { steps: 12 });
+    await page.mouse.up();
+  };
+  const middle = async (n: number) => {
+    const b = (await balls.nth(n).locator("circle").first().boundingBox())!;
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  const base = await middle(0);
+  // the second ball onto the first: a head and arms
+  await drag(await middle(1), [base[0] + 4, base[1] - 60]);
+  await expect(page.locator('[data-stack="2"] .snowman-part')).toHaveCount(2);
+  // the third makes it a snowman of three; the loose one is now drawn last
+  await drag(await middle(2), [base[0] - 3, base[1] - 90]);
+  await expect(page.locator('[data-stack="3"] .snowman-part')).toHaveCount(2);
+
+  // pressing the snow and moving along rolls a new, growing ball
+  const y = page.viewportSize()!.height - 3;
+  await drag([700, y], [900, y]);
+  await expect(balls).toHaveCount(4);
+  const rolled = (await balls.last().locator("circle").first().boundingBox())!;
+  expect(rolled.width).toBeGreaterThan(20);
+});

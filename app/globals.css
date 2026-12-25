@@ -7740,26 +7740,60 @@ body footer[role="contentinfo"] .footer-socials a {
   filter: brightness(0.65) saturate(1.6);
 }
 
-/* settled snow along the bottom edge of the Home footer, behind its text */
-.footer-snow {
+/* snow at the end of the Home footer: specks fall behind the text, and the
+   snowballs are in front of it, where they can be picked up */
+.footer-snow,
+.footer-balls,
+.footer-balls-art {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   pointer-events: none;
 }
-.footer-snow svg {
+.footer-balls {
+  z-index: 2;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* measured from the bottom of the footer */
+.footer-balls-art > g {
+  transform: translateY(100%);
+}
+.footer-snow-ground {
   position: absolute;
-  bottom: 0;
+  inset: auto 0 0;
+  height: 18px;
+}
+.footer-snow-ground,
+.footer-balls-art [data-ball] {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+/* while a ball is held, nothing under it reacts */
+.footer-balls.holding {
+  pointer-events: auto;
+  cursor: grabbing;
+}
+.footer-balls.holding * {
+  cursor: grabbing;
 }
 .footer-drift {
+  position: absolute;
+  bottom: 0;
   left: 0;
   width: 100%;
   height: 20px;
 }
-.footer-snowman {
-  left: 42%;
-  height: 50px;
-  margin-bottom: 3px;
+.snowman-part {
+  animation: snowman-part 0.35s 0.15s ease-out both;
+}
+@keyframes snowman-part {
+  from {
+    opacity: 0;
+  }
 }
 .footer-snow i {
   position: absolute;
@@ -7783,8 +7817,8 @@ body footer[role="contentinfo"] .footer-socials a {
     top: 100%;
   }
 }
-[data-snow="off"] .footer-snow,
-body:has([data-no-snow]) .footer-snow {
+[data-snow="off"] :is(.footer-snow, .footer-balls),
+body:has([data-no-snow]) :is(.footer-snow, .footer-balls) {
   display: none;
 }
 
