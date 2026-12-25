@@ -139,3 +139,15 @@ test("turns the falling snow off and on, and remembers it", async ({
   await button.click();
   await expect(snow).toBeVisible();
 });
+
+test("opens dark, even if light was chosen on an earlier visit", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() => localStorage.setItem("pf-theme", "light"));
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});

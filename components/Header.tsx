@@ -35,7 +35,7 @@ export default function Header() {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem("pf-theme", next);
+      sessionStorage.setItem("pf-theme", next);
     } catch {}
     setTheme(next);
   };

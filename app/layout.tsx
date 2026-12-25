@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 const fonts =
   "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..700;1,400&family=EB+Garamond:ital,wght@0,500;1,500&family=DM+Serif+Display:ital@0;1&display=swap";
-const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem("pf-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
+const themeScript = `try{document.documentElement.dataset.theme=sessionStorage.getItem("pf-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
 const snowScript = `try{document.documentElement.dataset.snow=localStorage.getItem("pf-snow")||"on"}catch(e){}`;
 
 export default function RootLayout({
