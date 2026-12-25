@@ -73,7 +73,7 @@ export default async function Analytics({
 
   return (
     <Shell email={email} here="/admin/analytics">
-      <div className="cms-page cms-analytics">
+      <div className="cms-page cms-stats">
         <h1>Analytics</h1>
         <p>
           Your own visits are not counted. No names or computer addresses are

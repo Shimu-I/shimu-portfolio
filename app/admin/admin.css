@@ -430,7 +430,7 @@ a.cms-button {
 .cms-badge.cms-certificates {
   background: #0f9d63;
 }
-.cms-badge.cms-analytics {
+.cms-badge.cms-stats {
   background: #9a5a18;
 }
 .cms-count {
@@ -1156,36 +1156,27 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
   overflow-wrap: anywhere;
 }
 /* compact boxes that fill the width, with text that is easy to read */
-.cms-analytics {
+.cms-stats {
   max-width: 1200px;
-  font-size: 1.07rem;
 }
-.cms-analytics .cms-panel {
+.cms-stats .cms-panel {
   padding: 14px 18px;
   border-radius: 12px;
 }
-.cms-analytics > :is(section, .cms-tiles, .cms-tops, .cms-mid) {
+.cms-stats > :is(section, .cms-tiles, .cms-tops, .cms-mid) {
   margin-block: 12px;
 }
-.cms-analytics .cms-button {
-  min-height: 40px;
-}
-.cms-analytics h2 {
-  font-size: 1.25rem;
-  margin: 0 0 8px;
-}
-.cms-analytics > .cms-tiles {
+.cms-stats > .cms-tiles {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
-.cms-analytics > .cms-tiles > div {
+.cms-stats > .cms-tiles > div {
   padding: 12px 16px;
 }
-.cms-analytics > .cms-tiles dd {
+.cms-stats > .cms-tiles dd {
   margin: 2px 0 0;
-  font-size: 1.7rem;
 }
-.cms-analytics .cms-tiles dd {
+.cms-stats .cms-tiles dd {
   font-weight: 600;
 }
 .cms-mid {
@@ -1214,20 +1205,77 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
 .cms-mid .cms-tiles dd {
   margin: 0;
 }
-.cms-analytics .cms-chart ol {
+.cms-stats .cms-chart ol {
   height: 100px;
   margin: 0;
 }
-.cms-analytics .cms-axis {
+.cms-stats .cms-axis {
   margin-block: 6px;
 }
-.cms-analytics .cms-tops {
+.cms-stats .cms-tops {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px;
 }
-.cms-analytics .cms-tops :is(ol, p) {
+.cms-stats .cms-tops :is(ol, p) {
   margin: 0;
 }
-.cms-analytics .cms-tops li {
+.cms-stats .cms-tops li {
   padding: 4px 0;
+}
+
+/* One look for every admin page: the same sans-serif font, the same sizes and
+   the same width. Only the content differs. */
+.cms,
+.cms
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    legend,
+    summary,
+    p,
+    a,
+    b,
+    span,
+    small,
+    label,
+    input,
+    select,
+    textarea,
+    button,
+    li,
+    th,
+    td,
+    dt,
+    dd,
+    em
+  ) {
+  font-family: Inter, system-ui, sans-serif !important;
+}
+.cms .cms-main h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cms .cms-main :is(h2, h3, legend, .cms-group summary) {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cms .cms-main :is(p, label, li, td, th, input, select, textarea, .cms-button) {
+  font-size: 1rem;
+}
+.cms .cms-main :is(small, .cms-field small) {
+  font-size: 0.9rem;
+}
+.cms .cms-main dd {
+  font-size: 1.6rem;
+}
+/* every page starts and ends at the same place */
+.cms .cms-main > *,
+.cms .cms-stats {
+  width: 100%;
+  max-width: 1500px;
+  margin-inline: auto;
 }
