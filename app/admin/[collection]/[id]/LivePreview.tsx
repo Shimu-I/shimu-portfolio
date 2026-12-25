@@ -1,0 +1,88 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+const sizes = { Desktop: 1280, Tablet: 820, Phone: 390 };
+
+// The preview page in a frame of the chosen width, scaled to fit.
+export default function LivePreview({
+  src,
+  values,
+}: {
+  src: string;
+  values: () => object;
+}) {
+  const [size, setSize] = useState<keyof typeof sizes>("Desktop");
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  const stage = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    const watch = new ResizeObserver(([entry]) => setBox(entry.contentRect));
+    watch.observe(stage.current!);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const send = () =>
+      frame.current?.contentWindow?.postMessage(
+        { type: "cms-values", values: values() },
+        location.origin,
+      );
+    const ready = (e: MessageEvent) => {
+      if (e.origin === location.origin && e.data?.type === "cms-ready") send();
+    };
+    const form = document.getElementById("cms-edit");
+    const later = () => setTimeout(send);
+    window.addEventListener("message", ready);
+    form?.addEventListener("input", send);
+    form?.addEventListener("change", send);
+    form?.addEventListener("reset", later);
+    return () => {
+      window.removeEventListener("message", ready);
+      form?.removeEventListener("input", send);
+      form?.removeEventListener("change", send);
+      form?.removeEventListener("reset", later);
+    };
+  });
+
+  const width = sizes[size];
+  const scale = Math.min(1, box.width / width) || 1;
+  return (
+    <div className="cms-live">
+      <div className="cms-stage" ref={stage}>
+        <iframe
+          ref={frame}
+          src={src}
+          title="Live preview of your site"
+          style={{
+            width,
+            height: box.height / scale,
+            transform: `scale(${scale})`,
+            left: Math.max(0, (box.width - width * scale) / 2),
+          }}
+        />
+      </div>
+      <div className="cms-actions">
+        <span>Preview size</span>
+        {(Object.keys(sizes) as (keyof typeof sizes)[]).map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="cms-button cms-quiet"
+            aria-pressed={name === size}
+            onClick={() => setSize(name)}
+          >
+            {name}
+          </button>
+        ))}
+        <a
+          href={src.replace(/[?&]embed=1/, "")}
+          target="_blank"
+          className="cms-button cms-quiet"
+        >
+          Open in new tab
+        </a>
+      </div>
+    </div>
+  );
+}

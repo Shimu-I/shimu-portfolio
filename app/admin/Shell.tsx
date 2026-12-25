@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { hero } from "@/lib/content";
+import { signOut } from "./actions";
+import { areas } from "./areas";
+import Icon, { type IconName } from "./Icon";
+
+// The sidebar and top bar around every admin page.
+export default function Shell({
+  email,
+  here,
+  children,
+}: {
+  email: string;
+  here: string;
+  children: React.ReactNode;
+}) {
+  const item = (icon: IconName, name: string, href?: string) =>
+    href ? (
+      <Link
+        key={name}
+        href={href}
+        className="cms-item"
+        aria-current={href === here ? "page" : undefined}
+      >
+        <Icon name={icon} />
+        {name}
+      </Link>
+    ) : (
+      <span key={name} className="cms-item cms-later">
+        <Icon name={icon} />
+        {name}
+        <small>Soon</small>
+      </span>
+    );
+  return (
+    <div className="cms cms-shell">
+      <aside className="cms-side">
+        <Link href="/admin" className="cms-brand">
+          <b>
+            JSS<span>.</span>
+          </b>
+          Admin Panel
+        </Link>
+        <nav aria-label="Admin">
+          {item("dashboard", "Dashboard", "/admin")}
+          {areas.map((a) => item(a.icon, a.name, a.href))}
+        </nav>
+        <div className="cms-who">
+          <span aria-hidden="true">{hero.first[0]}</span>
+          <div>
+            <b>
+              {hero.first} {hero.last}
+            </b>
+            <small>Signed in as {email}</small>
+          </div>
+        </div>
+      </aside>
+      <div className="cms-body">
+        <header className="cms-top">
+          <form action="/admin/search" role="search">
+            <Icon name="search" />
+            <input
+              name="q"
+              type="search"
+              aria-label="Search your content"
+              placeholder="Search projects and certificates"
+            />
+          </form>
+          <Link href="/" className="cms-button cms-quiet">
+            <Icon name="out" />
+            View site
+          </Link>
+          <form action={signOut}>
+            <button className="cms-button">
+              <Icon name="exit" />
+              Sign out
+            </button>
+          </form>
+        </header>
+        <div className="cms-main">{children}</div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,109 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { collections, toValues } from "@/lib/collections";
+import { fail, listDrafts, open } from "@/lib/content-db";
+import Shell from "../../Shell";
+import { discard, useVersion } from "../actions";
+import EditForm from "./EditForm";
+
+const messages: Record<string, string> = {
+  published: "Published. It is on your site now.",
+  draft: "Saved. Visitors do not see this until you publish.",
+  restored: "Earlier version loaded. Publish to put it on your site.",
+};
+
+export default async function Edit({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ collection: string; id: string }>;
+  searchParams: Promise<{ saved?: string }>;
+}) {
+  const { collection, id } = await params;
+  const isNew = id === "new";
+  const { db, key, email } = await open(collection, isNew ? undefined : id);
+  const { one } = collections[key];
+
+  let row: Record<string, unknown> = {};
+  let draft: object | undefined;
+  let versions: {
+    id: number;
+    created_at: string;
+    snapshot: { title: string };
+  }[] = [];
+  if (!isNew) {
+    const found = await db.from(key).select("*").eq("id", id).maybeSingle();
+    fail(found.error);
+    if (!found.data) notFound();
+    row = found.data;
+    draft = (await listDrafts(db, key)).get(id);
+    const history = await db
+      .from("revisions")
+      .select("id, created_at, snapshot")
+      .eq("table_name", key)
+      .eq("row_id", id)
+      .order("id", { ascending: false })
+      .limit(10);
+    fail(history.error);
+    versions = history.data ?? [];
+  }
+  const saved = messages[(await searchParams).saved ?? ""];
+  const when = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Dhaka",
+  });
+
+  return (
+    <Shell email={email} here={`/admin/${key}`}>
+      <div className="cms-page">
+        <Link href={`/admin/${key}`} className="cms-back">
+          ← All {key}
+        </Link>
+        <h1>
+          {isNew ? "Add" : "Edit"} {one}
+        </h1>
+        {saved && (
+          <p className="cms-note" role="status">
+            {saved}
+          </p>
+        )}
+        {draft && (
+          <div className="cms-note cms-actions">
+            <span>You are seeing changes that are not published yet.</span>
+            <form action={discard.bind(null, key, id)}>
+              <button className="cms-button cms-quiet">Discard them</button>
+            </form>
+          </div>
+        )}
+        <EditForm
+          key={JSON.stringify([row, draft])}
+          collection={key}
+          id={isNew ? null : id}
+          values={toValues(key, { ...row, ...draft })}
+        >
+          {versions.length > 0 && (
+            <section className="cms-bin">
+              <h2>Earlier versions</h2>
+              <ul className="cms-rows">
+                {versions.map((v) => (
+                  <li key={v.id} className="cms-panel">
+                    <div>
+                      <h3>{v.snapshot.title}</h3>
+                      <small>{when.format(new Date(v.created_at))}</small>
+                    </div>
+                    <form action={useVersion.bind(null, key, id, v.id)}>
+                      <button className="cms-button cms-quiet">
+                        Use this version
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </EditForm>
+      </div>
+    </Shell>
+  );
+}

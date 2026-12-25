@@ -1,0 +1,30 @@
+import Page from "@/components/Page";
+import ProjectGallery from "@/components/ProjectGallery";
+import { projects } from "@/lib/content";
+import { fromRow, type ProjectRow } from "@/lib/projects";
+
+// The Projects page, shared by the live site and the admin preview.
+export default function ProjectsView({
+  rows,
+  showAll,
+}: {
+  rows: ProjectRow[];
+  showAll?: boolean;
+}) {
+  // "Test project" was only a connection check.
+  const added = rows.filter((r) => r.title !== "Test project").map(fromRow);
+  return (
+    <Page
+      id="projects"
+      tag="Projects"
+      title={
+        <>
+          Research &amp; <em>projects</em>
+        </>
+      }
+      intro="My research, software projects and undergraduate thesis."
+    >
+      <ProjectGallery projects={[...projects, ...added]} showAll={showAll} />
+    </Page>
+  );
+}

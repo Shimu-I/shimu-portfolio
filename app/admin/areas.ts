@@ -1,0 +1,54 @@
+import type { IconName } from "./Icon";
+
+// The parts of the site. Those without a link arrive in later steps.
+export type Area = {
+  icon: IconName;
+  name: string;
+  what: string;
+  href?: string;
+};
+
+export const areas: Area[] = [
+  {
+    icon: "hero",
+    name: "Hero",
+    what: "Name, intro, chips, buttons, background and snow.",
+  },
+  {
+    icon: "sections",
+    name: "Home sections",
+    what: "Education, experience, tools, reference and more.",
+  },
+  {
+    icon: "projects",
+    name: "Projects",
+    what: "Add and manage your projects showcase.",
+    href: "/admin/projects",
+  },
+  {
+    icon: "certificates",
+    name: "Certificates",
+    what: "Manage your certificates and their files.",
+    href: "/admin/certificates",
+  },
+  {
+    icon: "settings",
+    name: "Site settings",
+    what: "CV file, contact details, menu and footer.",
+  },
+  {
+    icon: "own",
+    name: "Your own sections",
+    what: "Create new sections and pages from blocks.",
+  },
+  {
+    icon: "messages",
+    name: "Messages",
+    what: "Read what visitors send from your contact form.",
+  },
+  {
+    icon: "analytics",
+    name: "Analytics",
+    what: "Track visitors, views and project clicks.",
+  },
+];

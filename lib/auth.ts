@@ -40,7 +40,13 @@ export const getAdmin = cache(async () => {
     .eq("user_id", data.user.id)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return row ? { db, email: data.user.email ?? "" } : null;
+  return row
+    ? {
+        db,
+        email: data.user.email ?? "",
+        lastLogin: data.user.last_sign_in_at,
+      }
+    : null;
 });
 
 // Call this first in every admin page and every admin action.

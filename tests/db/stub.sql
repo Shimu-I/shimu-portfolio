@@ -12,3 +12,12 @@ grant usage on schema public to anon, authenticated;
 -- The worst case: a project that grants everything on new tables by default.
 alter default privileges in schema public
   grant all on tables to anon, authenticated;
+create schema storage;
+create table storage.buckets (
+  id text primary key, name text, public boolean,
+  file_size_limit bigint, allowed_mime_types text[]
+);
+create table storage.objects (bucket_id text, name text);
+alter table storage.objects enable row level security;
+grant usage on schema storage to anon, authenticated;
+grant all on storage.objects to anon, authenticated;

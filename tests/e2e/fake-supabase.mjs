@@ -8,6 +8,83 @@ const users = {
 };
 const part = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const tokens = new Map();
+const tables = { projects: [], certificates: [], drafts: [], revisions: [] };
+
+const matches = (row, query) =>
+  [...query].every(([name, rule]) => {
+    if (["select", "order", "limit", "on_conflict", "columns"].includes(name))
+      return true;
+    if (rule === "is.null") return row[name] == null;
+    if (rule === "not.is.null") return row[name] != null;
+    return String(row[name]) === rule.slice(3);
+  });
+
+// Just enough of the database API: filters, ordering, and who may write.
+function table(req, res, url, body, admin, send) {
+  const name = url.pathname.split("/").pop();
+  const rows = tables[name];
+  const single = (req.headers.accept ?? "").includes("pgrst.object");
+  const aliases = (url.searchParams.get("select") ?? "")
+    .split(",")
+    .map((c) => c.split(":"))
+    .filter((c) => c.length === 2);
+  const reply = (list) => {
+    const out = list.map((r) => ({
+      ...r,
+      ...Object.fromEntries(aliases.map(([as, from]) => [as, r[from]])),
+    }));
+    send(200, single ? (out[0] ?? null) : out);
+  };
+  const found = rows.filter(
+    (r) =>
+      matches(r, url.searchParams) && (admin || (r.published && !r.deleted_at)),
+  );
+  if (req.method === "GET") {
+    const order = url.searchParams.get("order")?.split(",") ?? [];
+    found.sort((a, b) => {
+      for (const rule of order) {
+        const [key, way] = rule.split(".");
+        const diff = (a[key] > b[key]) - (a[key] < b[key]);
+        if (diff) return way === "desc" ? -diff : diff;
+      }
+      return 0;
+    });
+    return reply(found);
+  }
+  if (!admin) return send(401, { code: "42501", message: "denied" });
+  if (req.method === "DELETE") {
+    tables[name] = rows.filter((r) => !found.includes(r));
+    return send(204);
+  }
+  if (req.method === "PATCH") {
+    for (const row of found) {
+      if (body.title && name !== "drafts")
+        tables.revisions.push({
+          id: tables.revisions.length + 1,
+          table_name: name,
+          row_id: row.id,
+          snapshot: { ...row },
+          created_at: new Date().toISOString(),
+        });
+      Object.assign(row, body);
+    }
+    return reply(found);
+  }
+  const row = {
+    id: crypto.randomUUID(),
+    created_at: new Date().toISOString(),
+    deleted_at: null,
+    ...body,
+  };
+  const old =
+    name === "drafts" &&
+    rows.find(
+      (r) => r.table_name === row.table_name && r.row_id === row.row_id,
+    );
+  if (old) Object.assign(old, body);
+  else rows.push(row);
+  return reply([row]);
+}
 
 createServer(async (req, res) => {
   const send = (status, body) => {
@@ -56,5 +133,10 @@ createServer(async (req, res) => {
       200,
       email === "admin@example.com" ? [{ user_id: user.id }] : [],
     );
+  const admin = email === "admin@example.com";
+  if (url.pathname.startsWith("/storage/v1/object/media/"))
+    return admin ? send(200, { Key: url.pathname }) : send(400, {});
+  if (url.pathname.split("/").pop() in tables)
+    return table(req, res, url, text ? JSON.parse(text) : {}, admin, send);
   send(404, { message: "Not found" });
 }).listen(54329);

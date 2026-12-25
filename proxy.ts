@@ -23,7 +23,8 @@ export async function proxy(request: NextRequest) {
   }
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
-  response.headers.set("X-Frame-Options", "DENY");
+  // Only the editor itself may frame these pages, for the live preview.
+  response.headers.set("X-Frame-Options", "SAMEORIGIN");
   return response;
 }
 
