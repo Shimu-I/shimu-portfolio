@@ -4,8 +4,10 @@ import { requireAdmin } from "@/lib/auth";
 import { cleanHero } from "@/lib/hero";
 import { cleanHome } from "@/lib/home";
 import { loadSetting } from "../../settings";
+import { getOwn } from "@/lib/site-server";
 import LiveSections from "./LiveSections";
 import "../../../home.css";
+import "../../../own.css";
 
 export default async function Preview({
   searchParams,
@@ -17,6 +19,7 @@ export default async function Preview({
     loadSetting(db, "hero"),
     loadSetting(db, "home"),
   ]);
+  const own = await getOwn();
   return (
     <>
       {!(await searchParams).embed && (
@@ -31,6 +34,7 @@ export default async function Preview({
         <Nav />
       </div>
       <LiveSections
+        own={own.sections}
         hero={cleanHero(hero.row?.value).hero}
         home={cleanHome(draft ?? row?.value).value}
       />

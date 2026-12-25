@@ -43,6 +43,7 @@ export const areas: Area[] = [
     icon: "own",
     name: "Your own sections",
     what: "Create new sections and pages from blocks.",
+    href: "/admin/custom",
   },
   {
     icon: "messages",
