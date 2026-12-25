@@ -3,6 +3,7 @@ import Chrome from "@/components/Chrome";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import PageSnow from "@/components/PageSnow";
+import SiteSky from "@/components/SiteSky";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default function RootLayout({
         <Chrome>
           <Header />
         </Chrome>
+        <SiteSky />
         <main>{children}</main>
         <Chrome>
           <Footer />

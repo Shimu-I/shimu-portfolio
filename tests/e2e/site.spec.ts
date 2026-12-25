@@ -254,6 +254,11 @@ test("cross-fades between pages and keeps the menu bar still", async ({
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toHaveCSS("view-transition-name", "site-nav");
+  // the stars stay where they are from one page to the next
+  const sky = await page.locator(".ct-sky canvas").elementHandle();
+  await page.getByRole("link", { name: "Projects" }).first().click();
+  await expect(page).toHaveURL(/projects/);
+  expect(await sky!.evaluate((c) => c.isConnected)).toBe(true);
 });
 
 test("leaves the Contact page without breaking", async ({ page }) => {

@@ -7598,21 +7598,25 @@ nav[aria-label="Main navigation"] {
 ::view-transition-new(root) {
   animation: none;
 }
+/* the old page lifts away, then the new one rises into focus */
 ::view-transition-old(.page) {
-  animation: page-out 0.18s ease-in both;
+  animation: page-out 0.28s cubic-bezier(0.5, 0, 0.9, 0.4) both;
 }
 ::view-transition-new(.page) {
-  animation: page-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: page-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
 }
 @keyframes page-out {
   to {
     opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-36px) scale(0.97);
   }
 }
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    filter: blur(10px);
+    transform: translateY(64px) scale(0.97);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7633,7 +7637,7 @@ html:has(.cms)::view-transition-new(.page) {
 }
 
 /* one constellation behind the whole page */
-.ct-page .ct-sky {
+.ct-sky {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -7650,8 +7654,10 @@ html:has(.cms)::view-transition-new(.page) {
   border-bottom: 0;
   background: none;
 }
-.ct-page .ct-sky .ct-neural {
+.ct-sky .ct-neural {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* A short footer with small text. In px, so that big screens, where the
@@ -7877,5 +7883,31 @@ nav[aria-label="Main navigation"] .nav-inner {
   #page-contact .ct-fb {
     min-height: 0;
     margin-top: 2px;
+  }
+}
+
+/* the stars fade and grow in, and stay live while pages change */
+.ct-sky {
+  view-transition-name: site-sky;
+  animation: sky-in 1.8s ease-out both;
+}
+@keyframes sky-in {
+  from {
+    opacity: 0;
+    scale: 1.08;
+  }
+}
+::view-transition-group(site-sky) {
+  animation: none;
+}
+::view-transition-old(site-sky) {
+  display: none;
+}
+::view-transition-new(site-sky) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-sky {
+    animation: none;
   }
 }
