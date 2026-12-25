@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- small local logos */
 import Link from "next/link";
 import Channels from "@/components/Channels";
 import Reveal from "@/components/Reveal";
@@ -10,7 +11,7 @@ import {
   reference,
   tools,
 } from "@/lib/content";
-import { toolIcons } from "@/lib/tool-icons";
+import { logo } from "@/lib/logo";
 import "./home.css";
 
 export default function Home() {
@@ -110,16 +111,12 @@ export default function Home() {
           {tools.map(([group, names]) => (
             <div key={group} className="hm-card">
               <h3>{group}</h3>
-              <ul className="hm-pills">
+              <ul className="hm-logos">
                 {names.map((name) => (
                   <li key={name}>
-                    {toolIcons[name] ? (
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d={toolIcons[name]} />
-                      </svg>
-                    ) : (
-                      <span aria-hidden="true">✦</span>
-                    )}
+                    <span>
+                      <img src={logo(name)} alt="" loading="lazy" />
+                    </span>
                     {name}
                   </li>
                 ))}

@@ -314,10 +314,47 @@ body:has(.home) footer {
   background: #2f6bff;
   color: #fff;
 }
-.hm-pills svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
+/* tool logos, each on a white tile so every colour shows */
+.hm-tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hm-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 14px 8px;
+  margin-top: 14px;
+  text-align: center;
+}
+.hm-logos li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+.hm-logos li > span {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--hm-line);
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.hm-logos img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.hm-logos li:hover > span {
+  transform: translateY(-6px) rotate(-6deg) scale(1.12);
+  box-shadow:
+    0 0 0 2px var(--hm-blue),
+    0 10px 24px rgba(47, 139, 255, 0.6);
 }
 /* achievement cards turn over on hover, tap or keyboard focus */
 .hm-flip {

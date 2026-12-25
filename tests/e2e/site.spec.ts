@@ -72,3 +72,13 @@ test("the landing page has every section and channel", async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("filters the project cards", async ({ page }) => {
+  await page.goto("/projects");
+  const cards = page.locator(".pj-card");
+  await expect(cards).toHaveCount(6);
+  await page.getByRole("button", { name: "Explore All Projects" }).click();
+  await expect(cards).toHaveCount(9);
+  await page.getByRole("button", { name: "Computer Vision" }).click();
+  await expect(cards).toHaveCount(2);
+});

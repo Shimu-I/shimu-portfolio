@@ -1,3 +1,5 @@
+import type { Project } from "./projects";
+
 // Everything written on the Home page. Edit the text here.
 export const hero = {
   badge: "Aspiring AI & ML Engineer · AI Research",
@@ -65,19 +67,87 @@ export const experience = [
   },
 ];
 
+// Each tool shows the picture public/logos/<name in lowercase>.svg
 export const tools: [string, string[]][] = [
-  ["Programming Languages", ["Python", "SQL", "C", "C++", "Java"]],
+  [
+    "Programming Languages",
+    ["Python", "SQL", "C", "C++", "Java", "JavaScript"],
+  ],
   [
     "Machine Learning & Data Science",
-    ["scikit-learn", "NumPy", "Pandas", "Matplotlib", "Seaborn"],
+    [
+      "scikit-learn",
+      "XGBoost",
+      "NumPy",
+      "Pandas",
+      "SciPy",
+      "Matplotlib",
+      "Seaborn",
+      "Plotly",
+      "TF-IDF",
+      "UMAP",
+    ],
   ],
   [
     "Deep Learning & Computer Vision",
-    ["TensorFlow", "PyTorch", "OpenCV", "Hugging Face"],
+    [
+      "TensorFlow",
+      "PyTorch",
+      "Keras",
+      "OpenCV",
+      "Hugging Face",
+      "RoBERTa",
+      "ResNet-18",
+      "Xception",
+      "EfficientNet",
+      "BiLSTM",
+      "Self-Attention",
+      "Grad-CAM",
+    ],
   ],
-  ["LLM & Generative AI", ["RAG", "Ollama", "ChromaDB", "LLM Applications"]],
-  ["Databases", ["MySQL"]],
-  ["Development & Data Tools", ["Git", "GitHub", "Jupyter", "Kaggle"]],
+  [
+    "LLM & NLP",
+    [
+      "RAG",
+      "Ollama",
+      "ChromaDB",
+      "BGE Embeddings",
+      "LanguageTool",
+      "Tesseract OCR",
+      "PyMuPDF",
+      "pdfplumber",
+      "pypdf",
+      "python-docx",
+      "LLM Applications",
+    ],
+  ],
+  [
+    "Backend & Databases",
+    [
+      "Flask",
+      "FastAPI",
+      "Streamlit",
+      "JavaFX",
+      "TCP Sockets",
+      "MySQL",
+      "SQLite",
+    ],
+  ],
+  [
+    "Tools & Platforms",
+    [
+      "Git",
+      "GitHub",
+      "Docker",
+      "pytest",
+      "Playwright",
+      "psutil",
+      "plyer",
+      "Jupyter",
+      "Google Colab",
+      "Kaggle",
+    ],
+  ],
   ["Web Technologies", ["HTML5", "CSS3", "Tailwind CSS"]],
   ["Design Tools", ["Figma", "Photoshop"]],
   ["Operating Systems", ["Linux", "Ubuntu", "Windows"]],
@@ -120,4 +190,142 @@ export const channels = [
   { handle: "DataWithBaraa", name: "Data with Baraa" },
   { handle: "stanfordonline", name: "Stanford Online" },
   { handle: "HauntingTube", name: "Haunting Tube" },
+];
+
+// Projects from the CV. Entries added in Supabase are shown after these.
+export const projects: Project[] = [
+  {
+    title: "Beyond Popularity",
+    subtitle:
+      "Bias-controlled re-evaluation of HMA-GCA for circRNA–miRNA interaction prediction.",
+    summary:
+      "Reassessed HMA-GCA, analyzed degree bias and negative sampling, and proposed a more reliable evaluation protocol.",
+    tags: ["Python", "PyTorch", "GNN", "Bioinformatics"],
+    groups: ["Research", "ML / AI"],
+    image: "/projects/rna.svg",
+    links: [
+      {
+        label: "View Code",
+        url: "https://github.com/Shimu-I/circrna-mirna-bias-audit",
+      },
+      {
+        label: "Learn More",
+        url: "https://github.com/Shimu-I/circrna-mirna-bias-audit#readme",
+      },
+    ],
+  },
+  {
+    title: "Deepfake Localization",
+    subtitle: "Beyond Binary: Explainable AI (XAI) for deepfake detection.",
+    summary:
+      "Built an interpretable model to localize manipulated regions with visual explanations.",
+    tags: ["Python", "OpenCV", "XAI"],
+    groups: ["Research", "ML / AI", "Computer Vision"],
+    image: "/projects/deepfake.svg",
+    links: [
+      {
+        label: "View Code",
+        url: "https://github.com/Shimu-I/Beyond-Binary-Deepfake-Detection",
+      },
+      { label: "Learn More", url: "https://youtu.be/nOJmI-gsr8Y" },
+    ],
+  },
+  {
+    title: "Beyond the Needle",
+    subtitle: "Undergraduate thesis: anemia screening",
+    summary:
+      "Attention-based multimodal deep learning on fingertip and palm videos, fingernail images and patient data.",
+    tags: ["Deep Learning", "Attention", "Multimodal"],
+    groups: ["Research", "ML / AI", "Computer Vision"],
+    image: "/projects/anemia.svg",
+    links: [
+      { label: "View Code", url: "https://github.com/Shimu-I/anemia-research" },
+    ],
+  },
+  {
+    title: "Personal Study Room",
+    subtitle: "Offline RAG study assistant",
+    summary:
+      "Answers questions from your own PDFs with page citations, plus OCR, flashcards and 52 automated tests.",
+    tags: ["Ollama", "ChromaDB", "Streamlit"],
+    groups: ["Software", "ML / AI"],
+    image: "/projects/study.svg",
+    links: [
+      {
+        label: "View Code",
+        url: "https://github.com/Shimu-I/personal-study-room",
+      },
+    ],
+  },
+  {
+    title: "DocOcto",
+    subtitle: "AI-assisted academic writing reviewer",
+    summary:
+      "Local-first checks for writing and APA citations. 82% precision and 51% recall on 41 paragraphs.",
+    tags: ["Flask", "LanguageTool", "Ollama"],
+    groups: ["Software", "ML / AI"],
+    image: "/projects/dococto.svg",
+    links: [{ label: "View Code", url: "https://github.com/Shimu-I/DocOcto" }],
+  },
+  {
+    title: "AI Document Analyst",
+    subtitle: "Any document to clean Markdown",
+    summary:
+      "Converts PDF, Office and scanned files with OCR, summaries and token estimates, through web, CLI and API.",
+    tags: ["FastAPI", "Tesseract OCR", "Docker"],
+    groups: ["Software", "ML / AI"],
+    image: "/projects/analyst.svg",
+    links: [
+      {
+        label: "View Code",
+        url: "https://github.com/Shimu-I/ai-document-analyst",
+      },
+    ],
+  },
+  {
+    title: "Sentiment Analysis",
+    subtitle: "RoBERTa web app",
+    summary:
+      "Classifies text as positive, neutral or negative and shows the softmax scores.",
+    tags: ["PyTorch", "Hugging Face", "Streamlit"],
+    groups: ["Software", "ML / AI"],
+    image: "/projects/sentiment.svg",
+    links: [
+      {
+        label: "View Code",
+        url: "https://github.com/Shimu-I/sentiment_analysis_project",
+      },
+    ],
+  },
+  {
+    title: "Scribble",
+    subtitle: "Story sharing and writing platform",
+    summary:
+      "JavaFX and MySQL desktop platform with co-authoring, real-time group chat and writing contests.",
+    tags: ["Java", "JavaFX", "MySQL"],
+    groups: ["Software"],
+    image: "/projects/scribble.svg",
+    links: [
+      { label: "View Code", url: "https://github.com/Shimu-I/scribble_1.0" },
+      {
+        label: "Learn More",
+        url: "https://www.youtube.com/watch?v=PdtZroIYYjE",
+      },
+    ],
+  },
+  {
+    title: "Smart Battery Alert",
+    subtitle: "Background battery monitor",
+    summary:
+      "Sends desktop notifications to keep the charge between 40% and 80%.",
+    tags: ["Python", "psutil", "plyer"],
+    groups: ["Software", "Others"],
+    image: "/projects/battery.svg",
+    links: [
+      {
+        label: "View Code",
+        url: "https://github.com/Shimu-I/smart-battery-alert",
+      },
+    ],
+  },
 ];
