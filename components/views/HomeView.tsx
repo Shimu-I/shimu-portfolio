@@ -101,7 +101,13 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
 
   return (
     <div className="home" data-no-snow={hero.snow.on ? undefined : true}>
-      <div className="hm-sky" style={sky} aria-hidden="true" />
+      <div
+        className="hm-sky"
+        style={sky}
+        // the supplied picture has its own light-theme twin
+        data-default={hero.background === "/snow-sky.webp" || undefined}
+        aria-hidden="true"
+      />
       <Stars />
       {hero.snow.on && (
         <Snow key={JSON.stringify(hero.snow)} settings={hero.snow} />

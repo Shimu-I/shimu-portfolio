@@ -132,6 +132,8 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
     };
     const click = (e: MouseEvent) => {
       if (document.documentElement.dataset.snow === "off") return;
+      // flakes are hidden behind the footer
+      if ((e.target as Element).closest?.("footer")) return;
       const hit = flakes.find(
         (f) =>
           !f.gone &&

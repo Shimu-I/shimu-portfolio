@@ -15,13 +15,6 @@
   --hm-line: rgba(11, 70, 168, 0.45);
   --hm-card: #fff;
 }
-[data-theme="light"] .home .hm-section {
-  margin-block: 28px;
-  border: 1px solid var(--hm-line);
-  border-radius: 22px;
-  background: #e9f0ff;
-  box-shadow: 0 10px 30px rgba(15, 40, 110, 0.14);
-}
 [data-theme="light"] .home .hm-card {
   box-shadow: 0 4px 16px rgba(15, 40, 110, 0.14);
 }
@@ -44,10 +37,6 @@
 [data-theme="light"] .hm-sky {
   filter: invert(1) hue-rotate(180deg);
   opacity: 0.55;
-}
-body:has(.home) footer {
-  position: relative;
-  z-index: 1;
 }
 .hm-hero,
 .home .hm-section {
@@ -1099,4 +1088,37 @@ body:has(.home[data-no-snow]) .btn-snow {
   .hm-focus {
     margin-block: 0.9svh;
   }
+}
+
+/* Light theme: the pale blue sky and ink of the supplied picture */
+[data-theme="light"] .hm-sky[data-default] {
+  background-color: #cfe0fc;
+  /* over the wallpaper set in the page, which is the dark one */
+  background-image: url("/snow-sky-light.webp") !important;
+  filter: none;
+  opacity: 1;
+}
+[data-theme="light"] body:has(.home) {
+  background: #cfe0fc;
+}
+/* the picture's palette on every section, not just the first screen */
+[data-theme="light"] .home {
+  --hm-text: #05082a;
+  --hm-mute: #0c1440;
+  --hm-blue: #0036c9;
+  --hm-line: rgba(30, 90, 220, 0.42);
+  --hm-card: rgba(255, 255, 255, 0.82);
+  --grad-em: linear-gradient(100deg, #04062a, #06228f 45%, #0a5cff);
+  color: var(--hm-text);
+}
+[data-theme="light"] .hm-hero h1 em {
+  background-image: linear-gradient(
+    100deg,
+    #04062a 10%,
+    #06228f 45%,
+    #0a5cff 90%
+  );
+}
+[data-theme="light"] .home .hm-primary {
+  background: linear-gradient(135deg, #0034c2, #0a6cff);
 }
