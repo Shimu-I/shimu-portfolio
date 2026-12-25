@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hero } from "@/lib/content";
+import { defaultHero as owner } from "@/lib/hero";
 import { signOut } from "./actions";
 import { areas } from "./areas";
 import Icon, { type IconName } from "./Icon";
@@ -46,10 +46,10 @@ export default function Shell({
           {areas.map((a) => item(a.icon, a.name, a.href))}
         </nav>
         <div className="cms-who">
-          <span aria-hidden="true">{hero.first[0]}</span>
+          <span aria-hidden="true">{owner.first[0]}</span>
           <div>
             <b>
-              {hero.first} {hero.last}
+              {owner.first} {owner.last}
             </b>
             <small>Signed in as {email}</small>
           </div>

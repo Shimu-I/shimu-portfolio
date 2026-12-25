@@ -1,26 +1,6 @@
 import type { Project } from "./projects";
 
 // Everything written on the Home page. Edit the text here.
-export const hero = {
-  badge: "Aspiring AI & ML Engineer · AI Research",
-  first: "Jasmin Sultana",
-  last: "Shimu",
-  // Words between ** are highlighted.
-  intro:
-    "I explore and build intelligent systems through **Machine Learning**, **Deep Learning**, and **Artificial Intelligence**. Driven by curiosity, I experiment with data, models, and emerging technologies to turn ideas into practical solutions.",
-  focus: [
-    "Machine Learning",
-    "Deep Learning",
-    "NLP & LLMs",
-    "Computer Vision",
-    "RAG & AI Systems",
-  ],
-  stats: [
-    { value: 11, label: "Software Projects" },
-    { value: 3, label: "Research Projects" },
-  ],
-};
-
 export const education = [
   {
     school: "United International University",

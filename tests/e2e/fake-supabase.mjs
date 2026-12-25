@@ -8,7 +8,13 @@ const users = {
 };
 const part = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const tokens = new Map();
-const tables = { projects: [], certificates: [], drafts: [], revisions: [] };
+const tables = {
+  projects: [],
+  certificates: [],
+  drafts: [],
+  revisions: [],
+  settings: [],
+};
 
 const matches = (row, query) =>
   [...query].every(([name, rule]) => {
@@ -37,7 +43,8 @@ function table(req, res, url, body, admin, send) {
   };
   const found = rows.filter(
     (r) =>
-      matches(r, url.searchParams) && (admin || (r.published && !r.deleted_at)),
+      matches(r, url.searchParams) &&
+      (admin || name === "settings" || (r.published && !r.deleted_at)),
   );
   if (req.method === "GET") {
     const order = url.searchParams.get("order")?.split(",") ?? [];
@@ -58,7 +65,7 @@ function table(req, res, url, body, admin, send) {
   }
   if (req.method === "PATCH") {
     for (const row of found) {
-      if (body.title && name !== "drafts")
+      if ((body.title || body.value) && name !== "drafts")
         tables.revisions.push({
           id: tables.revisions.length + 1,
           table_name: name,

@@ -23,6 +23,8 @@ Projects and certificates are edited at `/admin`: add, edit, reorder, hide and d
 
 The dashboard shows real counts and recent changes. **Live preview** splits the editor and the site side by side.
 
+The top of the Home page (words, chips, buttons, counters, wallpaper and snowflakes) is edited at `/admin/hero`. Its defaults are in `lib/hero.ts`.
+
 ## Deploy
 
 Import the repo in Vercel and add the same environment variables.
