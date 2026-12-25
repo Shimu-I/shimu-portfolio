@@ -30,15 +30,17 @@ export default function Page({
   actions,
   children,
 }: Props) {
-  const hero = useRef<HTMLDivElement>(null);
+  const sky = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pageId = `page-${id}`;
-  useEffect(() => makeNeuralCT(canvas.current, hero.current, pageId), [pageId]);
+  useEffect(() => makeNeuralCT(canvas.current, sky.current, pageId), [pageId]);
   return (
     <div className="page active ct-page" id={pageId} onPointerMove={moveGlow}>
+      <div className="ct-sky" ref={sky} aria-hidden="true">
+        <canvas className="ct-neural" ref={canvas} />
+      </div>
       <div className="ct">
-        <div className="ct-hero" ref={hero}>
-          <canvas className="ct-neural" ref={canvas} aria-hidden="true" />
+        <div className="ct-hero">
           <div className="ct-hin">
             <div className="ct-tag">{tag}</div>
             <h1>{title}</h1>
