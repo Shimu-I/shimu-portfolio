@@ -1279,3 +1279,23 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
   max-width: 1500px;
   margin-inline: auto;
 }
+
+/* every box has the same, compact spacing */
+.cms .cms-main :is(.cms-panel, .cms-card) {
+  padding: 14px 18px;
+}
+/* a section's logo, in its own colour */
+.cms-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--accent, #7c5cff);
+}
+.cms-feed .cms-mark svg {
+  width: 17px;
+  height: 17px;
+  color: #fff;
+}
