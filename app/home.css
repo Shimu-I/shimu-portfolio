@@ -15,14 +15,6 @@
   --hm-line: rgba(11, 70, 168, 0.45);
   --hm-card: #fff;
 }
-[data-theme="light"] .home .hm-section {
-  margin-block: 28px;
-  border: 1px solid var(--hm-line);
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(15, 40, 110, 0.14);
-}
 [data-theme="light"] .home .hm-card {
   box-shadow: 0 4px 16px rgba(15, 40, 110, 0.14);
 }
@@ -45,10 +37,6 @@
 [data-theme="light"] .hm-sky {
   filter: invert(1) hue-rotate(180deg);
   opacity: 0.55;
-}
-body:has(.home) footer {
-  position: relative;
-  z-index: 1;
 }
 .hm-hero,
 .home .hm-section {
@@ -1130,24 +1118,4 @@ body:has(.home[data-no-snow]) .btn-snow {
 }
 [data-theme="light"] .home .hm-primary {
   background: linear-gradient(135deg, #0034c2, #0a6cff);
-}
-
-[data-theme="light"] body:has(.home) footer {
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(30, 90, 220, 0.42);
-  color: #0c1440;
-}
-[data-theme="light"] body:has(.home) footer :is(p, a, h5, span, li) {
-  color: #0c1440;
-}
-[data-theme="light"] body:has(.home) footer .footer-bottom {
-  border-color: rgba(30, 90, 220, 0.3);
-}
-[data-theme="light"] body:has(.home) footer .footer-socials a {
-  border-color: rgba(30, 90, 220, 0.42);
-}
-[data-theme="light"] body:has(.home) footer a:hover,
-[data-theme="light"] body:has(.home) footer .footer-brand-logo span {
-  color: #0036c9;
 }
