@@ -38,7 +38,7 @@ const forms: Record<
     ],
   },
   experience: {
-    title: "Experience, newest first",
+    title: "Experience, Newest First",
     one: "job",
     of: "experience",
     fields: [
@@ -50,7 +50,7 @@ const forms: Record<
     ],
   },
   tools: {
-    title: "Tool groups",
+    title: "Tool Groups",
     one: "group",
     of: "tools",
     fields: [
@@ -61,7 +61,7 @@ const forms: Record<
     ],
   },
   logos: {
-    title: "Your own tool logos",
+    title: "Your Own Tool Logos",
     one: "logo",
     of: "tools",
     fields: [
@@ -191,7 +191,7 @@ export default function HomeForm({
             <input type="hidden" name="value" value={JSON.stringify(home)} />
             <Rows
               folded
-              title="Section order and headings"
+              title="Section Order And Headings"
               one="section"
               items={home.sections as unknown as Record<string, string>[]}
               name={(s) => sectionNames[s.id as Section["id"]]}

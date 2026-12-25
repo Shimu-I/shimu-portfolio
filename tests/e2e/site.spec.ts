@@ -3,10 +3,10 @@ import { expect, test } from "@playwright/test";
 test("navigates between pages and toggles the theme", async ({ page }) => {
   await page.goto("/");
   for (const [link, heading] of [
-    ["Projects", "Research & projects"],
+    ["Projects", "Research & Projects"],
     ["CV", "Curriculum Vitae"],
-    ["Certificates", "My certificates"],
-    ["Contact", "Let’s connect"],
+    ["Certificates", "My Certificates"],
+    ["Contact", "Let’s Connect"],
   ]) {
     await page
       .getByRole("navigation")
@@ -58,10 +58,10 @@ test("the landing page has every section and channel", async ({ page }) => {
   for (const name of [
     "Education",
     "Experience",
-    "Tools I have used",
+    "Tools I Have Used",
     "Achievements",
-    "Academic reference",
-    "My favourite YouTube channels",
+    "Academic Reference",
+    "My Favourite YouTube Channels",
   ]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
   }
@@ -148,7 +148,7 @@ test("shows sample certificates as a gallery or a directory", async ({
   await page.getByRole("button", { name: "All", exact: true }).click();
   await page.getByRole("button", { name: "Directory" }).click();
   await expect(
-    page.getByRole("heading", { name: "Learning, documented." }),
+    page.getByRole("heading", { name: "Learning, Documented." }),
   ).toBeVisible();
   await expect(page.locator(".ce-group")).toHaveCount(4);
   await expect(cards).toHaveCount(12);

@@ -7,7 +7,7 @@ const boxes = [{ key: "logo", label: "Letters in the corner" }];
 const lists = [
   {
     key: "links",
-    title: "Menu items",
+    title: "Menu Items",
     one: "menu item",
     max: 8,
     blank: { label: "New", url: "/#education" },

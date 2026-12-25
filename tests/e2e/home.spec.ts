@@ -15,7 +15,7 @@ test("edits the home sections: preview, publish, put back", async ({
 
   await page.getByRole("button", { name: "Live preview" }).click();
   const site = page.frameLocator('iframe[title="Live preview of your site"]');
-  await page.getByText("Section order and headings").click();
+  await page.getByText("Section Order And Headings").click();
   // drag Reference to the top, and hide the YouTube channels
   await page
     .getByTitle("Drag section 5")
@@ -24,12 +24,12 @@ test("edits the home sections: preview, publish, put back", async ({
   await expect(site.locator(".hm-section").first()).toHaveId("reference");
   await expect(site.locator("#interests")).toHaveCount(0);
 
-  await page.getByText("Experience, newest first").click();
+  await page.getByText("Experience, Newest First").click();
   await page.getByRole("button", { name: "Add a job" }).click();
   await page.getByLabel("Role of job 4").fill("Lab Assistant");
   await expect(site.locator(".jn-card")).toHaveCount(4);
 
-  await page.getByText("Tool groups").click();
+  await page.getByText("Tool Groups").click();
   await page
     .getByLabel("Tools, separated by commas of group 8")
     .fill("Figma, Blender");

@@ -10,7 +10,7 @@ export default async function HeroPage({
   return (
     <SettingPage
       setting="hero"
-      title="Hero section"
+      title="Hero Section"
       saved={(await searchParams).saved}
       form={(value, history) => {
         const { hero } = cleanHero(value);

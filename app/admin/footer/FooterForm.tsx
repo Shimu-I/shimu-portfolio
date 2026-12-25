@@ -71,7 +71,7 @@ export default function FooterForm({
             {box("brand", "Name in the corner")}
             {box("text", "Line under the name", true)}
             <Rows
-              title="Link columns"
+              title="Link Columns"
               one="column"
               items={footer.columns}
               max={4}
@@ -87,7 +87,7 @@ export default function FooterForm({
               onChange={(columns) => set({ columns })}
             />
             <Rows
-              title="Social icons"
+              title="Social Icons"
               one="icon"
               items={footer.socials}
               max={8}

@@ -13,10 +13,10 @@ const messages: Record<string, string> = {
 
 const siteSettings: [SettingKey, string][] = [
   ["menu", "Menu"],
-  ["contact", "Contact details"],
-  ["pages", "Page titles & theme"],
+  ["contact", "Contact Details"],
+  ["pages", "Page Titles & Theme"],
   ["footer", "Footer"],
-  ["cv", "CV file"],
+  ["cv", "CV File"],
 ];
 
 // The frame around an editor: what was saved, what is waiting, and history.
@@ -68,7 +68,7 @@ export default async function SettingPage({
       <div className="cms-page">
         <h1>{title}</h1>
         {siteSettings.some(([key]) => key === setting) && (
-          <nav className="cms-tabs" aria-label="Site settings">
+          <nav className="cms-tabs" aria-label="Site Settings">
             {siteSettings.map(([key, name]) => (
               <Link
                 key={key}
@@ -98,7 +98,7 @@ export default async function SettingPage({
           draft ?? row?.value,
           versions.length > 0 && (
             <section className="cms-bin">
-              <h2>Earlier versions</h2>
+              <h2>Earlier Versions</h2>
               <ul className="cms-rows">
                 {versions.map((v) => (
                   <li key={v.id} className="cms-panel">

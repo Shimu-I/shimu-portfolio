@@ -23,7 +23,7 @@ test("edits words, size and colour from the preview", async ({ page }) => {
   };
   await pick();
   const words = page.getByLabel("Words", { exact: true });
-  await expect(words).toHaveValue("My **education**");
+  await expect(words).toHaveValue("My **Education**");
   await words.fill("My **studies**");
   await page.getByRole("button", { name: "Change words" }).click();
   await expect(heading).toHaveText("My studies");
@@ -35,7 +35,7 @@ test("edits words, size and colour from the preview", async ({ page }) => {
   // nothing changes on the site before Publish
   const visitor = await page.context().newPage();
   await visitor.goto("/");
-  await expect(visitor.locator("#education h2")).toHaveText("My education");
+  await expect(visitor.locator("#education h2")).toHaveText("My Education");
   await expect(visitor.locator("#education h2")).toHaveCSS("zoom", "1");
 
   await publish(page);
@@ -51,11 +51,11 @@ test("edits words, size and colour from the preview", async ({ page }) => {
   await page.goto("/admin/home");
   await expect(heading).toHaveText("My studies");
   await pick();
-  await words.fill("My **education**");
+  await words.fill("My **Education**");
   await page.getByRole("button", { name: "Change words" }).click();
   await page.getByRole("button", { name: "Usual style" }).click();
   await publish(page);
   await visitor.reload();
-  await expect(visitor.locator("#education h2")).toHaveText("My education");
+  await expect(visitor.locator("#education h2")).toHaveText("My Education");
   await expect(visitor.locator("#education h2")).toHaveCSS("zoom", "1");
 });

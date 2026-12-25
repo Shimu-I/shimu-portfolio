@@ -11,7 +11,7 @@ test("makes a page and sections, then removes them", async ({ page }) => {
   await page.getByLabel("Password").fill("correct-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("link", { name: "Manage Your own sections" }).click();
+  await page.getByRole("link", { name: "Manage Your Own Sections" }).click();
   await page.getByRole("button", { name: "Live preview" }).click();
   const site = page.frameLocator('iframe[title="Live preview of your site"]');
 

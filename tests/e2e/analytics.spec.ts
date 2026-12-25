@@ -37,14 +37,14 @@ test("visits and clicks show up in analytics, but not the owner's", async ({
   await expect(page).toHaveURL(/\/admin$/);
   await page.getByRole("link", { name: "Manage Analytics" }).click();
   await expect(
-    page.getByRole("region", { name: "Pages viewed" }),
+    page.getByRole("region", { name: "Pages Viewed" }),
   ).toContainText("/projects");
   await expect(page.locator(".cms-tiles > div").nth(4)).toContainText("1");
   await expect(
-    page.getByRole("region", { name: "Other buttons and links" }),
+    page.getByRole("region", { name: "Other Buttons And Links" }),
   ).toContainText("Research Projects");
   await page.getByRole("link", { name: "Today" }).click();
-  await expect(page.getByRole("heading", { name: /by hour/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /By Hour/ })).toBeVisible();
 
   // signed in: visiting the site sends nothing, even after signing out
   let mine = 0;

@@ -17,7 +17,7 @@ export const areas: Area[] = [
   },
   {
     icon: "sections",
-    name: "Home sections",
+    name: "Home Sections",
     what: "Education, experience, tools, reference and more.",
     href: "/admin/home",
   },
@@ -35,13 +35,13 @@ export const areas: Area[] = [
   },
   {
     icon: "settings",
-    name: "Site settings",
+    name: "Site Settings",
     what: "Menu, contact details, page titles, theme, CV and footer.",
     href: "/admin/menu",
   },
   {
     icon: "own",
-    name: "Your own sections",
+    name: "Your Own Sections",
     what: "Create new sections and pages from blocks.",
     href: "/admin/custom",
   },

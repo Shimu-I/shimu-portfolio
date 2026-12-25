@@ -10,7 +10,7 @@ export default async function HomeSections({
   return (
     <SettingPage
       setting="home"
-      title="Home sections"
+      title="Home Sections"
       saved={(await searchParams).saved}
       form={(stored, history) => {
         const { value } = cleanHome(stored);
