@@ -1,16 +1,18 @@
 # ❄️ Shimu's Portfolio
 
-I wanted a portfolio that is easy to manage and easy to use. After many days of building it with Claude, it is finally here!
+I always wanted a portfolio that is easy to manage, easy to use, and truly feels like me. After many days of building it with Claude, it is finally here!
 
-**[Visit the live site](https://shimu-portfolio-beta.vercel.app)** and feel free to [leave a comment](https://shimu-portfolio-beta.vercel.app/contact).
+**[Visit the live site](https://shimu-portfolio-beta.vercel.app)** and feel free to [leave a comment](https://shimu-portfolio-beta.vercel.app/contact). I would love to hear from you.
 
 [![The front page: my name on a starry winter night with falling snowflakes](docs/home.png)](https://shimu-portfolio-beta.vercel.app)
 
 ## 🌌 The inspiration
 
-Winter is my favourite season, although I have never seen snowfall where I live. The first time I saw a snowflake, I fell in love, and I wanted to look at it all the time.
+Winter is my favourite season, yet where I live, I have never seen snow fall. The first time I saw a snowflake, I fell in love with it. I wanted to look at it all the time, so I made a place where it never stops snowing.
 
-I also love the night, especially a winter night with a starry sky. Add my favourite colour, sapphire blue, and star constellations, and you have this design. This is how I always imagined my portfolio.
+I love the night too, especially a winter night with a sky full of stars. Sapphire blue and star constellations are also close to my heart, so they became part of this design.
+
+This is how I always envisioned my portfolio: a quiet, starry winter night that I can visit whenever I want.
 
 ## ✨ Features
 
@@ -55,4 +57,4 @@ The full steps for the database, admin and deployment are in the [setup guide](d
 
 ## 💙 Credits
 
-Designed and imagined by **Jasmin Sultana Shimu**, with **Claude** by Anthropic as my helping hand.
+Imagined and designed by me, **Jasmin Sultana Shimu**, with **Claude** by Anthropic as my helping hand. Together, we brought this vision to life.
