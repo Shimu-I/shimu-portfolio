@@ -130,6 +130,7 @@ export async function discardSetting(key: string) {
   if (row) {
     await dropDraft(db, row.id);
     await note(db, key, "Discarded changes to");
+    revalidatePath(`/admin/${key}`);
   }
   redirect(`/admin/${key}`);
 }
@@ -148,5 +149,6 @@ export async function useSettingVersion(key: string, version: number) {
     .single();
   fail(error);
   await writeDraft(db, row.id, setting.clean(data!.snapshot.value).value);
+  revalidatePath(`/admin/${key}`);
   redirect(`/admin/${key}?saved=restored`);
 }

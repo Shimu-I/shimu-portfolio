@@ -33,23 +33,29 @@ export default async function Edit({
     created_at: string;
     snapshot: { title: string };
   }[] = [];
-  if (!isNew) {
-    const found = await db.from(key).select("*").eq("id", id).maybeSingle();
+  let buttons: Awaited<ReturnType<typeof loadSetting>>;
+  if (isNew) buttons = await loadSetting(db, "buttons");
+  else {
+    const [found, drafts, history, choices] = await Promise.all([
+      db.from(key).select("*").eq("id", id).maybeSingle(),
+      listDrafts(db, key),
+      db
+        .from("revisions")
+        .select("id, created_at, snapshot")
+        .eq("table_name", key)
+        .eq("row_id", id)
+        .order("id", { ascending: false })
+        .limit(10),
+      loadSetting(db, "buttons"),
+    ]);
+    buttons = choices;
     fail(found.error);
     if (!found.data) notFound();
     row = found.data;
-    draft = (await listDrafts(db, key)).get(id);
-    const history = await db
-      .from("revisions")
-      .select("id, created_at, snapshot")
-      .eq("table_name", key)
-      .eq("row_id", id)
-      .order("id", { ascending: false })
-      .limit(10);
+    draft = drafts.get(id);
     fail(history.error);
     versions = history.data ?? [];
   }
-  const buttons = await loadSetting(db, "buttons");
   const saved = messages[(await searchParams).saved ?? ""];
   const when = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",

@@ -299,6 +299,7 @@ export async function discard(key: string, id: string) {
   const admin = await open(key, id);
   await dropDraft(admin, id);
   await note(admin.db, admin.key, "Discarded changes to");
+  refresh(admin);
   redirect(`/admin/${admin.key}/${id}`);
 }
 
