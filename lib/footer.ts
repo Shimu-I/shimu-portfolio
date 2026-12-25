@@ -47,7 +47,8 @@ export const defaultFooter: Footer = {
 };
 
 // A page of this site, a web address or an email address. Nothing else.
-const safe = (url: string) => /^(\/(?![/\\])|https?:\/\/|mailto:)/i.test(url);
+export const safe = (url: string) =>
+  /^(\/(?![/\\])|https?:\/\/|mailto:)/i.test(url);
 
 export function links(text: string) {
   return text.split("\n").flatMap((line) => {

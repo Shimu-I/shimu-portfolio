@@ -8,11 +8,8 @@ import Snow from "@/components/Snow";
 import Stars from "@/components/Stars";
 import { commas, type Home, type SectionId } from "@/lib/home";
 import { shaped } from "@/lib/shape";
+import { accent } from "@/components/accent";
 import Toolkit from "@/components/Toolkit";
-
-// "**words**" in a heading are drawn in the accent colour.
-const heading = (text: string) =>
-  text.split("**").map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
 
 const lines = (text: string) => text.split("\n").filter((l) => l.trim());
 
@@ -162,7 +159,7 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
           <Reveal
             id={s.id}
             tag={s.tag}
-            title={heading(s.title)}
+            title={accent(s.title)}
             sub={s.sub}
             drag={`sections:${home.sections.indexOf(s)}`}
           >

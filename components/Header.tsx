@@ -2,20 +2,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { defaultMenu, type Menu } from "@/lib/site";
 
-const links = [
-  ["/", "Home"],
-  ["/projects", "Projects"],
-  ["/cv", "CV"],
-  ["/certificates", "Certificates"],
-  ["/contact", "Contact"],
-];
-export default function Header() {
+export default function Header({
+  menu = defaultMenu,
+  theme: first = "dark",
+}: {
+  menu?: Menu;
+  // what a new visitor sees
+  theme?: string;
+}) {
   // When Vercel rebuilds the Home page in the background it calls it "/index".
   // Left as is, the server and browser pages differ and the theme is lost.
   const path = usePathname().replace(/^\/index$/, "/");
   const orbs = useRef<HTMLDivElement>(null);
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState(first);
   const [open, setOpen] = useState(false);
   const [snow, setSnow] = useState(true);
 
@@ -31,16 +32,16 @@ export default function Header() {
     // put the choices back if React had to redraw the page and dropped them
     const root = document.documentElement.dataset;
     try {
-      root.theme ||= sessionStorage.getItem("pf-theme") || "dark";
+      root.theme ||= sessionStorage.getItem("pf-theme") || first;
       root.snow ||= localStorage.getItem("pf-snow") || "on";
     } catch {
-      root.theme ||= "dark";
+      root.theme ||= first;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
     setTheme(root.theme);
     setSnow(root.snow !== "off");
     return () => layer.replaceChildren();
-  }, []);
+  }, [first]);
   const toggle = () => {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
@@ -71,16 +72,18 @@ export default function Header() {
       <nav role="navigation" aria-label="Main navigation">
         <div className="nav-inner">
           <Link href="/" className="nav-logo">
-            JSS<span>.</span>
+            {menu.logo}
+            <span>.</span>
           </Link>
           <div className="nav-links">
-            {links.map(([href, label]) => (
+            {menu.links.map((l, i) => (
               <Link
-                key={href}
-                href={href}
-                className={"nav-link" + (active(href) ? " active" : "")}
+                key={i}
+                href={l.url}
+                data-drag={`links:${i}`}
+                className={"nav-link" + (active(l.url) ? " active" : "")}
               >
-                {label}
+                {l.label}
               </Link>
             ))}
           </div>
@@ -121,14 +124,14 @@ export default function Header() {
         </div>
       </nav>
       <div className={"mobile-nav" + (open ? " open" : "")} id="mobile-nav">
-        {links.map(([href, label]) => (
+        {menu.links.map((l, i) => (
           <Link
-            key={href}
-            href={href}
+            key={i}
+            href={l.url}
             className="mobile-nav-link"
             onClick={() => setOpen(false)}
           >
-            {label}
+            {l.label}
           </Link>
         ))}
       </div>

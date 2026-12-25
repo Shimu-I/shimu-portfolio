@@ -2,10 +2,18 @@
 import { useEffect, useState } from "react";
 import { initCvViewer } from "@/lib/cv-viewer";
 import Page from "@/components/Page";
+import { accent } from "@/components/accent";
+import { defaultPages, head as defaultHead, type Head } from "@/lib/site";
 import { CV_NAME, CV_PDF } from "@/lib/cv";
 import { pdfPages } from "@/lib/pdf-pages";
 
-export default function CvPage({ src = CV_PDF }: { src?: string }) {
+export default function CvPage({
+  src = CV_PDF,
+  head = defaultHead(defaultPages, "cv"),
+}: {
+  src?: string;
+  head?: Head;
+}) {
   const [pages, setPages] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -50,13 +58,9 @@ export default function CvPage({ src = CV_PDF }: { src?: string }) {
   return (
     <Page
       id="cv"
-      tag="CV"
-      title={
-        <>
-          Curriculum <em>Vitae</em>
-        </>
-      }
-      intro="A concise summary of my education, research, technical skills, and projects."
+      tag={head.label}
+      title={accent(head.heading)}
+      intro={head.intro}
       actions={
         <>
           <button type="button" id="cv-dl" className="btn btn-primary">

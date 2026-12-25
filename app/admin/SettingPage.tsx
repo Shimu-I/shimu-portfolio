@@ -12,6 +12,9 @@ const messages: Record<string, string> = {
 };
 
 const siteSettings: [SettingKey, string][] = [
+  ["menu", "Menu"],
+  ["contact", "Contact details"],
+  ["pages", "Page titles & theme"],
   ["footer", "Footer"],
   ["cv", "CV file"],
 ];
@@ -53,7 +56,15 @@ export default async function SettingPage({
   const message = messages[saved ?? ""];
 
   return (
-    <Shell email={email} here={here ?? `/admin/${setting}`}>
+    <Shell
+      email={email}
+      here={
+        here ??
+        (siteSettings.some(([key]) => key === setting)
+          ? "/admin/menu"
+          : `/admin/${setting}`)
+      }
+    >
       <div className="cms-page">
         <h1>{title}</h1>
         {siteSettings.some(([key]) => key === setting) && (

@@ -1,10 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import CvPage from "@/components/CvPage";
+import type { Head } from "@/lib/site";
 import { CV_DEMO } from "@/lib/cv";
 
 // The CV page, showing the PDF chosen in the editor next to it.
-export default function LiveCv({ file: saved }: { file: string }) {
+export default function LiveCv({
+  file: saved,
+  head,
+}: {
+  file: string;
+  head: Head;
+}) {
   const [file, setFile] = useState(saved);
 
   useEffect(() => {
@@ -18,5 +25,5 @@ export default function LiveCv({ file: saved }: { file: string }) {
   }, []);
 
   const src = file || CV_DEMO;
-  return <CvPage key={src} src={src} />;
+  return <CvPage key={src} src={src} head={head} />;
 }

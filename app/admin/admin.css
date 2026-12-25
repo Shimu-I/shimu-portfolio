@@ -964,3 +964,13 @@ html:has(.cms) {
   background: var(--deep);
   border-color: var(--deep);
 }
+
+/* the page headings preview: one under the other, without the empty pages */
+.cms-heads .page,
+.cms-heads .ct {
+  min-height: 0;
+  padding-bottom: 0;
+}
+.cms-heads .page + .page {
+  padding-top: 0;
+}

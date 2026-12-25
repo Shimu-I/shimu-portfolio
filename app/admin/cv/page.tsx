@@ -10,7 +10,6 @@ export default async function CvSettings({
   return (
     <SettingPage
       setting="cv"
-      here="/admin/footer"
       title="CV file"
       saved={(await searchParams).saved}
       form={(stored, history) => {

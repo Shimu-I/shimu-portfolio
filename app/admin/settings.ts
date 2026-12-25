@@ -4,6 +4,14 @@ import { fail } from "@/lib/content-db";
 import { cleanHero, defaultHero } from "@/lib/hero";
 import { cleanHome, defaultHome } from "@/lib/home";
 import { cleanCv } from "@/lib/cv";
+import {
+  cleanContact,
+  cleanMenu,
+  cleanPages,
+  defaultContact,
+  defaultMenu,
+  defaultPages,
+} from "@/lib/site";
 import { cleanFooter, defaultFooter } from "@/lib/footer";
 import { cleanButtons, defaultButtons } from "@/lib/projects";
 
@@ -27,6 +35,29 @@ export const settings = {
     fallback: defaultHome as unknown,
     file: null,
     clean: cleanHome as (input: unknown) => { value: unknown; error?: string },
+  },
+  menu: {
+    page: "/",
+    everywhere: true,
+    fallback: defaultMenu as unknown,
+    file: null,
+    clean: cleanMenu as (input: unknown) => { value: unknown; error?: string },
+  },
+  contact: {
+    page: "/contact",
+    fallback: defaultContact as unknown,
+    file: null,
+    clean: cleanContact as (input: unknown) => {
+      value: unknown;
+      error?: string;
+    },
+  },
+  pages: {
+    page: "/",
+    everywhere: true,
+    fallback: defaultPages as unknown,
+    file: null,
+    clean: cleanPages as (input: unknown) => { value: unknown; error?: string },
   },
   cv: {
     page: "/cv",

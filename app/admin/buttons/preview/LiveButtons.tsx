@@ -2,13 +2,16 @@
 import { useEffect, useState } from "react";
 import { usePreviewDrag } from "../../usePreviewDrag";
 import ProjectsView from "@/components/views/ProjectsView";
+import type { Head } from "@/lib/site";
 import { cleanButtons, type Buttons, type ProjectRow } from "@/lib/projects";
 
 // The Projects page, redrawn with the buttons typed in the editor next to it.
 export default function LiveButtons({
   rows,
   buttons: saved,
+  head,
 }: {
+  head: Head;
   rows: ProjectRow[];
   buttons: Buttons;
 }) {
@@ -25,5 +28,5 @@ export default function LiveButtons({
     return () => window.removeEventListener("message", listen);
   }, []);
 
-  return <ProjectsView rows={rows} buttons={buttons} />;
+  return <ProjectsView head={head} rows={rows} buttons={buttons} />;
 }
