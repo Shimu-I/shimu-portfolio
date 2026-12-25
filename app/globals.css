@@ -7790,6 +7790,28 @@ body footer[role="contentinfo"] .footer-socials a {
 .snowman-part {
   animation: snowman-part 0.3s 0.45s ease-out both;
 }
+/* a blink now and then, once and then twice */
+.snowman-eyes {
+  transform-origin: 0 -3.5px;
+  animation: snowman-blink 6s infinite;
+}
+@keyframes snowman-blink {
+  0%,
+  32%,
+  36%,
+  78%,
+  82%,
+  85%,
+  89%,
+  100% {
+    transform: none;
+  }
+  34%,
+  80%,
+  87% {
+    transform: scaleY(0.1);
+  }
+}
 @keyframes snowman-part {
   from {
     opacity: 0;

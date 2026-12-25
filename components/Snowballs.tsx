@@ -59,8 +59,10 @@ function Face({ ball, gaze }: { ball: Ball; gaze: Point }) {
   return (
     <g className="snowman-part" transform={`scale(${ball.r / 13})`}>
       <g transform={`translate(${x * 4} ${y * 1.5})`}>
-        <circle cx="-3.800" cy="-3.500" r="1.600" fill="#2b2f3a" />
-        <circle cx="3.800" cy="-3.500" r="1.600" fill="#2b2f3a" />
+        <g className="snowman-eyes" fill="#2b2f3a">
+          <circle cx="-3.8" cy="-3.5" r="1.6" />
+          <circle cx="3.8" cy="-3.5" r="1.6" />
+        </g>
         <path
           d={`M${x * 1.5} .8l${x * 7.5 || 0.01} ${y * 2.5}`}
           stroke="#e2704a"
@@ -263,8 +265,17 @@ export default function Snowballs() {
       const x = Math.min(width, Math.max(0, e.clientX - area.left));
       return { x, y: Math.min(area.height - 10, area.bottom - e.clientY) };
     };
+    const make = (x: number, r: number): Ball => ({
+      id: ++lastId,
+      x,
+      y: 6,
+      r,
+      fall: 0,
+      angle: 0,
+      squash: 0,
+    });
     const start = (x: number) => {
-      held = { id: ++lastId, x, y: 6, r: 4, fall: 0, angle: 0, squash: 0 };
+      held = make(x, 4);
     };
     const down = (e: PointerEvent) => {
       if (e.button || released) return;
@@ -369,7 +380,10 @@ export default function Snowballs() {
     const resized = new ResizeObserver(() => {
       const now = box.clientWidth;
       if (!now) return;
-      for (const b of stacks.flat()) b.x *= now / (width || now);
+      // every visit starts with one small snowman
+      if (!width || !lastId)
+        stacks = [[make(now * 0.42, 11.5), make(now * 0.42, 9.5)]];
+      else for (const b of stacks.flat()) b.x *= now / width;
       width = now;
       run();
     });
