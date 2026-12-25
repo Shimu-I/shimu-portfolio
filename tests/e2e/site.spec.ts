@@ -82,3 +82,15 @@ test("filters the project cards", async ({ page }) => {
   await page.getByRole("button", { name: "Computer Vision" }).click();
   await expect(cards).toHaveCount(2);
 });
+
+test("shows certificate frames with filters and a list view", async ({
+  page,
+}) => {
+  await page.goto("/certificates");
+  const cards = page.locator(".ce-card");
+  await expect(cards).toHaveCount(4);
+  await page.getByRole("button", { name: "Research", exact: true }).click();
+  await expect(cards).toHaveCount(1);
+  await page.getByRole("button", { name: "List" }).click();
+  await expect(page.locator(".ce-grid")).toHaveClass(/ce-list/);
+});

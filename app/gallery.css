@@ -1,28 +1,4 @@
 /* Projects and Certificates cards */
-.gl-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.gl-chip {
-  border: 1px solid var(--c-line);
-  border-radius: 99px;
-  padding: 7px 18px;
-  font-size: 0.9rem;
-  color: var(--c-tx);
-  background: var(--c-panel);
-  transition: 0.2s;
-}
-.gl-chip:hover {
-  border-color: var(--sap2);
-  transform: translateY(-2px);
-}
-.gl-chip[aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--sap), var(--sap2));
-  border-color: transparent;
-  color: #fff;
-  box-shadow: 0 6px 22px rgba(47, 107, 255, 0.4);
-}
 /* Project cards, taken from the supplied design: no box, a slanted picture
    behind the text, outlined numbers. */
 .ct-page .pj {
@@ -308,5 +284,148 @@
   }
   .pj-card {
     min-height: 0;
+  }
+}
+
+/* Certificates, after the supplied design: square filter chips, a grid or
+   list switch, and cards with the certificate beside its details. */
+.ce-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.ce-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ce-chip {
+  height: 38px;
+  padding: 0 20px;
+  border: 1px solid var(--c-line);
+  background: var(--c-panel);
+  color: var(--c-tx);
+  font: 500 15px var(--font-body);
+  cursor: pointer;
+}
+.ce-chip:hover {
+  border-color: var(--sap2);
+}
+.ce-chip[aria-pressed="true"] {
+  background: var(--sap);
+  border-color: var(--sap);
+  color: #fff;
+}
+.ce-views {
+  display: flex;
+  gap: 6px;
+  padding-left: 16px;
+  border-left: 1px solid var(--c-line);
+}
+.ce-view {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-tx);
+  cursor: pointer;
+}
+.ce-view[aria-pressed="true"] {
+  background: var(--c-panel);
+  color: var(--sap2);
+}
+.ce-view svg {
+  width: 20px;
+  height: 20px;
+}
+.ce-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ce-card {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 10px 18px 10px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-panel);
+}
+.ce-card:hover {
+  border-color: var(--sap2);
+}
+.ce-thumb {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.ce-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ce-paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 14px;
+  border: 6px double #c9a45a;
+  background: #fbf8ef;
+  color: #1b1b1b;
+  text-align: center;
+}
+.ce-paper s {
+  width: 60%;
+  height: 6px;
+  background: #ddd6c4;
+}
+.ce-paper s + s {
+  width: 40%;
+}
+.ce-paper i {
+  color: #c9a45a;
+  font-size: 28px;
+  font-style: normal;
+}
+.ct-page .ce-info h3 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+.ce-info p {
+  margin: 0 0 6px;
+}
+.ce-date {
+  color: var(--c-mu);
+}
+.ce-info a {
+  color: var(--sap2);
+  border-bottom: 1px solid currentColor;
+}
+.ce-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ce-list .ce-card {
+  grid-template-columns: 140px minmax(0, 1fr);
+}
+@media (max-width: 1000px) {
+  .ce-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .ce-card,
+  .ce-list .ce-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
   }
 }

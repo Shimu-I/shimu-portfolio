@@ -13,6 +13,28 @@ export type Certificate = {
   image?: string | null;
 };
 
+// The filters from the supplied design.
+const groups = [
+  "AI & Machine Learning",
+  "Data Science",
+  "Research",
+  "Development",
+];
+
+// Empty frames, shown until the first real certificate is added.
+const slots: Certificate[] = groups.map((category) => ({
+  id: category,
+  title: "Certificate coming soon",
+  summary: "",
+  url: null,
+  category,
+}));
+
+const icons = {
+  Grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  List: "M8 6h13v1H8zM8 12h13v1H8zM8 18h13v1H8zM3 5h2v3H3zM3 11h2v3H3zM3 17h2v3H3z",
+};
+
 export default function CertificateGallery({
   items,
 }: {
@@ -20,29 +42,23 @@ export default function CertificateGallery({
 }) {
   const [filter, setFilter] = useState("All");
   const [list, setList] = useState(false);
-  const categories = [
+  const all = items.length ? items : slots;
+  const categories = new Set([
     "All",
-    ...new Set(items.flatMap((c) => (c.category ? [c.category] : []))),
-  ];
-  const shown = items.filter((c) => filter === "All" || c.category === filter);
+    ...groups,
+    ...all.flatMap((c) => (c.category ? [c.category] : [])),
+  ]);
+  const shown = all.filter((c) => filter === "All" || c.category === filter);
 
-  if (items.length === 0)
-    return (
-      <div className="ct-body">
-        <p className="ct-spot ct-panel ct-empty">
-          Certificates will appear here soon.
-        </p>
-      </div>
-    );
   return (
-    <div className="ct-body">
+    <div className="ct-body ce">
       <div className="ce-bar">
-        <div className="gl-filters" role="group" aria-label="Filter">
-          {categories.map((f) => (
+        <div className="ce-chips" role="group" aria-label="Filter">
+          {[...categories].map((f) => (
             <button
               key={f}
               type="button"
-              className="gl-chip"
+              className="ce-chip"
               aria-pressed={f === filter}
               onClick={() => setFilter(f)}
             >
@@ -50,42 +66,42 @@ export default function CertificateGallery({
             </button>
           ))}
         </div>
-        <div className="gl-filters" role="group" aria-label="Layout">
-          <button
-            type="button"
-            className="gl-chip"
-            aria-pressed={!list}
-            onClick={() => setList(false)}
-          >
-            ▦ Grid
-          </button>
-          <button
-            type="button"
-            className="gl-chip"
-            aria-pressed={list}
-            onClick={() => setList(true)}
-          >
-            ☰ List
-          </button>
+        <div className="ce-views" role="group" aria-label="Layout">
+          {(["Grid", "List"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              className="ce-view"
+              aria-label={v}
+              aria-pressed={list === (v === "List")}
+              onClick={() => setList(v === "List")}
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d={icons[v]} />
+              </svg>
+            </button>
+          ))}
         </div>
       </div>
       <div className={list ? "ce-grid ce-list" : "ce-grid"}>
         {shown.map((c) => (
-          <article key={c.id} className="ct-spot ce-card">
+          <article key={c.id} className="ce-card">
             <div className="ce-thumb">
               {c.image ? (
                 <img src={c.image} alt={`${c.title} certificate`} />
               ) : (
                 <div className="ce-paper" aria-hidden="true">
                   <b>{c.issuer}</b>
-                  <span>{c.title}</span>
+                  {items.length > 0 && <span>{c.title}</span>}
+                  <s />
+                  <s />
                   <i>✦</i>
                 </div>
               )}
             </div>
             <div className="ce-info">
               <h3>{c.title}</h3>
-              {c.issuer && <p>{c.issuer}</p>}
+              <p>{c.issuer || c.category}</p>
               {c.issued && <p className="ce-date">Issued: {c.issued}</p>}
               {c.summary && <p className="ce-date">{c.summary}</p>}
               {c.url && (
@@ -97,6 +113,7 @@ export default function CertificateGallery({
           </article>
         ))}
       </div>
+      {shown.length === 0 && <p className="ct-empty">Nothing here yet.</p>}
     </div>
   );
 }
