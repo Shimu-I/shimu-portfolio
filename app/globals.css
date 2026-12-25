@@ -7702,3 +7702,28 @@ body footer[role="contentinfo"] .footer-socials a {
     grid-column: 1 / -1;
   }
 }
+
+/* falling snow, on every page */
+.hm-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+[data-theme="light"] .hm-snow {
+  filter: brightness(0.65) saturate(1.6);
+}
+
+[data-snow="off"] .hm-snow {
+  visibility: hidden;
+}
+body:has([data-no-snow]) .btn-snow {
+  display: none;
+}
+
+/* the menu bar: square, with gently rounded corners */
+nav[aria-label="Main navigation"] .nav-inner {
+  border-radius: 12px;
+}

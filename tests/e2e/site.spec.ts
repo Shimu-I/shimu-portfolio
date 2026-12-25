@@ -201,6 +201,10 @@ test("turns the falling snow off and on, and remembers it", async ({
   await expect(snow).toBeHidden();
   await button.click();
   await expect(snow).toBeVisible();
+  // the same snow and button on the other pages
+  await page.getByRole("link", { name: "Contact" }).first().click();
+  await expect(snow).toHaveCount(1);
+  await expect(button).toBeVisible();
 });
 
 test("stays dark when the browser has to redraw the page", async ({ page }) => {

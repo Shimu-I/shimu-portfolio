@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Chrome from "@/components/Chrome";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import PageSnow from "@/components/PageSnow";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default function RootLayout({
         <main>{children}</main>
         <Chrome>
           <Footer />
+          <PageSnow />
         </Chrome>
       </body>
     </html>

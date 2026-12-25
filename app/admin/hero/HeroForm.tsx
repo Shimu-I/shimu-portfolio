@@ -170,7 +170,7 @@ export default function HeroForm({
                   checked={hero.snow.on}
                   onChange={(e) => snow({ on: e.target.checked })}
                 />
-                Snow falls on the home page
+                Snow falls on every page
               </label>
               <div className="cms-pair">
                 {(
