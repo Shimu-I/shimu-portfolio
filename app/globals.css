@@ -7598,25 +7598,46 @@ nav[aria-label="Main navigation"] {
 ::view-transition-new(root) {
   animation: none;
 }
-/* one page dissolves into the next: nothing moves, it only loses and finds
-   focus */
+/* stardust: the old page sinks into the dark, particles gather where the new
+   words will be (components/Stardust.tsx), then the new page comes up */
 ::view-transition-old(.page) {
-  animation: page-out 0.3s ease-in both;
+  animation: page-out 1.5s linear both;
 }
 ::view-transition-new(.page) {
-  animation: page-in 0.6s ease-out 0.2s both;
+  animation: page-in 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.825s both;
 }
 @keyframes page-out {
-  to {
+  35%,
+  55% {
+    opacity: 1;
+    filter: brightness(0.12);
+  }
+  90%,
+  100% {
     opacity: 0;
-    filter: blur(14px);
+    filter: brightness(0.12);
   }
 }
 @keyframes page-in {
   from {
     opacity: 0;
-    filter: blur(14px);
   }
+}
+.stardust {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 200;
+  pointer-events: none;
+  view-transition-name: stardust;
+}
+::view-transition-group(stardust) {
+  z-index: 5;
+  animation: none;
+}
+::view-transition-new(stardust) {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),

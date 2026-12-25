@@ -237,7 +237,7 @@ test("opens dark, even if light was chosen on an earlier visit", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("cross-fades between pages and keeps the menu bar still", async ({
+test("changes pages with stardust and keeps the menu bar still", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -258,6 +258,9 @@ test("cross-fades between pages and keeps the menu bar still", async ({
   const sky = await page.locator(".ct-sky canvas").elementHandle();
   await page.getByRole("link", { name: "Projects" }).first().click();
   await expect(page).toHaveURL(/projects/);
+  // the particles gather, then clear away
+  await expect(page.locator("canvas.stardust")).toBeAttached();
+  await expect(page.locator("canvas.stardust")).not.toBeAttached();
   expect(await sky!.evaluate((c) => c.isConnected)).toBe(true);
 });
 
