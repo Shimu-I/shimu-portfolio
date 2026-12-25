@@ -1,5 +1,4 @@
 import Link from "next/link";
-import SnowPile from "./SnowPile";
 
 export default function Footer() {
   return (
@@ -86,7 +85,6 @@ export default function Footer() {
           </div>
         </div>
       </div>
-      <SnowPile />
     </footer>
   );
 }
