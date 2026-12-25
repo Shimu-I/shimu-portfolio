@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cleanFooter, defaultFooter, links } from "../../lib/footer";
+import { cleanFooter, defaultFooter, links, pageOf } from "../../lib/footer";
 
 test("keeps the footer as it was until something else is published", () => {
   expect(cleanFooter(null)).toEqual({
@@ -25,4 +25,15 @@ test("accepts a plain email address", () => {
     socials: [{ kind: "Email", url: "a@b.co" }],
   });
   expect(value.socials[0].url).toBe("mailto:a@b.co");
+});
+
+test("keeps the pages without snow, and nothing that is not a page", () => {
+  const { value } = cleanFooter({ noSnow: ["/", "/cv", "/cv", "//x", 3] });
+  expect(value.noSnow).toEqual(["/", "/cv"]);
+  expect(["/", "/index", "/cv", "/cv/more"].map(pageOf)).toEqual([
+    "/",
+    "/",
+    "/cv",
+    "/cv",
+  ]);
 });

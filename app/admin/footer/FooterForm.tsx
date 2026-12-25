@@ -10,9 +10,11 @@ import ViewSwitch from "../ViewSwitch";
 
 export default function FooterForm({
   saved,
+  pages,
   children,
 }: {
   saved: Footer;
+  pages: { name: string; url: string }[];
   children?: React.ReactNode;
 }) {
   const [footer, setFooter] = useState(saved);
@@ -105,6 +107,44 @@ export default function FooterForm({
               }
             />
             {box("note", "Bottom line")}
+            <fieldset>
+              <legend>Snow And Snowman</legend>
+              <p>Tick the pages that have them at the end of the footer.</p>
+              <div className="cms-checks">
+                {pages.map(({ name, url }) => (
+                  <label key={url} className="cms-check">
+                    <input
+                      type="checkbox"
+                      checked={!footer.noSnow.includes(url)}
+                      onChange={(e) =>
+                        set({
+                          noSnow: e.target.checked
+                            ? footer.noSnow.filter((p) => p !== url)
+                            : [...footer.noSnow, url],
+                        })
+                      }
+                    />
+                    {name}
+                  </label>
+                ))}
+              </div>
+              <div className="cms-actions">
+                <button
+                  type="button"
+                  className="cms-button cms-quiet"
+                  onClick={() => set({ noSnow: [] })}
+                >
+                  All pages
+                </button>
+                <button
+                  type="button"
+                  className="cms-button cms-quiet"
+                  onClick={() => set({ noSnow: pages.map((p) => p.url) })}
+                >
+                  No pages
+                </button>
+              </div>
+            </fieldset>
             <p className="cms-error" role="alert">
               {state.error}
             </p>
