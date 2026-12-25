@@ -829,7 +829,7 @@ body:has(.home) footer {
   border-top: 1px solid var(--hm-line);
   line-height: 1.5;
 }
-.jn-card[aria-pressed="true"] {
+.jn-card[aria-expanded="true"] {
   border-color: var(--hm-blue);
   box-shadow: 0 12px 34px rgba(47, 107, 255, 0.3);
 }
@@ -869,4 +869,8 @@ body:has(.home) footer {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 20px;
   }
+}
+
+[data-snow="off"] .hm-snow {
+  visibility: hidden;
 }

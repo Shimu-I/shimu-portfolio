@@ -78,21 +78,30 @@ const path = curves
 
 export default function Journey() {
   const [active, setActive] = useState(stops.length - 1);
+  // the card whose description is showing: none until one is clicked
+  const [open, setOpen] = useState<number | null>(null);
   const [walked, setWalked] = useState(0);
   const [seen, setSeen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const target = seen ? before[active] : 0;
 
+  // The walk starts when the whole trail is on screen, and starts over after
+  // the visitor has scrolled away from it.
   useEffect(() => {
     const view = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setSeen(true);
-        view.disconnect();
+        if (entry.intersectionRatio >= 0.9) setSeen(true);
+        else if (!entry.isIntersecting) {
+          setSeen(false);
+          setWalked(0);
+          setActive(stops.length - 1);
+          setOpen(null);
+        }
       },
-      { threshold: 0.4 },
+      // not until it is clear of the bottom edge of the screen
+      { threshold: [0, 0.9], rootMargin: "0px 0px -12% 0px" },
     );
-    view.observe(ref.current!);
+    view.observe(ref.current!.firstElementChild!);
     return () => view.disconnect();
   }, []);
 
@@ -102,15 +111,18 @@ export default function Journey() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const step = setTimeout(
       () => setWalked(still ? target : walked + Math.sign(target - walked)),
-      still ? 0 : 140,
+      still ? 0 : 280,
     );
     return () => clearTimeout(step);
   }, [walked, target]);
 
   const go = (i: number) => {
+    const next = Math.max(0, Math.min(stops.length - 1, i));
     setSeen(true);
-    setActive(Math.max(0, Math.min(stops.length - 1, i)));
+    setActive(next);
+    setOpen(open === next ? null : next);
   };
+  const arrived = walked >= before[active];
 
   return (
     <div className="jn" ref={ref}>
@@ -121,13 +133,15 @@ export default function Journey() {
             <g
               key={i}
               className={i < walked ? "jn-print jn-on" : "jn-print"}
-              transform={`translate(${p.x} ${p.y}) rotate(${p.angle})`}
+              transform={`translate(${p.x} ${p.y}) rotate(${p.angle - 12}) scale(1.15 ${i % 2 ? -1.15 : 1.15})`}
             >
-              <ellipse cx="-3" rx="7" ry="4.6" />
-              <ellipse cx="6.5" rx="3.4" ry="3.6" />
-              <circle cx="11" cy="-3" r="1.2" />
-              <circle cx="12.4" r="1.2" />
-              <circle cx="11" cy="3" r="1.2" />
+              {/* sole, then the five toes in an arc round the front */}
+              <ellipse cx="-3" rx="8" ry="5.3" />
+              <circle cx="7" cy="-8" r="1.1" />
+              <circle cx="10" cy="-4.800" r="1.250" />
+              <circle cx="11.200" cy="-.800" r="1.400" />
+              <circle cx="10.600" cy="3.200" r="1.600" />
+              <circle cx="7.800" cy="7" r="2.200" />
             </g>
           ))}
         </svg>
@@ -139,7 +153,7 @@ export default function Journey() {
               type="button"
               className="jn-stop"
               style={{ left: `${x / 10}%`, top: `${(y / 170) * 100}%` }}
-              aria-pressed={i === active}
+              aria-pressed={i === active && arrived}
               aria-label={`${s.role}, ${s.place}`}
               onClick={() => go(i)}
             >
@@ -174,13 +188,13 @@ export default function Journey() {
             <button
               type="button"
               className="hm-card jn-card"
-              aria-pressed={i === active}
+              aria-expanded={i === open}
               onClick={() => go(i)}
             >
               <small>{s.when}</small>
               <b>{s.role}</b>
               <span>{s.place}</span>
-              {i === active && <em>{s.detail}</em>}
+              {i === open && <em>{s.detail}</em>}
             </button>
           </li>
         ))}

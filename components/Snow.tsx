@@ -131,6 +131,7 @@ export default function Snow() {
       mouse.x = mouse.y = -999;
     };
     const click = (e: MouseEvent) => {
+      if (document.documentElement.dataset.snow === "off") return;
       const hit = flakes.find(
         (f) =>
           !f.gone &&
