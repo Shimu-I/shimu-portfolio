@@ -12,11 +12,13 @@ export default defineConfig({
     },
     {
       command: "npm run start",
+      stdout: "pipe",
       url: "http://localhost:3000",
       reuseExistingServer: !process.env.CI,
       env: {
         NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54329",
         NEXT_PUBLIC_SUPABASE_ANON_KEY: "test",
+        NEXT_PRIVATE_DEBUG_CACHE: "1",
       },
     },
   ],

@@ -57,8 +57,13 @@ test("adds, edits, reorders, hides, deletes and restores", async ({ page }) => {
   await expect(page.getByRole("status")).toBeVisible();
   const publish = page.getByRole("button", { name: "Publish changes" });
   const live = page.locator(".ce-card h3");
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname === "/certificates")
+      console.log("DBG ask", Date.now(), r.headers()["rsc"] ? "rsc" : "doc");
+  });
   const onSite = async (titles: string[]) => {
-    await page.goto("/certificates");
+    const got = await page.goto("/certificates");
+    console.log("DBG got", Date.now(), JSON.stringify(got!.headers()));
     await expect(live).toHaveText(titles);
     await page.goto("/admin/certificates");
   };

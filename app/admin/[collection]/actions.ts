@@ -27,6 +27,7 @@ type Admin = Awaited<ReturnType<typeof open>>;
 
 // Shows a change on the public page at once.
 function refresh({ key }: Admin) {
+  console.log("DBG refresh", Date.now(), key);
   revalidatePath(collections[key].path);
   revalidatePath(`/admin/${key}`);
 }
