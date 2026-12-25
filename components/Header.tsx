@@ -28,7 +28,6 @@ export default function Header() {
       o.style.cssText = `width:${s}px;height:${s}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 13}s;animation-delay:-${Math.random() * 11}s;opacity:${0.05 + Math.random() * 0.07}`;
       layer.appendChild(o);
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
     // put the choices back if React had to redraw the page and dropped them
     const root = document.documentElement.dataset;
     try {
@@ -37,6 +36,7 @@ export default function Header() {
     } catch {
       root.theme ||= "dark";
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
     setTheme(root.theme);
     setSnow(root.snow !== "off");
     return () => layer.replaceChildren();

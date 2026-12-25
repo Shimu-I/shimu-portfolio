@@ -167,14 +167,17 @@ test("stays dark when the browser has to redraw the page", async ({ page }) => {
   // a server page that differs from the browser's makes React redraw it all
   await page.route("/", async (route) => {
     const response = await route.fetch();
+    // leave out the snow button, as the live server did
     const body = (await response.text()).replace(
-      'class="nav-link active"',
-      'class="nav-link"',
+      /<button[^>]*btn-snow[^>]*>.*?<\/button>/,
+      "",
     );
     await route.fulfill({ response, body });
   });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await expect(page.locator(".nav-link.active")).toHaveText("Home");
+  await expect.poll(() => errors.join()).toContain("418");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
