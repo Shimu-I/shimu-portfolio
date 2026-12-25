@@ -1155,54 +1155,48 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
 .cms-tops span {
   overflow-wrap: anywhere;
 }
-/* small boxes, so most of it is seen at once */
+/* compact boxes that fill the width, with text that is easy to read */
 .cms-analytics {
-  max-width: 820px;
-  font-size: 0.9rem;
+  max-width: 1200px;
+  font-size: 1.07rem;
 }
 .cms-analytics .cms-panel {
-  padding: 8px 12px;
-  border-radius: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
 }
 .cms-analytics > :is(section, .cms-tiles, .cms-tops, .cms-mid) {
-  margin-block: 8px;
+  margin-block: 12px;
 }
 .cms-analytics .cms-button {
-  min-height: 30px;
-  padding: 0 12px;
-  font-size: 0.9rem;
-}
-.cms-analytics .cms-ranges {
-  margin-block: 6px;
+  min-height: 40px;
 }
 .cms-analytics h2 {
-  font-size: 1rem;
-  margin: 0 0 4px;
+  font-size: 1.25rem;
+  margin: 0 0 8px;
 }
 .cms-analytics > .cms-tiles {
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
 }
 .cms-analytics > .cms-tiles > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  padding: 12px 16px;
+}
+.cms-analytics > .cms-tiles dd {
+  margin: 2px 0 0;
+  font-size: 1.7rem;
 }
 .cms-analytics .cms-tiles dd {
-  margin: 0;
-  font-size: 1rem;
+  font-weight: 600;
 }
 .cms-mid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
 }
 .cms-mid > :first-child {
   grid-column: span 2;
 }
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   .cms-mid > :first-child {
     grid-column: auto;
   }
@@ -1214,29 +1208,26 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
 .cms-mid .cms-tiles > div {
   display: flex;
   justify-content: space-between;
-  padding: 3px 0;
+  padding: 5px 0;
   border-bottom: 1px solid var(--border);
 }
-.cms-analytics .cms-chart {
-  padding-top: 14px;
+.cms-mid .cms-tiles dd {
+  margin: 0;
 }
 .cms-analytics .cms-chart ol {
-  height: 70px;
+  height: 100px;
   margin: 0;
 }
 .cms-analytics .cms-axis {
-  margin-block: 2px;
+  margin-block: 6px;
 }
 .cms-analytics .cms-tops {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
 }
 .cms-analytics .cms-tops :is(ol, p) {
   margin: 0;
 }
 .cms-analytics .cms-tops li {
-  padding: 1px 0;
-}
-.cms-analytics > p:last-child {
-  margin: 6px 0 0;
+  padding: 4px 0;
 }

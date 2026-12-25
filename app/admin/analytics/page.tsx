@@ -91,6 +91,12 @@ export default async function Analytics({
             </Link>
           ))}
         </div>
+        {n.views === 0 && (
+          <p className="cms-note">
+            No visits counted yet. To try it, open your site in a private window
+            where you are not signed in.
+          </p>
+        )}
         <dl className="cms-tiles">
           {tiles.map(([name, value]) => (
             <div key={name} className="cms-panel">
@@ -103,7 +109,7 @@ export default async function Analytics({
           <section className="cms-panel">
             <h2>Page views {hourly ? "by hour" : "by day"}</h2>
             <div className="cms-chart">
-              <small>{most}</small>
+              <small>{n.views ? most : "No views yet"}</small>
               <ol>
                 {n.series.map((s) => (
                   <li
