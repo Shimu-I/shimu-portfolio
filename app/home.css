@@ -874,3 +874,15 @@ body:has(.home) footer {
 [data-snow="off"] .hm-snow {
   visibility: hidden;
 }
+
+/* Large desktop windows: keep the name in proportion with the text around it. */
+@media (min-width: 1700px) and (min-height: 800px) {
+  .hm-hero h1 {
+    font-size: min(5.5rem, 12svh);
+  }
+}
+@media (min-width: 1700px) and (min-height: 800px) {
+  .hm-intro {
+    max-width: 43rem;
+  }
+}

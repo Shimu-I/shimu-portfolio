@@ -7490,3 +7490,13 @@ nav[aria-label="Main navigation"] .nav-inner {
 .btn-snow[aria-pressed="false"] {
   opacity: 0.55;
 }
+
+/* Large desktop windows: grow text and the menu bar with the screen. */
+@media (min-width: 1700px) and (min-height: 800px) {
+  html {
+    font-size: 128%;
+  }
+  :root {
+    --nav-h: 68px;
+  }
+}
