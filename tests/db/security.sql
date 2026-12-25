@@ -161,3 +161,28 @@ select pg_temp.check_that(
    from public.analytics(7) a),
   'the admin gets the totals');
 reset role;
+
+-- Activity: kept by the database itself; only the admin reads it, nobody
+-- changes it.
+reset role;
+set role anon;
+select pg_temp.check_that(pg_temp.try('select * from public.activity') = -1, 'a visitor cannot read the activity');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.check_that((select count(*) = 0 from public.activity), 'a stranger sees no activity');
+select pg_temp.check_that(pg_temp.try('insert into public.activity (area, what) values (''x'', ''x'')') <> 1, 'or adds any');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+delete from public.projects;
+insert into public.projects (title, category) values ('Logged', 'software');
+update public.projects set published = not published where title = 'Logged';
+select pg_temp.check_that(
+  (select count(*) from public.activity where title = 'Logged' and what in ('Added', 'Hid', 'Showed')) = 2,
+  'adding and hiding are recorded');
+update public.settings set value = '{"a": 3}' where key = 'hero';
+select pg_temp.check_that(
+  (select count(*) > 0 from public.activity where area = 'hero' and what = 'Published'),
+  'publishing a section is recorded');
+select pg_temp.check_that(pg_temp.try('delete from public.activity') <> 1, 'the record cannot be deleted');
+select pg_temp.check_that(pg_temp.try('update public.activity set what = ''x''') <= 0, 'or changed');
+reset role;

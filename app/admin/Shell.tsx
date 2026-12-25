@@ -35,7 +35,10 @@ export default function Shell({
       </span>
     );
   // the section being worked on lends the whole page its colour
-  const at = areas.find((a) => a.href === here)?.icon ?? "dashboard";
+  const at =
+    here === "/admin/activity"
+      ? "activity"
+      : (areas.find((a) => a.href === here)?.icon ?? "dashboard");
   return (
     <div className={`cms cms-shell cms-k-${at}`}>
       <aside className="cms-side">
@@ -48,6 +51,7 @@ export default function Shell({
         <nav aria-label="Admin">
           {item("dashboard", "Dashboard", "/admin")}
           {areas.map((a) => item(a.icon, a.name, a.href))}
+          {item("activity", "Activity", "/admin/activity")}
         </nav>
         <div className="cms-who">
           <span aria-hidden="true">{owner.first[0]}</span>

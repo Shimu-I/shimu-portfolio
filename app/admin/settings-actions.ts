@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
+import { note } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import { fileType, MAX_FILE } from "@/lib/collections";
 import { fail } from "@/lib/content-db";
@@ -126,7 +127,10 @@ async function dropDraft(db: Db, id: string) {
 export async function discardSetting(key: string) {
   const { db } = await open(key);
   const row = await settingRow(db, key as SettingKey);
-  if (row) await dropDraft(db, row.id);
+  if (row) {
+    await dropDraft(db, row.id);
+    await note(db, key, "Discarded changes to");
+  }
   redirect(`/admin/${key}`);
 }
 

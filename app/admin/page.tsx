@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- small local artwork */
 import Link from "next/link";
-import { ago, recent, sectionChanges } from "@/lib/activity";
+import type { Entry } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import { fail, listRows } from "@/lib/content-db";
 import { areas } from "./areas";
+import Feed from "./Feed";
 import Icon, { type IconName } from "./Icon";
 import Shell from "./Shell";
 
@@ -18,20 +19,6 @@ const art: Record<string, string> = {
   analytics: "analytics",
 };
 
-// where each settings section is edited, and whose logo it wears
-const sections: Record<string, [string, IconName, string]> = {
-  hero: ["Hero", "hero", "/admin/hero"],
-  home: ["Home sections", "sections", "/admin/home"],
-  custom: ["Your own sections", "own", "/admin/custom"],
-  menu: ["Menu", "settings", "/admin/menu"],
-  contact: ["Contact details", "settings", "/admin/contact"],
-  pages: ["Page titles & theme", "settings", "/admin/pages"],
-  footer: ["Footer", "settings", "/admin/footer"],
-  cv: ["CV file", "settings", "/admin/cv"],
-  buttons: ["Project buttons", "projects", "/admin/buttons"],
-  styles: ["Text styles", "edit", "/admin/hero"],
-};
-
 const actions: [IconName, string, string][] = [
   ["plus", "Add new project", "/admin/projects/new"],
   ["plus", "Add certificate", "/admin/certificates/new"],
@@ -41,54 +28,21 @@ const actions: [IconName, string, string][] = [
 
 export default async function Dashboard() {
   const { db, email, lastLogin } = await requireAdmin();
-  const [projects, certificates, binned, moreBinned, versions, drafts, rows] =
-    await Promise.all([
-      listRows(db, "projects"),
-      listRows(db, "certificates"),
-      listRows(db, "projects", true),
-      listRows(db, "certificates", true),
-      db
-        .from("revisions")
-        .select("table_name, row_id, at:created_at")
-        .order("id", { ascending: false })
-        .limit(40),
-      db.from("drafts").select("table_name, row_id, at:updated_at"),
-      db.from("settings").select("id, key"),
-    ]);
-  fail(versions.error);
-  fail(drafts.error);
-  fail(rows.error);
+  const [projects, certificates, activity] = await Promise.all([
+    listRows(db, "projects"),
+    listRows(db, "certificates"),
+    db
+      .from("activity")
+      .select("*")
+      .order("at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(8),
+  ]);
+  fail(activity.error);
   const counts: Record<string, number> = {
     Projects: projects.length,
     Certificates: certificates.length,
   };
-  const items = recent(
-    {
-      projects: [...projects, ...binned] as never,
-      certificates: [...certificates, ...moreBinned] as never,
-    },
-    versions.data ?? [],
-    drafts.data ?? [],
-    8,
-  ).map((a) => ({
-    text: `${a.what} ${a.key.slice(0, -1)}: ${a.title}`,
-    icon: a.key as IconName,
-    href: a.what === "Deleted" ? `/admin/${a.key}` : `/admin/${a.key}/${a.id}`,
-    at: a.at,
-  }));
-  const changed = sectionChanges(
-    rows.data ?? [],
-    versions.data ?? [],
-    drafts.data ?? [],
-  )
-    .filter((c) => sections[c.key])
-    .map((c) => {
-      const [name, icon, href] = sections[c.key];
-      return { text: `${c.what} ${name}`, icon, href, at: c.at };
-    });
-  const activity = [...items, ...changed]
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-    .slice(0, 8);
   const when = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -147,21 +101,10 @@ export default async function Dashboard() {
             <Icon name="bolt" />
             Recent activity
           </h2>
-          {activity.length === 0 ? (
-            <p>Nothing yet. Your changes will show here.</p>
-          ) : (
-            <ul className="cms-feed">
-              {activity.map((a, i) => (
-                <li key={a.text + a.at + i}>
-                  <span className={`cms-mark cms-k-${a.icon}`}>
-                    <Icon name={a.icon} />
-                  </span>
-                  <Link href={a.href}>{a.text}</Link>
-                  <time dateTime={a.at}>{ago(a.at)}</time>
-                </li>
-              ))}
-            </ul>
-          )}
+          <Feed entries={(activity.data ?? []) as Entry[]} />
+          <p>
+            <Link href="/admin/activity">See all activity →</Link>
+          </p>
         </section>
         <section className="cms-card">
           <h2>

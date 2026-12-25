@@ -729,6 +729,15 @@ html:has(.cms) {
 .cms-k-analytics {
   --accent: #f0703a;
 }
+.cms-k-activity {
+  --accent: #e05263;
+}
+.cms-k-exit {
+  --accent: #6b7280;
+}
+.cms-k-edit {
+  --accent: #8b5cf6;
+}
 
 .cms-shell {
   --deep: color-mix(in srgb, var(--accent) 68%, #0a0d30);
@@ -1298,4 +1307,13 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
   width: 17px;
   height: 17px;
   color: #fff;
+}
+
+.cms-day {
+  margin-block: 12px;
+}
+.cms-day .cms-feed {
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }

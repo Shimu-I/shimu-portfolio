@@ -19,6 +19,7 @@ const tables = {
   settings: [],
   messages: [],
   events: [],
+  activity: [],
 };
 
 const files = new Map();
@@ -35,6 +36,35 @@ const matches = (row, query) =>
     if (rule === "not.is.null") return row[name] != null;
     return String(row[name]) === rule.slice(3);
   });
+
+// What the database triggers record, roughly.
+function log(area, what, title = "", row_id = null) {
+  tables.activity.push({
+    id: tables.activity.length + 1,
+    at: new Date().toISOString(),
+    area,
+    what,
+    title,
+    row_id,
+  });
+}
+function record(name, row, method, changes) {
+  if (name === "drafts") {
+    const of = tables[row.table_name]?.find((r) => r.id === row.row_id);
+    if (row.table_name === "settings")
+      of && log(of.key, "Saved changes to", "", row.row_id);
+    else log(row.table_name, "Saved changes to", of?.title, row.row_id);
+  } else if (name === "settings") {
+    if (method === "PATCH" && row.key !== "styles")
+      log(row.key, "Published", "", row.id);
+  } else if (name === "projects" || name === "certificates") {
+    if (method === "POST") log(name, "Added", row.title, row.id);
+    else if (method === "DELETE")
+      log(name, "Deleted for good", row.title, row.id);
+    else if (changes.deleted_at) log(name, "Deleted", row.title, row.id);
+    else if (changes.title) log(name, "Updated", row.title, row.id);
+  }
+}
 
 // Just enough of the database API: filters, ordering, and who may write.
 function table(req, res, url, body, admin, send) {
@@ -72,6 +102,7 @@ function table(req, res, url, body, admin, send) {
   if (!admin) return send(401, { code: "42501", message: "denied" });
   if (req.method === "DELETE") {
     tables[name] = rows.filter((r) => !found.includes(r));
+    if (name !== "drafts") found.forEach((r) => record(name, r, "DELETE", {}));
     return send(204);
   }
   if (req.method === "PATCH") {
@@ -85,12 +116,14 @@ function table(req, res, url, body, admin, send) {
           created_at: new Date().toISOString(),
         });
       Object.assign(row, body);
+      record(name, row, "PATCH", body);
     }
     return reply(found);
   }
   const row = {
-    id: crypto.randomUUID(),
+    id: name === "activity" ? rows.length + 1 : crypto.randomUUID(),
     created_at: new Date().toISOString(),
+    at: new Date().toISOString(),
     deleted_at: null,
     ...body,
   };
@@ -101,6 +134,7 @@ function table(req, res, url, body, admin, send) {
     );
   if (old) Object.assign(old, body);
   else rows.push(row);
+  record(name, old || row, "POST", body);
   return reply([row]);
 }
 

@@ -13,6 +13,7 @@ test("signed out, no admin page or backup is given out", async ({ page }) => {
     "/custom",
     "/messages",
     "/analytics",
+    "/activity",
     "/backup",
   ]) {
     await page.goto("/admin" + path);
@@ -33,4 +34,9 @@ test("the admin can download a backup", async ({ page }) => {
   const backup = JSON.parse(readFileSync(await file.path(), "utf8"));
   expect(backup.projects.length).toBeGreaterThan(0);
   expect(backup.settings).toBeDefined();
+
+  await page.getByRole("link", { name: "Activity", exact: true }).click();
+  const feed = page.locator(".cms-feed").first();
+  await expect(feed).toContainText("Downloaded a backup");
+  await expect(feed).toContainText("Signed in");
 });

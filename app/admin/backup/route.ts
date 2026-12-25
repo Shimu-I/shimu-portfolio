@@ -1,3 +1,4 @@
+import { note } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import { fail } from "@/lib/content-db";
 
@@ -5,7 +6,14 @@ import { fail } from "@/lib/content-db";
 // in it as links; visit counts are left out.
 export async function GET() {
   const { db } = await requireAdmin();
-  const tables = ["projects", "certificates", "settings", "drafts", "messages"];
+  const tables = [
+    "projects",
+    "certificates",
+    "settings",
+    "drafts",
+    "messages",
+    "activity",
+  ];
   const backup: Record<string, unknown> = { made: new Date().toISOString() };
   await Promise.all(
     tables.map(async (name) => {
@@ -23,6 +31,7 @@ export async function GET() {
       backup[name] = rows;
     }),
   );
+  await note(db, "account", "Downloaded a backup");
   const day = String(backup.made).slice(0, 10);
   return new Response(JSON.stringify(backup, null, 2), {
     headers: {
