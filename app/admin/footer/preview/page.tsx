@@ -2,6 +2,7 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 import { requireAdmin } from "@/lib/auth";
 import { cleanFooter } from "@/lib/footer";
+import { snowPages } from "../snowPages";
 import { loadSetting } from "../../settings";
 import LiveFooter from "./LiveFooter";
 
@@ -11,7 +12,10 @@ export default async function Preview({
   searchParams: Promise<{ embed?: string }>;
 }) {
   const { db } = await requireAdmin();
-  const { row, draft } = await loadSetting(db, "footer");
+  const [{ row, draft }, pages] = await Promise.all([
+    loadSetting(db, "footer"),
+    snowPages(),
+  ]);
   return (
     <>
       {!(await searchParams).embed && (
@@ -26,7 +30,10 @@ export default async function Preview({
         <Nav />
       </div>
       <div className="cms-bottom">
-        <LiveFooter footer={cleanFooter(draft ?? row?.value).value} />
+        <LiveFooter
+          footer={cleanFooter(draft ?? row?.value).value}
+          pages={pages.map((p) => p.url)}
+        />
       </div>
     </>
   );
