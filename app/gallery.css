@@ -70,7 +70,7 @@
   gap: 10px;
   height: 36px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--pj-line);
   background: var(--pj-chip);
   color: var(--pj-fg);
@@ -245,7 +245,7 @@
   font-size: 12px;
   line-height: 16px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 5px;
   border: 1px solid var(--pj-line);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
 }
@@ -377,7 +377,7 @@
   height: 34px;
   padding: 0 16px;
   border: 1px solid var(--c-line);
-  border-radius: 99px;
+  border-radius: var(--radius-btn);
   background: var(--c-panel);
   color: var(--c-tx);
   font: 500 13px var(--font-body);
@@ -396,7 +396,7 @@
   gap: 4px;
   padding: 3px;
   border: 1px solid var(--sap2);
-  border-radius: 99px;
+  border-radius: var(--radius-btn);
 }
 .ce-view {
   display: flex;
@@ -405,7 +405,7 @@
   height: 30px;
   padding: 0 14px;
   border: 0;
-  border-radius: 99px;
+  border-radius: 6px;
   background: transparent;
   color: var(--c-tx);
   font: 600 13px var(--font-body);
@@ -530,7 +530,7 @@
   right: 2cqw;
   bottom: 2cqw;
   padding: 0.4cqw 2.4cqw;
-  border-radius: 99px;
+  border-radius: 5px;
   background: #14213d;
   color: #fff;
   font-size: max(10px, 3cqw);
@@ -583,7 +583,7 @@
   white-space: nowrap;
   padding: 2px 12px;
   border: 1px solid var(--sap2);
-  border-radius: 99px;
+  border-radius: 5px;
   font-size: 11.5px;
   font-weight: 600;
 }
@@ -591,7 +591,7 @@
   margin-left: auto;
   padding: 2px 12px;
   border: 1px dashed var(--c-line);
-  border-radius: 99px;
+  border-radius: 5px;
   color: var(--c-mu);
   font-size: 11px;
 }
@@ -819,7 +819,7 @@
 .pw-name li {
   padding: 1px 8px;
   border: 1px solid var(--pw-line);
-  border-radius: 999px;
+  border-radius: 5px;
   font-size: 0.6rem;
   line-height: 16px;
 }
@@ -865,7 +865,7 @@
   width: 32px;
   height: 32px;
   border: 1px solid var(--pw-line);
-  border-radius: 50%;
+  border-radius: var(--radius-btn);
   background: none;
   color: inherit;
   cursor: pointer;

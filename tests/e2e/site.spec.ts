@@ -349,3 +349,69 @@ test("landing headings are the size of the Projects title", async ({
       await expect(heading).toHaveCSS("font-size", title);
   }
 });
+
+for (const [width, height] of [
+  [390, 844],
+  [1370, 634],
+  [1920, 930],
+])
+  test(`the top of Home steps down in size at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const sizes = await page
+      .locator(".hm-hero")
+      .evaluate((hero) =>
+        ["h1", "dd", ".hm-line", ".hm-intro", ".hm-focus li"].map((s) =>
+          parseFloat(getComputedStyle(hero.querySelector(s)!).fontSize),
+        ),
+      );
+    for (let i = 1; i < sizes.length; i++)
+      expect(sizes[i]).toBeLessThan(sizes[i - 1]);
+    for (const s of [".hm-badge", ".hm-button", "dt"])
+      await expect(page.locator(`.hm-hero ${s}`).first()).toHaveCSS(
+        "font-size",
+        `${sizes.at(-1)}px`,
+      );
+  });
+
+for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"])
+  test(`no button on ${path} is a pill or a circle`, async ({ page }) => {
+    await page.goto(path);
+    const round = await page
+      .locator("main button, main a, nav button, .hm-focus li")
+      .evaluateAll((all) =>
+        all
+          .filter((el) => {
+            const { height } = el.getBoundingClientRect();
+            const r = getComputedStyle(el).borderTopLeftRadius;
+            return (
+              height > 0 &&
+              (r.endsWith("%") ? r !== "0%" : parseFloat(r) > height * 0.3)
+            );
+          })
+          .map((el) => `${el.className}: ${el.textContent}`),
+      );
+    expect(round).toEqual([]);
+  });
+
+test("a topic chip slips from its place when pointed at, and returns", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1370, height: 800 });
+  await page.goto("/");
+  const chip = page.locator(".hm-focus li").nth(1);
+  const falling = () =>
+    chip.evaluate(
+      (el) => el.getAnimations().filter((a) => a.id === "slip").length,
+    );
+  // the one that plays when the page opens
+  await expect.poll(falling).toBe(1);
+  await expect.poll(falling, { timeout: 8000 }).toBe(0);
+  const place = (await chip.boundingBox())!;
+  await chip.hover();
+  await expect
+    .poll(async () => (await chip.boundingBox())!.y - place.y)
+    .toBeGreaterThan(8);
+  await expect.poll(falling, { timeout: 8000 }).toBe(0);
+  expect(await chip.boundingBox()).toEqual(place);
+});

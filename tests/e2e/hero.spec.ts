@@ -13,9 +13,9 @@ test("edits the hero: preview, draft, publish", async ({ page }) => {
   const site = page.frameLocator('iframe[title="Live preview of your site"]');
   await page.getByLabel("Name", { exact: true }).fill("Typed Name");
   await page.getByRole("button", { name: "Add a chip" }).click();
-  await page.getByLabel("Text of chip 6").fill("Robotics");
+  await page.getByLabel("Text of chip 4").fill("Robotics");
   await expect(site.locator(".hm-hero h1")).toContainText("Typed Name");
-  await expect(site.locator(".hm-focus li")).toHaveCount(6);
+  await expect(site.locator(".hm-focus li")).toHaveCount(4);
   // drag the second button in front of the first
   await page
     .getByTitle("Drag button 2")

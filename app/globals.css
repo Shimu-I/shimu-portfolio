@@ -26,6 +26,8 @@
   --radius: 16px;
   --radius-sm: 10px;
   --radius-xs: 7px;
+  /* every button and chip: square with softened corners, never a pill */
+  --radius-btn: 9px;
   /* Content is 1120px wide on laptops and grows to 1360px on big screens */
   --max-w: calc(clamp(1120px, 66vw, 1360px) + 2 * var(--gutter));
   --gutter: clamp(16px, 4vw, 64px);
@@ -7307,7 +7309,7 @@ html {
   width: 34px;
   height: 34px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-btn);
   background: transparent;
   color: #e8eaed;
   cursor: pointer;
@@ -7551,7 +7553,6 @@ nav[aria-label="Main navigation"] .nav-inner {
 :root .hm-line {
   font-weight: 500;
   line-height: 1.35;
-  font-size: clamp(1.1rem, min(1.8vw, 3.4svh), 1.55rem);
 }
 
 /* Inter is wider than the serif was: keep card titles on one line */
@@ -8145,7 +8146,7 @@ nav[aria-label="Main navigation"] .nav-links .nav-link.active {
 nav[aria-label="Main navigation"] .btn-theme {
   width: 38px;
   height: 38px;
-  border-radius: 50%;
+  border-radius: var(--radius-btn);
 }
 nav[aria-label="Main navigation"] #theme-toggle {
   border-color: rgba(255, 190, 80, 0.6);
