@@ -1186,18 +1186,6 @@
 }
 
 /* snow falls in front of everything, but never blocks a click */
-.hm-snow {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-}
-[data-theme="light"] .hm-snow {
-  filter: brightness(0.65) saturate(1.6);
-}
-
 /* work experience: a walk along a trail */
 .jn {
   position: relative;
@@ -1361,10 +1349,6 @@
   }
 }
 
-[data-snow="off"] .hm-snow {
-  visibility: hidden;
-}
-
 /* Large desktop windows: keep the name in proportion with the text around it. */
 @media (min-width: 1700px) and (min-height: 800px) {
   .hm-intro {
@@ -1384,9 +1368,6 @@
 .home .hm-intro .hm-textline {
   color: inherit;
   font-weight: inherit;
-}
-body:has(.home[data-no-snow]) .btn-snow {
-  display: none;
 }
 
 /* Tool tabs as separate buttons; group names in the reading font */

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Chrome from "@/components/Chrome";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
+import PageSnow from "@/components/PageSnow";
+import SiteSky from "@/components/SiteSky";
 import { getPages, getStyles } from "@/lib/site-server";
 import { styleSheet } from "@/lib/styles";
 import "./globals.css";
@@ -45,9 +47,11 @@ export default async function RootLayout({
         <Chrome>
           <Nav />
         </Chrome>
+        <SiteSky />
         <main>{children}</main>
         <Chrome>
           <Footer />
+          <PageSnow />
         </Chrome>
       </body>
     </html>
