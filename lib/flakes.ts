@@ -86,7 +86,7 @@ export function drawFlakes(): HTMLCanvasElement[] {
     c.strokeStyle = "#a9d2ff";
     c.shadowColor = "#3f8cff";
     c.shadowBlur = 8;
-    c.lineWidth = 3.2;
+    c.lineWidth = 4;
     c.beginPath();
     for (let i = 0; i < 6; i++) {
       arm(c);
