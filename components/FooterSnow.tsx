@@ -1,5 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
+import { pageOf } from "@/lib/footer";
 import Snowballs from "./Snowballs";
 
 // where each speck falls (% from the left), how long it takes and when it
@@ -20,12 +21,12 @@ const specks = [
   [96, 18, 8],
 ];
 
-// Snow along the bottom edge of the Home footer, to make snowmen with, and a
+// Snow along the bottom edge of the footer, to make snowmen with, and a
 // few specks falling behind the text. It lies over the footer's own padding
-// and adds no height.
-export default function FooterSnow() {
+// and adds no height. The admin chooses the pages without it.
+export default function FooterSnow({ noSnow }: { noSnow: string[] }) {
   const path = usePathname();
-  if (path !== "/" && path !== "/index") return null;
+  if (noSnow.includes(pageOf(path))) return null;
   return (
     <>
       <div className="footer-snow" aria-hidden="true">

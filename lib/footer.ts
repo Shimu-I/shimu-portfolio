@@ -20,7 +20,13 @@ export type Footer = {
   columns: { title: string; links: string }[];
   note: string;
   socials: { kind: SocialKind; url: string }[];
+  // addresses of the pages without the snow and snowman; the others have it
+  noSnow: string[];
 };
+
+// "/projects" for that page and for anything below it
+export const pageOf = (path: string) =>
+  path === "/index" ? "/" : `/${path.split("/")[1]}`;
 
 export const defaultFooter: Footer = {
   brand: "Jasmin",
@@ -44,6 +50,7 @@ export const defaultFooter: Footer = {
       url: "https://www.linkedin.com/in/jasmin-sultana-shimu-i",
     },
   ],
+  noSnow: [],
 };
 
 // A page of this site, a web address or an email address. Nothing else.
@@ -100,6 +107,9 @@ export function cleanFooter(input: unknown): {
       columns,
       note: text(from.note, 150),
       socials,
+      noSnow: [
+        ...new Set(list<unknown>(from.noSnow, 50).map((p) => text(p, 60))),
+      ].filter((p) => /^\/[\w-]*$/.test(p)),
     },
     error,
   };
