@@ -94,3 +94,46 @@ test("snowballs are rolled out of the snow and stacked into a snowman", async ({
   await drag(await middle(2), [base[0] - 3, base[1] - 90]);
   await expect(page.locator('[data-stack="3"] .snowman-part')).toHaveCount(3);
 });
+
+test("moving the mouse through the snow rolls a ball without pressing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  const y = page.viewportSize()!.height - 5;
+  await page.mouse.move(500, y - 60);
+  for (let x = 500; x <= 680; x += 6) {
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(8);
+  }
+  const ball = page.locator("[data-ball]");
+  await expect(ball).toHaveCount(1);
+  // leaving the snow leaves the ball there
+  await page.mouse.move(690, y - 80);
+  await page.waitForTimeout(600);
+  const box = (await ball.locator("circle").first().boundingBox())!;
+  expect(box.width).toBeGreaterThan(18);
+  expect(box.x).toBeGreaterThan(600);
+  await page.mouse.move(300, y - 120);
+  expect((await ball.locator("circle").first().boundingBox())!.x).toBe(box.x);
+
+  // a second ball, picked up with one click and put on the first with another
+  await page.mouse.move(850, y - 60);
+  for (let x = 850; x <= 1000; x += 6) {
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(8);
+  }
+  await page.mouse.move(1010, y - 80);
+  await expect(ball).toHaveCount(2);
+  await page.waitForTimeout(600);
+  const second = (await ball.nth(1).locator("circle").first().boundingBox())!;
+  await page.mouse.click(second.x + 10, second.y + 6);
+  await expect(page.locator(".footer-balls.holding")).toHaveCount(1);
+  await page.mouse.move(box.x + box.width / 2, box.y - 25, { steps: 10 });
+  await page.waitForTimeout(400);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator('[data-stack="2"] .snowman-part')).toHaveCount(2);
+});
