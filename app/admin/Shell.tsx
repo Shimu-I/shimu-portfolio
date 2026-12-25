@@ -3,6 +3,7 @@ import { defaultHero as owner } from "@/lib/hero";
 import { signOut } from "./actions";
 import { areas } from "./areas";
 import Icon, { type IconName } from "./Icon";
+import Opening from "./Opening";
 
 // The sidebar and top bar around every admin page.
 export default function Shell({
@@ -24,6 +25,7 @@ export default function Shell({
       >
         <Icon name={icon} />
         {name}
+        <Opening />
       </Link>
     ) : (
       <span key={name} className={`cms-item cms-later cms-k-${icon}`}>

@@ -842,3 +842,19 @@ html:has(.cms) {
 .cms-form :is(input, select, textarea) {
   min-height: 42px;
 }
+
+.cms-opening {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cms-spin 0.7s linear infinite;
+}
+@keyframes cms-spin {
+  to {
+    rotate: 1turn;
+  }
+}
