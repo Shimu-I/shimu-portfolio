@@ -71,8 +71,6 @@ export const defaultHero: Hero = {
     { name: "Machine Learning", icon: "brain" },
     { name: "Deep Learning", icon: "neural net" },
     { name: "NLP & LLMs", icon: "language" },
-    { name: "Computer Vision", icon: "vision" },
-    { name: "RAG & AI Systems", icon: "data search" },
   ],
   buttons: [
     { text: "View Projects ↗", link: "/projects", style: "filled" },
