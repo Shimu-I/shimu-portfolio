@@ -93,11 +93,39 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
           data-drag={`references:${i}`}
           {...shaped(r.shape)}
         >
-          <span aria-hidden="true">{r.initials}</span>
-          <div>
+          <span className="hm-ref-mark" aria-hidden="true">
+            {r.initials}
+          </span>
+          <div className="hm-ref-body">
             <h3>{r.name}</h3>
-            <p>{r.role}</p>
-            <p>{r.place}</p>
+            <p className="hm-ref-role">{r.role}</p>
+            {lines(r.place).map((l, j) => (
+              <p key={j}>{l}</p>
+            ))}
+            {(r.email || r.phone) && (
+              <ul className="hm-ref-contact">
+                {r.email && (
+                  <li>
+                    <a href={`mailto:${r.email}`}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 5h18v14H3zM3 7l9 6 9-6" />
+                      </svg>
+                      {r.email}
+                    </a>
+                  </li>
+                )}
+                {r.phone && (
+                  <li>
+                    <a href={`tel:${r.phone.replace(/[^+\d]/g, "")}`}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" />
+                      </svg>
+                      {r.phone}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
           </div>
         </div>
       )),

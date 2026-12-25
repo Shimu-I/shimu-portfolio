@@ -43,7 +43,7 @@ export default function ProjectWindow({
       const top = box.getBoundingClientRect().top;
       const below = tabs ? tabs.getBoundingClientRect().bottom + 12 - top : 0;
       // a short screen keeps enough room for the window
-      const most = window.innerHeight - top - 420;
+      const most = window.innerHeight - top - 520;
       box.style.setProperty(
         "--pw-head",
         `${Math.max(12, Math.min(below, most))}px`,
@@ -120,7 +120,7 @@ export default function ProjectWindow({
             {code && (
               <a href={code} target="_blank" rel="noopener" className="pw-main">
                 {github && <GitHub />}
-                {github ? "GitHub" : "View Code"}
+                {github ? "View on GitHub" : "View Code"}
               </a>
             )}
             {more && (

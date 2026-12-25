@@ -114,7 +114,9 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toBeVisible();
-  await expect(window.getByRole("link", { name: "GitHub" })).toBeVisible();
+  await expect(
+    window.getByRole("link", { name: "View on GitHub" }),
+  ).toBeVisible();
   await expect(window.getByRole("link", { name: "Learn More" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(window).toHaveCount(0);
