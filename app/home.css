@@ -511,7 +511,7 @@
 }
 .ac-logo {
   display: block;
-  width: min(100%, 190px);
+  width: min(100%, 140px);
   margin: 0 auto;
   padding: 0;
   border: 0;
@@ -603,7 +603,8 @@
 }
 .ac-item h3 {
   margin-top: 10px;
-  font-size: 1.25rem;
+  /* px caps: the root font grows on big screens */
+  font-size: min(1.1rem, 19px);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -611,7 +612,7 @@
   display: block;
   margin-top: 4px;
   color: var(--ac-quiet);
-  font-size: 1.05rem;
+  font-size: min(0.95rem, 16px);
   font-weight: 400;
 }
 .ac-more {
@@ -620,6 +621,7 @@
   margin: 0 auto;
   padding-top: 12px;
   color: var(--hm-mute);
+  font-size: min(0.95rem, 16px);
   text-wrap: balance;
   opacity: 0;
   transform: translateY(-12px);
@@ -643,10 +645,10 @@
     flex: 0 1 calc((100% - 20px) / 3);
   }
   .ac-item h3 {
-    font-size: 1rem;
+    font-size: 15px;
   }
   .ac-item h3 span {
-    font-size: 0.95rem;
+    font-size: 14px;
   }
   .ac-more {
     position: absolute;
