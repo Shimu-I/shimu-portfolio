@@ -9,8 +9,11 @@ export default function Contact() {
     const $ = (id: string) => document.getElementById(id)!;
     const field = (id: string) => $(id) as HTMLInputElement;
     let type = "Research Collaboration";
+    // kept, because they are gone from the page by the time we clean up
+    const chips = $("ct-chips");
+    const send = $("ct-send");
     const pick = (b: HTMLElement) => {
-      $("ct-chips")
+      chips
         .querySelectorAll(".ct-chip")
         .forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
       type = b.dataset.t!;
@@ -21,8 +24,8 @@ export default function Contact() {
       const b = (e.target as Element).closest<HTMLElement>(".ct-chip");
       if (b) pick(b);
     };
-    $("ct-chips").addEventListener("click", onChip);
-    pick($("ct-chips").querySelector<HTMLElement>(".ct-chip")!);
+    chips.addEventListener("click", onChip);
+    pick(chips.querySelector<HTMLElement>(".ct-chip")!);
     const m = field("ct-m");
     const onInput = () => ($("ct-cnt").textContent = m.value.length + "/600");
     m.addEventListener("input", onInput);
@@ -69,12 +72,12 @@ export default function Contact() {
         EMAIL;
       fb.style.color = "var(--sap3)";
     };
-    $("ct-send").addEventListener("click", onSend);
+    send.addEventListener("click", onSend);
     return () => {
-      $("ct-chips").removeEventListener("click", onChip);
+      chips.removeEventListener("click", onChip);
       m.removeEventListener("input", onInput);
       cp.removeEventListener("click", onCopy);
-      $("ct-send").removeEventListener("click", onSend);
+      send.removeEventListener("click", onSend);
       clearInterval(timer);
     };
   }, []);
