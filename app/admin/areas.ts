@@ -1,6 +1,6 @@
 import type { IconName } from "./Icon";
 
-// The parts of the site. Those without a link arrive in later steps.
+// The parts of the site. One without a link shows as "Soon".
 export type Area = {
   icon: IconName;
   name: string;
@@ -55,5 +55,6 @@ export const areas: Area[] = [
     icon: "analytics",
     name: "Analytics",
     what: "Track visitors, views and project clicks.",
+    href: "/admin/analytics",
   },
 ];

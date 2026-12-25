@@ -18,6 +18,7 @@ const tables = {
   revisions: [],
   settings: [],
   messages: [],
+  events: [],
 };
 
 const files = new Map();
@@ -173,6 +174,46 @@ createServer(async (req, res) => {
       read: false,
     });
     return send(200, "ok");
+  }
+  if (url.pathname === "/rest/v1/rpc/record_event") {
+    const e = JSON.parse(text);
+    tables.events.push({
+      kind: e.p_kind,
+      path: e.p_path,
+      label: e.p_label,
+      device: e.p_device,
+      visitor: e.p_visitor,
+    });
+    return send(200, true);
+  }
+  // a rough copy of the SQL, enough to show the page
+  if (url.pathname === "/rest/v1/rpc/analytics") {
+    if (!admin) return send(401, { code: "42501", message: "denied" });
+    const e = tables.events;
+    const of = (kind) => e.filter((x) => x.kind === kind);
+    const tops = (what, list, key) =>
+      [...new Set(list.map((x) => x[key]))].map((name) => ({
+        what,
+        name,
+        n: list.filter((x) => x[key] === name).length,
+      }));
+    return send(200, {
+      visitors: new Set(e.map((x) => x.visitor)).size,
+      views: of("view").length,
+      projects: of("project").length,
+      certificates: of("certificate").length,
+      cv: of("cv").length,
+      series: [
+        { at: "2026-12-25T00:00", views: of("view").length, visitors: 1 },
+      ],
+      top: [
+        ...tops("pages", of("view"), "path"),
+        ...tops("projects", of("project"), "label"),
+        ...tops("devices", of("view"), "device"),
+        ...tops("scroll", of("scroll"), "label"),
+        ...tops("clicks", of("click"), "label"),
+      ],
+    });
   }
   if (url.pathname.startsWith("/storage/v1/object/public/media/")) {
     const file = files.get(url.pathname.replace("/public", ""));
