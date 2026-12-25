@@ -2,9 +2,16 @@
 import { useEffect, useState } from "react";
 import HomeView from "@/components/views/HomeView";
 import { cleanHero, type Hero } from "@/lib/hero";
+import type { Home } from "@/lib/home";
 
 // The Home page, redrawn with whatever is typed in the editor next to it.
-export default function LiveHome({ hero: saved }: { hero: Hero }) {
+export default function LiveHome({
+  hero: saved,
+  home,
+}: {
+  hero: Hero;
+  home: Home;
+}) {
   const [hero, setHero] = useState(saved);
   useEffect(() => {
     const listen = (e: MessageEvent) => {
@@ -20,5 +27,5 @@ export default function LiveHome({ hero: saved }: { hero: Hero }) {
     window.parent.postMessage({ type: "cms-ready" }, location.origin);
     return () => window.removeEventListener("message", listen);
   }, []);
-  return <HomeView hero={hero} />;
+  return <HomeView hero={hero} home={home} />;
 }

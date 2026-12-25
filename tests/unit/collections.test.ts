@@ -6,7 +6,6 @@ test("refuses unsafe links and missing titles", () => {
   for (const url of ["javascript:alert(1)", "//evil.example", "/\\evil"])
     expect(check("projects", { ...base, url }).row).toBeUndefined();
   expect(check("projects", { ...base, title: " " }).error).toBeTruthy();
-  expect(check("projects", { ...base, category: "x" }).error).toBeTruthy();
   expect(
     check("projects", { ...base, url: "https://example.com" }).row,
   ).toMatchObject({ title: "A", summary: "", image: null });

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { collections, toValues } from "@/lib/collections";
 import { fail, listDrafts, open } from "@/lib/content-db";
+import { cleanButtons } from "@/lib/projects";
+import { loadSetting } from "../../settings";
 import Shell from "../../Shell";
 import { discard, useVersion } from "../actions";
 import EditForm from "./EditForm";
@@ -47,6 +49,7 @@ export default async function Edit({
     fail(history.error);
     versions = history.data ?? [];
   }
+  const buttons = await loadSetting(db, "buttons");
   const saved = messages[(await searchParams).saved ?? ""];
   const when = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
@@ -81,6 +84,7 @@ export default async function Edit({
           collection={key}
           id={isNew ? null : id}
           values={toValues(key, { ...row, ...draft })}
+          choices={cleanButtons(buttons.draft ?? buttons.row?.value).value}
         >
           {versions.length > 0 && (
             <section className="cms-bin">

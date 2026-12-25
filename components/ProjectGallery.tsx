@@ -1,11 +1,22 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- local artwork */
 import { useState, type PointerEvent } from "react";
-import { tabs, type Project, type Tab } from "@/lib/projects";
+import type { Buttons, Project } from "@/lib/projects";
 import GitHub from "./GitHub";
 import ProjectWindow from "./ProjectWindow";
 
 const number = (i: number) => String(i + 1).padStart(2, "0");
+
+const icons: Record<string, string> = {
+  research:
+    "M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3M7.5 15h9",
+  ml: "M7 7h10v10H7zM9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M10 11h4M10 13.5h2.5",
+  vision:
+    "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  software: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+  others:
+    "M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM12 12l8.5-4.8M12 12v9.5M12 12L3.5 7.2",
+};
 
 // The card leans towards the pointer.
 function lean(e: PointerEvent<HTMLElement>) {
@@ -22,31 +33,84 @@ function rest(e: PointerEvent<HTMLElement>) {
 
 export default function ProjectGallery({
   projects,
+  buttons,
   focus,
+  reading,
 }: {
   projects: Project[];
+  buttons: Buttons;
   // The entry being edited in the admin: its tab is shown.
   focus?: string | null;
+  // and the Read More section being typed there
+  reading?: { id: string; section: number } | null;
 }) {
-  const [picked, setTab] = useState<Tab | null>(null);
+  const [picked, setTab] = useState<string | null>(null);
+  const [wanted, setFilter] = useState("");
   const [open, setOpen] = useState<string | null>(null);
-  const tab = picked ?? projects.find((p) => p.id === focus)?.tab ?? "software";
-  const matches = projects.filter((p) => p.tab === tab);
+  // opens and closes with the typing; visitors never pass `reading`
+  const [followed, setFollowed] = useState<string | null>(null);
+  const wantedId = reading?.id ?? null;
+  if (wantedId !== followed) {
+    setFollowed(wantedId);
+    setOpen(wantedId);
+  }
+  const tab =
+    buttons.tabs.find((t) => t.id === picked)?.id ??
+    projects.find((p) => p.id === focus)?.tab ??
+    buttons.open;
+  const inTab = projects.filter((p) => p.tab === tab);
+  // only the filters that would show something in this tab
+  const filters = buttons.filters.filter((f) =>
+    inTab.some((p) => p.filters.includes(f.id)),
+  );
+  const filter = filters.some((f) => f.id === wanted) ? wanted : "";
+  const matches = filter
+    ? inTab.filter((p) => p.filters.includes(filter))
+    : inTab;
   const chosen = matches.findIndex((p) => p.id === open);
   return (
     <div className="ct-body pj">
       <div className="pj-tabs" role="group" aria-label="Kind of project">
-        {tabs.map(([value, name]) => (
+        {buttons.tabs.map((t) => (
           <button
-            key={value}
+            key={t.id}
             type="button"
-            aria-pressed={value === tab}
-            onClick={() => setTab(value)}
+            aria-pressed={t.id === tab}
+            onClick={() => setTab(t.id)}
           >
-            {name}
+            {t.name}
           </button>
         ))}
       </div>
+      {filters.length > 0 && (
+        <div className="pj-filters" role="group" aria-label="Filter projects">
+          {[{ id: "", name: "All" }, ...filters].map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className="pj-chip"
+              aria-pressed={f.id === filter}
+              onClick={() => setFilter(f.id)}
+            >
+              {f.id && (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={icons[f.id] ?? icons.others} />
+                </svg>
+              )}
+              {f.name}
+            </button>
+          ))}
+          <span className="pj-fline" aria-hidden="true" />
+        </div>
+      )}
       <div className="pj-grid">
         {matches.map((p, i) => (
           <article
@@ -107,6 +171,7 @@ export default function ProjectGallery({
           project={matches[chosen]}
           number={number(chosen)}
           onClose={() => setOpen(null)}
+          section={reading?.id === open ? reading?.section : undefined}
         />
       )}
     </div>

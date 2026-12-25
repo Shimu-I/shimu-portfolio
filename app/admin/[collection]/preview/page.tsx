@@ -2,6 +2,8 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import { listDrafts, listRows, open, withDrafts } from "@/lib/content-db";
 import { publishAll } from "../actions";
+import { cleanButtons } from "@/lib/projects";
+import { loadSetting } from "../../settings";
 import LivePage from "./LivePage";
 import "../../../gallery.css";
 
@@ -15,9 +17,10 @@ export default async function Preview({
 }) {
   const { db, key } = await open((await params).collection);
   const { id, embed } = await searchParams;
-  const [rows, drafts] = await Promise.all([
+  const [rows, drafts, buttons] = await Promise.all([
     listRows(db, key),
     listDrafts(db, key),
+    loadSetting(db, "buttons"),
   ]);
   const shown = withDrafts(rows, drafts).filter(
     (r) => !r.deleted && (r.published || r.id === id),
@@ -45,7 +48,12 @@ export default async function Preview({
       <div className="cms-still">
         <Header />
       </div>
-      <LivePage collection={key} rows={shown} editing={id ?? null} />
+      <LivePage
+        collection={key}
+        rows={shown}
+        editing={id ?? null}
+        buttons={cleanButtons(buttons.draft ?? buttons.row?.value).value}
+      />
     </>
   );
 }

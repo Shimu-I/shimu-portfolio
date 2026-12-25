@@ -2,7 +2,9 @@
 export type Field = {
   name: string;
   label: string;
-  kind: "text" | "long" | "link" | "choice" | "picture" | "document";
+  kind: "text" | "long" | "link" | "choice" | "checks" | "picture" | "document";
+  // choices that are edited in the admin: the project buttons
+  from?: "tabs" | "filters";
   required?: boolean;
   options?: string[];
   hint?: string;
@@ -20,7 +22,13 @@ export const collections = {
         label: "Tab",
         kind: "choice",
         required: true,
-        options: ["research", "software", "thesis"],
+        from: "tabs",
+      },
+      {
+        name: "filters",
+        label: "Filters",
+        kind: "checks",
+        from: "filters",
       },
       {
         name: "subtitle",
@@ -55,7 +63,7 @@ export const collections = {
         name: "summary",
         label: "Overview",
         kind: "long",
-        hint: "Sections left empty are not shown. Start a line with - for a bullet point.",
+        hint: "A section left empty says Coming soon. Start a line with - for a bullet point.",
       },
       { name: "problem", label: "Problem Statement", kind: "long" },
       { name: "solution", label: "Solution", kind: "long" },
@@ -69,6 +77,20 @@ export const collections = {
         kind: "long",
         hint: "Left empty, the tags are listed",
       },
+      {
+        name: "extra1_title",
+        label: "Heading of section 9",
+        kind: "text",
+        hint: "Left empty: Challenges",
+      },
+      { name: "extra1", label: "Section 9 text", kind: "long" },
+      {
+        name: "extra2_title",
+        label: "Heading of section 10",
+        kind: "text",
+        hint: "Left empty: What I Learned",
+      },
+      { name: "extra2", label: "Section 10 text", kind: "long" },
     ],
   },
   certificates: {

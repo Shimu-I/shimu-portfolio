@@ -80,7 +80,7 @@ export async function save(
   const { db } = admin;
   const fields = collections[admin.key].fields;
   const values: Values = Object.fromEntries(
-    fields.map((f) => [f.name, String(form.get(f.name) ?? "")]),
+    fields.map((f) => [f.name, form.getAll(f.name).join(",")]),
   );
   const back = (error: string) => ({
     error,

@@ -30,7 +30,14 @@ function rich(text: string) {
   ));
 }
 
-export default function HomeHero({ hero }: { hero: Hero }) {
+export default function HomeHero({
+  hero,
+  next,
+}: {
+  hero: Hero;
+  // the first section below, for "Scroll to explore"
+  next?: string;
+}) {
   return (
     <header className="hm-hero">
       {hero.badge && (
@@ -92,9 +99,11 @@ export default function HomeHero({ hero }: { hero: Hero }) {
           </div>
         ))}
       </dl>
-      <a className="hm-scroll" href="#education">
-        <span aria-hidden="true">↓</span> Scroll to explore
-      </a>
+      {next && (
+        <a className="hm-scroll" href={`#${next}`}>
+          <span aria-hidden="true">↓</span> Scroll to explore
+        </a>
+      )}
     </header>
   );
 }

@@ -87,8 +87,20 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
   const window = page.getByRole("dialog", { name: "Beyond Popularity" });
   await expect(window.getByRole("heading", { level: 3 })).toHaveText([
     "Overview",
+    "Problem Statement",
+    "Solution",
+    "Key Features",
+    "Limitations",
+    "Future Work",
+    "Outcome",
     "Tech Stack",
+    "Challenges",
+    "What I Learned",
   ]);
+  // the menu bar stays above the blurred page
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toBeVisible();
   await expect(window.getByRole("link", { name: "GitHub" })).toBeVisible();
   await expect(window.getByRole("link", { name: "Learn More" })).toBeVisible();
   await page.keyboard.press("Escape");

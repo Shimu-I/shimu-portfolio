@@ -1,6 +1,6 @@
 "use client";
 import { useState, type PointerEvent } from "react";
-import { channels } from "@/lib/content";
+import type { Home } from "@/lib/home";
 
 // The circle leans towards the pointer.
 function lean(e: PointerEvent<HTMLAnchorElement>) {
@@ -15,13 +15,13 @@ function rest(e: PointerEvent<HTMLAnchorElement>) {
   e.currentTarget.style.setProperty("--y", "0");
 }
 
-function Picture({ handle, name }: { handle: string; name: string }) {
+function Picture({ src, name }: { src: string; name: string }) {
   const [missing, setMissing] = useState(false);
-  if (missing) return <b>{name.slice(0, 1)}</b>;
+  if (missing || !src) return <b>{name.slice(0, 1)}</b>;
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- small local picture
+    // eslint-disable-next-line @next/next/no-img-element -- small picture
     <img
-      src={`/youtube/${handle}.jpg`}
+      src={src}
       alt=""
       ref={(img) => {
         if (img?.complete && !img.naturalWidth) setMissing(true);
@@ -31,20 +31,20 @@ function Picture({ handle, name }: { handle: string; name: string }) {
   );
 }
 
-export default function Channels() {
+export default function Channels({ channels }: { channels: Home["channels"] }) {
   return (
     <ul className="hm-channels">
       {channels.map((c, i) => (
-        <li key={c.handle} style={{ animationDelay: `${-i * 0.7}s` }}>
+        <li key={i} style={{ animationDelay: `${-i * 0.7}s` }}>
           <a
-            href={`https://www.youtube.com/@${c.handle}`}
+            href={`https://www.youtube.com/@${encodeURIComponent(c.handle)}`}
             target="_blank"
             rel="noopener"
             onPointerMove={lean}
             onPointerLeave={rest}
           >
             <span className="hm-face">
-              <Picture handle={c.handle} name={c.name} />
+              <Picture key={c.picture} src={c.picture} name={c.name} />
             </span>
             <span className="hm-name">{c.name}</span>
           </a>

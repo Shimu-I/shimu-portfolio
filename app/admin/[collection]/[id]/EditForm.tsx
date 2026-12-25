@@ -7,6 +7,7 @@ import {
   type Field,
   type Values,
 } from "@/lib/collections";
+import type { Buttons } from "@/lib/projects";
 import { save } from "../actions";
 import LivePreview from "../../LivePreview";
 import { useLive } from "../../useLive";
@@ -16,8 +17,10 @@ export default function EditForm({
   collection,
   id,
   values,
+  choices,
   children,
 }: {
+  choices: Buttons;
   collection: CollectionKey;
   id: string | null;
   values: Values;
@@ -29,6 +32,8 @@ export default function EditForm({
   );
   const [tooBig, setTooBig] = useState(false);
   const live = useLive();
+  // the box being typed in, so the preview can show that part
+  const [focus, setFocus] = useState("");
 
   // What is in the form right now, for the preview. A chosen picture is
   // shown from this computer until it is saved.
@@ -42,7 +47,7 @@ export default function EditForm({
           f.kind === "picture" && file instanceof File && file.size > 0;
         return [
           f.name,
-          local ? URL.createObjectURL(file) : String(data.get(f.name) ?? ""),
+          local ? URL.createObjectURL(file) : data.getAll(f.name).join(","),
         ];
       }),
     );
@@ -65,6 +70,33 @@ export default function EditForm({
       required: field.required,
     };
     if (field.kind === "long") return <textarea {...props} rows={4} />;
+    if (field.kind === "checks")
+      return (
+        <div className="cms-checks" role="group" aria-label={field.label}>
+          {choices[field.from!].map((o) => (
+            <label key={o.id} className="cms-check">
+              <input
+                type="checkbox"
+                name={field.name}
+                value={o.id}
+                defaultChecked={value.split(",").includes(o.id)}
+              />
+              {o.name}
+            </label>
+          ))}
+        </div>
+      );
+    if (field.from)
+      return (
+        <select {...props}>
+          <option value="">Choose…</option>
+          {choices[field.from].map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </select>
+      );
     if (field.options)
       return (
         <select {...props}>
@@ -89,6 +121,9 @@ export default function EditForm({
             action={action}
             className="cms-form cms-panel"
             onChange={(e) => checkSize(e.currentTarget)}
+            onFocus={(e) =>
+              setFocus((e.target as Element as HTMLInputElement).name ?? "")
+            }
           >
             {(collections[collection].fields as Field[]).map((f) => (
               <div key={f.name} className="cms-field">
@@ -155,7 +190,7 @@ export default function EditForm({
           <LivePreview
             key={state.tries}
             src={`/admin/${collection}/preview?embed=1${id ? `&id=${id}` : ""}`}
-            values={typed}
+            values={() => ({ ...typed(), _focus: focus })}
           />
         )}
       </div>

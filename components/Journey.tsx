@@ -1,20 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { experience } from "@/lib/content";
-
-// Oldest first, so the walk goes forward in time from left to right.
-const stops = [...experience].reverse();
-
-const icons: Record<string, string> = {
-  "Private Tutor": "M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6",
-  "Machine Learning Intern": "M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16",
-  "Machine Learning & Data Science Intern": "M3 20h18M6 20v-7M12 20V4M18 20V9",
-};
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { journeyIcons, type Home } from "@/lib/home";
 
 // The trail is made of cubic curves in a 1000 by 170 box; the stops sit
 // where the curves join.
 type Point = [number, number];
-const curves: [Point, Point, Point, Point][] = [
+type Curve = [Point, Point, Point, Point];
+
+// The drawn trail for three stops.
+const three: Curve[] = [
   [
     [20, 100],
     [70, 115],
@@ -41,6 +35,22 @@ const curves: [Point, Point, Point, Point][] = [
   ],
 ];
 
+// Any other number of stops sits above the middle of its card, low and high
+// in turn.
+function curvesFor(n: number): Curve[] {
+  if (n === 3) return three;
+  const stops: Point[] = Array.from({ length: n }, (_, i) => [
+    ((2 * i + 1) * 500) / n,
+    i % 2 ? 55 : 115,
+  ]);
+  const points: Point[] = [[20, 100], ...stops, [980, 70]];
+  return points.slice(1).map((to, i) => {
+    const from = points[i];
+    const half = (to[0] - from[0]) / 2;
+    return [from, [from[0] + half, from[1]], [to[0] - half, to[1]], to];
+  });
+}
+
 function at([a, b, c, d]: [Point, Point, Point, Point], t: number): Point {
   const u = 1 - t;
   return [0, 1].map(
@@ -53,31 +63,39 @@ function at([a, b, c, d]: [Point, Point, Point, Point], t: number): Point {
 }
 
 // Footprints along the trail, left and right foot in turn.
-const counts = [2, 4, 4, 2];
-const prints = curves.flatMap((curve, i) =>
-  Array.from({ length: counts[i] }, (_, k) => {
-    // leave room around the stop circles
-    const t = 0.14 + (0.72 * (k + 0.5)) / counts[i];
-    const [x, y] = at(curve, t);
-    const [nx, ny] = at(curve, t + 0.01);
-    const angle = Math.atan2(ny - y, nx - x);
-    const side = k % 2 ? 7 : -7;
-    return {
-      x: x - Math.sin(angle) * side,
-      y: y + Math.cos(angle) * side,
-      angle: (angle * 180) / Math.PI,
-      right: side > 0,
-      after: i,
-    };
-  }),
-);
-// how many footprints lie before each stop
-const before = stops.map((_, i) => prints.filter((p) => p.after <= i).length);
-const path = curves
-  .map(([a, b, c, d], i) => `${i ? "" : `M${a}`}C${b} ${c} ${d}`)
-  .join("");
+function trail(stops: number) {
+  const curves = curvesFor(stops);
+  const prints = curves.flatMap((curve, i) => {
+    const ends = i === 0 || i === curves.length - 1;
+    const count = ends ? 2 : Math.max(2, Math.round(12 / stops));
+    return Array.from({ length: count }, (_, k) => {
+      // leave room around the stop circles
+      const t = 0.14 + (0.72 * (k + 0.5)) / count;
+      const [x, y] = at(curve, t);
+      const [nx, ny] = at(curve, t + 0.01);
+      const angle = Math.atan2(ny - y, nx - x);
+      const side = k % 2 ? 7 : -7;
+      return {
+        x: x - Math.sin(angle) * side,
+        y: y + Math.cos(angle) * side,
+        angle: (angle * 180) / Math.PI,
+        right: side > 0,
+        after: i,
+      };
+    });
+  });
+  const path = curves
+    .map(([a, b, c, d], i) => `${i ? "" : `M${a}`}C${b} ${c} ${d}`)
+    .join("");
+  return { curves, prints, path };
+}
 
-export default function Journey() {
+export default function Journey({ entries }: { entries: Home["experience"] }) {
+  // Oldest first, so the walk goes forward in time from left to right.
+  const stops = [...entries].reverse();
+  const { curves, prints, path } = trail(stops.length);
+  // how many footprints lie before each stop
+  const before = stops.map((_, i) => prints.filter((p) => p.after <= i).length);
   const [active, setActive] = useState(stops.length - 1);
   // the card whose description is showing: none until one is clicked
   const [open, setOpen] = useState<number | null>(null);
@@ -151,7 +169,7 @@ export default function Journey() {
           const [x, y] = curves[i][3];
           return (
             <button
-              key={s.place}
+              key={i}
               type="button"
               className="jn-stop"
               style={{ left: `${x / 10}%`, top: `${(y / 170) * 100}%` }}
@@ -160,7 +178,7 @@ export default function Journey() {
               onClick={() => go(i)}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={icons[s.role]} />
+                <path d={journeyIcons[s.icon as keyof typeof journeyIcons]} />
               </svg>
             </button>
           );
@@ -184,9 +202,12 @@ export default function Journey() {
       >
         ›
       </button>
-      <ul className="jn-cards">
+      <ul
+        className="jn-cards"
+        style={{ "--jn-n": stops.length } as CSSProperties}
+      >
         {stops.map((s, i) => (
-          <li key={s.place}>
+          <li key={i}>
             <button
               type="button"
               className="hm-card jn-card"
@@ -203,7 +224,7 @@ export default function Journey() {
       </ul>
       <div className="jn-dots" aria-hidden="true">
         {stops.map((s, i) => (
-          <i key={s.place} className={i === active ? "jn-on" : ""} />
+          <i key={i} className={i === active ? "jn-on" : ""} />
         ))}
       </div>
       <p className="jn-hint">Select an entry to read more</p>
