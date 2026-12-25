@@ -7507,3 +7507,55 @@ nav[aria-label="Main navigation"] .nav-inner {
     gap: clamp(8px, 2vw, 40px);
   }
 }
+
+/* ===== Serif is for page and section headings only; all else is Inter ===== */
+:root h3,
+:root h3 em,
+:root h4,
+:root .nav-logo,
+:root .footer-brand-logo,
+:root .avatar-inner,
+:root .profile-name,
+:root .stat-num,
+:root .ab-card-title,
+:root .ab-interests-title,
+:root .ab-m-sub,
+:root .ab-m-card h3,
+:root .xp-panel h3,
+:root .xp-inline h4,
+:root .xp-role,
+:root .pub-title,
+:root .scc-title,
+:root .ach-title,
+:root .proj-card .pc-title,
+:root .contact-info h3,
+:root .ct-page h3,
+:root .mw-sec h3,
+:root .cv-lab small,
+:root .cv-h h3,
+:root .cv-th,
+:root .ct-page .pj .pj-title,
+:root .pj-num,
+:root .hm-line,
+:root .hm-stats dd,
+:root .hm-face b,
+:root .hm-reference > span,
+:root .tk-count b,
+:root .tk-num,
+:root .jn-card b,
+:root .cms-brand b,
+:root .cms-form legend {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+:root .hm-line {
+  font-weight: 500;
+  line-height: 1.35;
+  font-size: clamp(1.1rem, min(1.8vw, 3.4svh), 1.55rem);
+}
+
+/* Inter is wider than the serif was: keep card titles on one line */
+:root .ct-page .pj .pj-title {
+  font-size: 19px;
+}
