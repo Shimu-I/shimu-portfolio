@@ -977,3 +977,61 @@ body:has(.home) footer {
 body:has(.home[data-no-snow]) .btn-snow {
   display: none;
 }
+
+/* Tool tabs as separate buttons; group names in the reading font */
+.tk-bar {
+  gap: 14px;
+  padding-bottom: 16px;
+}
+.tk-tabs {
+  gap: 10px;
+}
+.tk-tabs button {
+  padding: 8px 16px;
+  border: 1px solid var(--hm-line);
+  border-radius: 99px;
+  background: var(--hm-card);
+  color: var(--hm-text);
+  font-size: 0.95rem;
+}
+.tk-tabs button:hover {
+  border-color: var(--hm-blue);
+}
+.tk-tabs button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, #0f52ba, #2f8bff);
+  color: #fff;
+}
+.tk-search {
+  margin-bottom: 0;
+}
+.tk-num {
+  font: 700 1.2rem/1.4 var(--font-body);
+}
+.home .tk-name h3 {
+  font: 700 1.08rem/1.35 var(--font-body);
+}
+.tk-name p {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.tk-logos li {
+  font-size: 0.82rem;
+}
+.tk-fav .tk-logos li {
+  font-size: 0.95rem;
+}
+@media (min-width: 561px) {
+  .tk-row {
+    grid-template-columns: 34px 158px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+}
+.tk-logos {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 14px 8px;
+}
+.tk-logos li {
+  overflow-wrap: normal;
+}
