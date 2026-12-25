@@ -1,3 +1,5 @@
+import { cleanShape } from "./shape";
+
 // What the top of the Home page shows. Edited at /admin/hero.
 export const icons = {
   chip: "M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
@@ -27,9 +29,14 @@ export type Hero = {
   last: string;
   tagline: string;
   intro: string;
-  chips: { name: string; icon: IconName }[];
-  buttons: { text: string; link: string; style: "filled" | "outline" }[];
-  stats: { value: string; label: string; icon: IconName }[];
+  chips: { name: string; icon: IconName; shape?: string }[];
+  buttons: {
+    text: string;
+    link: string;
+    style: "filled" | "outline";
+    shape?: string;
+  }[];
+  stats: { value: string; label: string; icon: IconName; shape?: string }[];
   background: string;
   snow: {
     on: boolean;
@@ -104,6 +111,11 @@ export function cleanHero(input: unknown): { hero: Hero; error?: string } {
     return "";
   };
 
+  const shape = (v: unknown) => {
+    const value = cleanShape(v);
+    return value ? { shape: value } : {};
+  };
+
   const snow = { ...defaultHero.snow, ...from.snow };
   const shapes = list<number>(snow.shapes, 6).filter(
     (n) => Number.isInteger(n) && n >= 0 && n < shapeNames.length,
@@ -116,7 +128,11 @@ export function cleanHero(input: unknown): { hero: Hero; error?: string } {
     tagline: text(from.tagline, 300),
     intro: text(from.intro, 800),
     chips: list<Hero["chips"][number]>(from.chips, 12)
-      .map((c) => ({ name: text(c.name, 40), icon: icon(c.icon) }))
+      .map((c) => ({
+        name: text(c.name, 40),
+        icon: icon(c.icon),
+        ...shape(c.shape),
+      }))
       .filter((c) => c.name),
     buttons: list<Hero["buttons"][number]>(from.buttons, 4)
       .filter((b) => text(b.text, 40))
@@ -124,12 +140,14 @@ export function cleanHero(input: unknown): { hero: Hero; error?: string } {
         text: text(b.text, 40),
         link: link(b.link, `The link of “${text(b.text, 40)}”`),
         style: b.style === "filled" ? "filled" : "outline",
+        ...shape(b.shape),
       })),
     stats: list<Hero["stats"][number]>(from.stats, 4)
       .map((s) => ({
         value: text(s.value, 12),
         label: text(s.label, 40),
         icon: icon(s.icon),
+        ...shape(s.shape),
       }))
       .filter((s) => s.value || s.label),
     background: from.background ? link(from.background, "The wallpaper") : "",

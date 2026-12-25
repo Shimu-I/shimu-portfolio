@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { icons, type Hero } from "@/lib/hero";
+import { shaped } from "@/lib/shape";
 
 function Icon({ d }: { d: string }) {
   return (
@@ -56,7 +57,7 @@ export default function HomeHero({
       {hero.intro && <p className="hm-intro">{rich(hero.intro)}</p>}
       <ul className="hm-focus">
         {hero.chips.map((c, i) => (
-          <li key={i} data-drag={`chips:${i}`}>
+          <li key={i} data-drag={`chips:${i}`} {...shaped(c.shape)}>
             <Icon d={icons[c.icon]} />
             {c.name}
           </li>
@@ -66,7 +67,7 @@ export default function HomeHero({
         {hero.buttons.map((b, i) => {
           const name =
             "hm-button" + (b.style === "filled" ? " hm-primary" : "");
-          const drag = { "data-drag": `buttons:${i}` };
+          const drag = { "data-drag": `buttons:${i}`, ...shaped(b.shape) };
           if (/\.pdf($|\?)/i.test(b.link))
             return (
               <a key={i} href={b.link} download className={name} {...drag}>
@@ -94,7 +95,7 @@ export default function HomeHero({
       </div>
       <dl className="hm-stats">
         {hero.stats.map((s, i) => (
-          <div key={i} data-drag={`stats:${i}`}>
+          <div key={i} data-drag={`stats:${i}`} {...shaped(s.shape)}>
             <Icon d={icons[s.icon]} />
             <dt>{s.label}</dt>
             <dd>{s.value}</dd>

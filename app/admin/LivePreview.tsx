@@ -8,11 +8,14 @@ export default function LivePreview({
   src,
   values,
   onMove,
+  onShape,
 }: {
   src: string;
   values: () => object;
   // something was dragged onto something else inside the preview
   onMove?: (list: string, from: string, to: string) => void;
+  // something was resized or reshaped inside the preview
+  onShape?: (list: string, key: string, shape: string) => void;
 }) {
   const [size, setSize] = useState<keyof typeof sizes>("Desktop");
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -54,6 +57,8 @@ export default function LivePreview({
       if (e.source !== frame.current?.contentWindow) return;
       if (e.origin === location.origin && e.data?.type === "cms-move")
         onMove?.(e.data.list, e.data.from, e.data.to);
+      if (e.origin === location.origin && e.data?.type === "cms-shape")
+        onShape?.(e.data.list, e.data.key, e.data.shape);
     };
     window.addEventListener("message", moved);
     return () => window.removeEventListener("message", moved);
@@ -77,6 +82,9 @@ export default function LivePreview({
         />
       </div>
       <div className="cms-actions">
+        {onShape && (
+          <small>Click a button or card above to resize or reshape it.</small>
+        )}
         <span>Preview size</span>
         {(Object.keys(sizes) as (keyof typeof sizes)[]).map((name) => (
           <button

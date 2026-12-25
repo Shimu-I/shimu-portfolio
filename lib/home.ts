@@ -1,3 +1,5 @@
+import { cleanShape } from "./shape";
+
 // What the Home page shows below the top. Edited at /admin/home.
 // Every value is text, so one kind of form row can edit any list.
 
@@ -34,10 +36,13 @@ export const lists = {
   channels: { max: 24, keys: ["name", "handle", "picture"] },
 } as const;
 
+// whose cards can be reshaped in the preview
+export const shapeable = ["education", "achievements", "references"];
+
 type Entry<K extends keyof typeof lists> = Record<
   (typeof lists)[K]["keys"][number],
   string
->;
+> & { shape?: string };
 export type Section = {
   id: SectionId;
   show: string;
@@ -329,9 +334,20 @@ export function cleanHome(input: unknown): { value: Home; error?: string } {
   for (const [name, { max, keys }] of Object.entries(lists)) {
     const list = rows(from[name as keyof typeof lists])
       .slice(0, max)
-      .map((row) => Object.fromEntries(keys.map((k) => [k, text(row?.[k])])))
+      .map((row) => {
+        const entry: Record<string, string> = Object.fromEntries(
+          keys.map((k) => [k, text(row?.[k])]),
+        );
+        const shape = shapeable.includes(name) && cleanShape(row?.shape);
+        if (shape) entry.shape = shape;
+        return entry;
+      })
       // an entry with nothing written in it is not shown
-      .filter((row) => Object.entries(row).some(([k, v]) => k !== "icon" && v));
+      .filter((row) =>
+        Object.entries(row).some(
+          ([k, v]) => k !== "icon" && k !== "shape" && v,
+        ),
+      );
     for (const row of list)
       if (row.picture && !safePicture.test(row.picture)) {
         error ??= `The picture of “${row.name}” must start with https:// or /.`;

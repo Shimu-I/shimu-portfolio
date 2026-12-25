@@ -7,6 +7,7 @@ import Reveal from "@/components/Reveal";
 import Snow from "@/components/Snow";
 import Stars from "@/components/Stars";
 import { commas, type Home, type SectionId } from "@/lib/home";
+import { shaped } from "@/lib/shape";
 import Toolkit from "@/components/Toolkit";
 
 // "**words**" in a heading are drawn in the accent colour.
@@ -27,7 +28,12 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
     education: home.education.length > 0 && (
       <ol className="hm-timeline">
         {home.education.map((e, i) => (
-          <li key={i} className="hm-card" data-drag={`education:${i}`}>
+          <li
+            key={i}
+            className="hm-card"
+            data-drag={`education:${i}`}
+            {...shaped(e.shape)}
+          >
             <small>{e.when}</small>
             <h3>{e.school}</h3>
             <p>
@@ -63,6 +69,7 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
             className="hm-flip"
             tabIndex={0}
             data-drag={`achievements:${i}`}
+            {...shaped(a.shape)}
           >
             <div>
               <div className="hm-card hm-front">
@@ -84,6 +91,7 @@ export default function HomeView({ hero, home }: { hero: Hero; home: Home }) {
           key={i}
           className="hm-card hm-reference"
           data-drag={`references:${i}`}
+          {...shaped(r.shape)}
         >
           <span aria-hidden="true">{r.initials}</span>
           <div>
