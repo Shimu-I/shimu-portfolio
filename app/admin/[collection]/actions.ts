@@ -18,6 +18,7 @@ import {
   type Draft,
 } from "@/lib/content-db";
 
+import { note } from "@/lib/activity";
 import { saveStyles } from "../styles";
 
 export type FormState = { error: string; values: Values; tries: number };
@@ -229,6 +230,7 @@ export async function discardAll(key: string) {
     .delete()
     .eq("table_name", admin.key);
   fail(error);
+  await note(admin.db, admin.key, "Discarded changes to");
   refresh(admin);
 }
 
@@ -296,6 +298,7 @@ async function arrange(admin: Admin, ids: string[]) {
 export async function discard(key: string, id: string) {
   const admin = await open(key, id);
   await dropDraft(admin, id);
+  await note(admin.db, admin.key, "Discarded changes to");
   redirect(`/admin/${admin.key}/${id}`);
 }
 

@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { note } from "@/lib/activity";
 import { serverClient } from "@/lib/auth";
 
 export type LoginState = { error: string; email: string };
@@ -33,11 +34,15 @@ export async function signIn(
     await db.auth.signOut({ scope: "local" });
     return fail("This account cannot open the admin area.");
   }
+  await note(db, "account", "Signed in");
   redirect("/admin");
 }
 
 export async function signOut() {
   const db = await serverClient();
-  await db?.auth.signOut({ scope: "local" });
+  if (db) {
+    await note(db, "account", "Signed out");
+    await db.auth.signOut({ scope: "local" });
+  }
   redirect("/admin/login");
 }

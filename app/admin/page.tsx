@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- small local artwork */
 import Link from "next/link";
-import { ago, recent } from "@/lib/activity";
+import type { Entry } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import { fail, listRows } from "@/lib/content-db";
 import { areas } from "./areas";
+import Feed from "./Feed";
 import Icon, { type IconName } from "./Icon";
 import Shell from "./Shell";
 
@@ -27,33 +28,21 @@ const actions: [IconName, string, string][] = [
 
 export default async function Dashboard() {
   const { db, email, lastLogin } = await requireAdmin();
-  const [projects, certificates, binned, moreBinned, versions, drafts] =
-    await Promise.all([
-      listRows(db, "projects"),
-      listRows(db, "certificates"),
-      listRows(db, "projects", true),
-      listRows(db, "certificates", true),
-      db
-        .from("revisions")
-        .select("table_name, row_id, at:created_at")
-        .order("id", { ascending: false })
-        .limit(10),
-      db.from("drafts").select("table_name, row_id, at:updated_at"),
-    ]);
-  fail(versions.error);
-  fail(drafts.error);
+  const [projects, certificates, activity] = await Promise.all([
+    listRows(db, "projects"),
+    listRows(db, "certificates"),
+    db
+      .from("activity")
+      .select("*")
+      .order("at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(8),
+  ]);
+  fail(activity.error);
   const counts: Record<string, number> = {
     Projects: projects.length,
     Certificates: certificates.length,
   };
-  const activity = recent(
-    {
-      projects: [...projects, ...binned] as never,
-      certificates: [...certificates, ...moreBinned] as never,
-    },
-    versions.data ?? [],
-    drafts.data ?? [],
-  );
   const when = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -112,35 +101,10 @@ export default async function Dashboard() {
             <Icon name="bolt" />
             Recent activity
           </h2>
-          {activity.length === 0 ? (
-            <p>Nothing yet. Your changes will show here.</p>
-          ) : (
-            <ul className="cms-feed">
-              {activity.map((a) => (
-                <li key={a.what + a.id + a.at}>
-                  <Icon
-                    name={
-                      a.what === "Added"
-                        ? "plus"
-                        : a.what === "Deleted"
-                          ? "trash"
-                          : "edit"
-                    }
-                  />
-                  <Link
-                    href={
-                      a.what === "Deleted"
-                        ? `/admin/${a.key}`
-                        : `/admin/${a.key}/${a.id}`
-                    }
-                  >
-                    {a.what} {a.key.slice(0, -1)}: {a.title}
-                  </Link>
-                  <time dateTime={a.at}>{ago(a.at)}</time>
-                </li>
-              ))}
-            </ul>
-          )}
+          <Feed entries={(activity.data ?? []) as Entry[]} />
+          <p>
+            <Link href="/admin/activity">See all activity →</Link>
+          </p>
         </section>
         <section className="cms-card">
           <h2>
@@ -154,6 +118,11 @@ export default async function Dashboard() {
                 {label}
               </Link>
             ))}
+            {/* a plain link: it downloads a file rather than opening a page */}
+            <a href="/admin/backup" download>
+              <Icon name="out" />
+              Download a backup
+            </a>
           </div>
         </section>
       </div>
