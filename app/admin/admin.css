@@ -974,3 +974,40 @@ html:has(.cms) {
 .cms-heads .page + .page {
   padding-top: 0;
 }
+
+/* editing text from the preview */
+html[data-text-edit] body * {
+  cursor: text !important;
+}
+html[data-text-edit] body :hover:not(:has(:hover)) {
+  outline: 1px dashed #6fb0ff;
+}
+.cms-picked {
+  outline: 2px solid #6fb0ff !important;
+  outline-offset: 3px;
+}
+.cms-text {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cms-textbox {
+  display: grid;
+  gap: 8px;
+}
+.cms-textbox textarea {
+  width: 100%;
+}
+.cms-colour {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cms-textbox textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--accent, #6fb0ff);
+  border-radius: 10px;
+  background: #050a1c;
+  color: #fff;
+  font: inherit;
+}

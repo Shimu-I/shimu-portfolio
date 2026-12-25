@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import TextPanel from "./TextPanel";
 
 const sizes = { Desktop: 1280, Tablet: 820, Phone: 390 };
 
@@ -81,6 +82,7 @@ export default function LivePreview({
           }}
         />
       </div>
+      <TextPanel frame={frame} />
       <div className="cms-actions">
         {onShape && (
           <small>Click a button or card above to resize or reshape it.</small>
