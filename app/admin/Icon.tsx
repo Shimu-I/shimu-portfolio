@@ -10,6 +10,7 @@ const paths = {
   own: "M4 4h16v16H4zM12 8v8M8 12h8",
   messages: "M3 5h18v14H3zM3 7l9 7 9-7",
   analytics: "M5 20v-6M12 20V9M19 20V4",
+  activity: "M3 12h4l3-8 4 16 3-8h4",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
   plus: "M12 5v14M5 12h14",
   eye: "M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",

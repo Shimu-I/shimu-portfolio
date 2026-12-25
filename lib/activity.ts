@@ -1,47 +1,26 @@
-import type { CollectionKey } from "./collections";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type Activity = {
-  what: "Added" | "Updated" | "Deleted" | "Saved changes to";
-  key: CollectionKey;
-  id: string;
-  title: string;
+export type Entry = {
+  id: number;
   at: string;
-};
-
-type Entry = {
-  id: string;
+  area: string;
+  what: string;
   title: string;
-  created_at: string;
-  deleted_at: string | null;
+  row_id: string | null;
 };
-type Stamp = { table_name: string; row_id: string; at: string };
 
-// The latest things that happened, newest first.
-export function recent(
-  rows: Record<CollectionKey, Entry[]>,
-  versions: Stamp[],
-  drafts: Stamp[],
-  limit = 5,
-): Activity[] {
-  const list: Activity[] = [];
-  for (const key of Object.keys(rows) as CollectionKey[]) {
-    const byId = new Map(rows[key].map((r) => [r.id, r]));
-    const add = (what: Activity["what"], id: string, at: string) => {
-      const title = byId.get(id)?.title;
-      if (title) list.push({ what, key, id, title, at });
-    };
-    for (const r of rows[key]) {
-      add("Added", r.id, r.created_at);
-      if (r.deleted_at) add("Deleted", r.id, r.deleted_at);
-    }
-    for (const v of versions)
-      if (v.table_name === key) add("Updated", v.row_id, v.at);
-    for (const d of drafts)
-      if (d.table_name === key) add("Saved changes to", d.row_id, d.at);
+// For what the database cannot see itself: signing in, backups, discarding.
+// The record must never get in the way of the work, so a failure is ignored.
+export async function note(
+  db: Pick<SupabaseClient, "from">,
+  area: string,
+  what: string,
+) {
+  try {
+    await db.from("activity").insert({ area, what });
+  } catch {
+    // the record is missed, the work goes on
   }
-  return list
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-    .slice(0, limit);
 }
 
 export function ago(at: string, now = Date.now()) {
