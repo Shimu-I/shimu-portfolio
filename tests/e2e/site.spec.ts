@@ -335,3 +335,17 @@ test("a school's logo moves while it is pointed at", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(logo).toHaveCSS("animation-name", "none");
 });
+
+test("landing headings are the size of the Projects title", async ({
+  page,
+}) => {
+  const size = (el: Element) => getComputedStyle(el).fontSize;
+  for (const width of [390, 1370, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/projects");
+    const title = await page.locator("h1").evaluate(size);
+    await page.goto("/");
+    for (const heading of await page.locator(".hm-section h2").all())
+      await expect(heading).toHaveCSS("font-size", title);
+  }
+});
