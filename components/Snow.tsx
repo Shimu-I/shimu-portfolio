@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { drawFlakes, kinds } from "@/lib/flakes";
 
 type Flake = {
   x: number;
@@ -24,7 +25,7 @@ export default function Snow() {
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const sprite = new Image();
+    const sprites = drawFlakes();
     const mouse = { x: -999, y: -999 };
     let w = 0;
     let h = 0;
@@ -33,13 +34,13 @@ export default function Snow() {
     let popped = 0;
 
     const make = (top: boolean): Flake => {
-      // mostly small flakes, a few large ones
-      const size = 12 + Math.random() ** 3 * 52;
+      // more small flakes than large ones, all big enough to show their shape
+      const size = 18 + Math.random() ** 2 * 48;
       return {
         x: Math.random() * w,
         y: top ? -size : Math.random() * h,
         size,
-        kind: Math.floor(Math.random() * 6),
+        kind: Math.floor(Math.random() * kinds),
         speed: 0.25 + size / 90,
         phase: Math.random() * 7,
         angle: Math.random() * 7,
@@ -99,11 +100,7 @@ export default function Snow() {
         ctx.translate(f.x, f.y);
         ctx.rotate(f.angle);
         ctx.drawImage(
-          sprite,
-          f.kind * 100,
-          0,
-          100,
-          100,
+          sprites[f.kind],
           -f.size / 2,
           -f.size / 2,
           f.size,
@@ -131,6 +128,7 @@ export default function Snow() {
       mouse.x = mouse.y = -999;
     };
     const click = (e: MouseEvent) => {
+      if (document.documentElement.dataset.snow === "off") return;
       const hit = flakes.find(
         (f) =>
           !f.gone &&
@@ -144,17 +142,13 @@ export default function Snow() {
       if (still) draw();
     };
 
-    sprite.onload = () => {
-      size();
-      if (!still) frame = requestAnimationFrame(loop);
-    };
-    sprite.src = "/flakes.webp";
+    size();
+    if (!still) frame = requestAnimationFrame(loop);
     addEventListener("resize", size);
     addEventListener("pointermove", move);
     addEventListener("click", click, true);
     document.addEventListener("pointerleave", leave);
     return () => {
-      sprite.onload = null;
       cancelAnimationFrame(frame);
       removeEventListener("resize", size);
       removeEventListener("pointermove", move);

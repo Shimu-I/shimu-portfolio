@@ -15,6 +15,7 @@ export default function Header() {
   const orbs = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState("dark");
   const [open, setOpen] = useState(false);
+  const [snow, setSnow] = useState(true);
 
   useEffect(() => {
     const layer = orbs.current!;
@@ -27,6 +28,7 @@ export default function Header() {
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
     setTheme(document.documentElement.dataset.theme || "dark");
+    setSnow(document.documentElement.dataset.snow !== "off");
     return () => layer.replaceChildren();
   }, []);
   const toggle = () => {
@@ -36,6 +38,14 @@ export default function Header() {
       localStorage.setItem("pf-theme", next);
     } catch {}
     setTheme(next);
+  };
+  const toggleSnow = () => {
+    const next = snow ? "off" : "on";
+    document.documentElement.dataset.snow = next;
+    try {
+      localStorage.setItem("pf-snow", next);
+    } catch {}
+    setSnow(!snow);
   };
   const active = (href: string) =>
     href === "/" ? path === "/" : path.startsWith(href);
@@ -65,6 +75,19 @@ export default function Header() {
             ))}
           </div>
           <div className="nav-actions">
+            {path === "/" && (
+              <button
+                className="btn-theme btn-snow"
+                aria-label="Falling snow"
+                aria-pressed={snow}
+                title={snow ? "Stop the snow" : "Let it snow"}
+                onClick={toggleSnow}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2v20M3.300 7l17.400 10M3.300 17L20.700 7M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500M3.500 11l3.600-1.300L6.400 6M17.600 18l-.7-3.700 3.600-1.300M6.400 18l.7-3.700L3.500 13M20.500 11l-3.600-1.300.7-3.700" />
+                </svg>
+              </button>
+            )}
             <button
               className="btn-theme"
               id="theme-toggle"

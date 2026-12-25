@@ -109,11 +109,33 @@ test("filters the tools by group and by search", async ({ page }) => {
 test("walks the work trail to the chosen job", async ({ page }) => {
   await page.goto("/");
   const jobs = page.locator(".jn-card");
+  const walked = page.locator(".jn-print.jn-on");
   await expect(jobs).toHaveCount(3);
+  // nothing is open, and nothing walks, until the visitor gets there
+  await expect(page.locator(".jn-card em")).toHaveCount(0);
+  await expect(walked).toHaveCount(0);
+  await page.locator(".jn-trail").scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 200);
+  await expect(walked).toHaveCount(15);
   await jobs.first().click();
   await expect(jobs.first()).toContainText("tutoring sessions");
   // three footprints lie before the first stop
-  await expect(page.locator(".jn-print.jn-on")).toHaveCount(3);
-  await page.getByRole("button", { name: /Data Science Intern, / }).click();
-  await expect(page.locator(".jn-print.jn-on")).toHaveCount(15);
+  await expect(walked).toHaveCount(3);
+  await jobs.first().click();
+  await expect(page.locator(".jn-card em")).toHaveCount(0);
+});
+
+test("turns the falling snow off and on, and remembers it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const snow = page.locator(".hm-snow");
+  const button = page.getByRole("button", { name: "Falling snow" });
+  await expect(snow).toBeVisible();
+  await button.click();
+  await expect(snow).toBeHidden();
+  await page.reload();
+  await expect(snow).toBeHidden();
+  await button.click();
+  await expect(snow).toBeVisible();
 });

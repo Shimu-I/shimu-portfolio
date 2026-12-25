@@ -7471,3 +7471,22 @@ nav[aria-label="Main navigation"] .nav-inner {
   backdrop-filter: blur(14px);
   box-shadow: 0 0 24px rgba(47, 107, 255, 0.2);
 }
+
+/* snow on/off, beside the theme button */
+.btn-snow svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn-snow[aria-pressed="true"] {
+  color: #6fb0ff;
+  border-color: rgba(90, 150, 255, 0.7);
+  box-shadow: 0 0 12px rgba(47, 139, 255, 0.45);
+}
+.btn-snow[aria-pressed="false"] {
+  opacity: 0.55;
+}

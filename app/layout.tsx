@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 const fonts =
   "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..700;1,400&family=EB+Garamond:ital,wght@0,500;1,500&family=DM+Serif+Display:ital@0;1&display=swap";
 const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem("pf-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
+const snowScript = `try{document.documentElement.dataset.snow=localStorage.getItem("pf-snow")||"on"}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -28,6 +29,7 @@ export default function RootLayout({
         />
         <link href={fonts} rel="stylesheet" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: snowScript }} />
       </head>
       <body>
         <Header />
