@@ -19,6 +19,8 @@ Next.js, TypeScript, Tailwind CSS, Supabase. Preferences: [docs/PREFERENCES.md](
 
 Every admin page and action must call `requireAdmin()` from `lib/auth.ts` first. The database checks again: only accounts in `admins` can write.
 
+Projects and certificates are edited at `/admin`: add, edit, reorder, hide and delete (nothing changes on the site until you publish), preview, undo delete, earlier versions and uploads (pictures and PDFs up to 4 MB). What can be edited is described in `lib/collections.ts`.
+
 ## Deploy
 
 Import the repo in Vercel and add the same environment variables.

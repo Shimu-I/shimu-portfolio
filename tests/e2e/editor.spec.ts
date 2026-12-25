@@ -1,0 +1,125 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function signIn(page: Page) {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("admin@example.com");
+  await page.getByLabel("Password").fill("correct-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+}
+
+async function add(page: Page, title: string, button: string) {
+  await page.goto("/admin/certificates/new");
+  await page.getByLabel("Title *").fill(title);
+  await page.getByRole("button", { name: button, exact: true }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+}
+
+test("the editor pages need a login", async ({ page }) => {
+  for (const path of ["", "/new", "/preview"]) {
+    await page.goto(`/admin/certificates${path}`);
+    await expect(page).toHaveURL(/\/admin\/login$/);
+  }
+});
+
+test("adds, edits, reorders, hides, deletes and restores", async ({ page }) => {
+  await signIn(page);
+  await add(page, "First", "Publish");
+  await add(page, "Second", "Save draft");
+
+  // a change to a visible entry stays private until published
+  await page.goto("/admin/certificates");
+  const rows = page.locator(".cms-main > .cms-rows > li");
+  await expect(rows.locator("h2")).toHaveText(["Second", "First"]);
+  await rows.nth(1).getByRole("link", { name: "Edit" }).click();
+  await page.getByLabel("Title *").fill("First, edited");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("not published yet")).toBeVisible();
+  await expect(page.getByLabel("Title *")).toHaveValue("First, edited");
+  await page.getByRole("button", { name: "Save and preview" }).click();
+  await expect(page.locator(".ce-card h3")).toHaveText(["First, edited"]);
+  await page.getByRole("link", { name: "Back to editing" }).click();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("status")).toContainText("Published");
+
+  // the earlier version can be brought back
+  await page.getByRole("button", { name: "Use this version" }).click();
+  await expect(page.getByLabel("Title *")).toHaveValue("First");
+  await page.getByRole("button", { name: "Discard them" }).click();
+  await expect(page.getByLabel("Title *")).toHaveValue("First, edited");
+
+  // order, hiding and deleting all wait for Publish
+  await page.goto("/admin/certificates/new");
+  await page.getByLabel("Title *").fill("Third");
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+  const publish = page.getByRole("button", { name: "Publish changes" });
+  const live = page.locator(".ce-card h3");
+  const onSite = async (titles: string[]) => {
+    await page.goto("/certificates");
+    await expect(live).toHaveText(titles);
+    await page.goto("/admin/certificates");
+  };
+  await onSite(["Third", "First, edited"]);
+
+  await page.getByRole("button", { name: "Move Third down" }).click();
+  await expect(rows.locator("h2")).toHaveText([
+    "Second",
+    "Third",
+    "First, edited",
+  ]);
+  await page.getByRole("button", { name: "Move Third down" }).click();
+  await expect(publish).toBeVisible();
+  await onSite(["Third", "First, edited"]);
+  await publish.click();
+  await expect(page.getByRole("status")).toBeVisible();
+  await onSite(["First, edited", "Third"]);
+
+  await rows
+    .filter({ hasText: "Third" })
+    .getByRole("button", { name: "Hide" })
+    .click();
+  await expect(rows.filter({ hasText: "Third" })).toContainText(
+    "will be hidden",
+  );
+  const first = rows.filter({ hasText: "First, edited" });
+  await first.getByRole("button", { name: "Delete" }).click();
+  await expect(first).toContainText("will be deleted");
+  await onSite(["First, edited", "Third"]);
+  await page.getByRole("link", { name: "Preview changes" }).click();
+  await expect(page.locator(".ce-card h3")).toHaveText([
+    "Certificate coming soon",
+    "Certificate coming soon",
+    "Certificate coming soon",
+    "Certificate coming soon",
+  ]);
+  await publish.click();
+  await expect(rows).toHaveCount(2);
+  await page.getByRole("button", { name: "Undo delete" }).click();
+  await expect(rows).toHaveCount(3);
+  await expect(first).toContainText("Hidden");
+
+  for (let left = 3; left > 0; left--) {
+    await rows.nth(0).getByRole("button", { name: "Delete" }).click();
+    await expect(rows).toHaveCount(left - 1);
+  }
+  for (let left = 3; left > 0; left--) {
+    await page.getByText("Delete for good").first().click();
+    await page.getByRole("button", { name: "Yes, remove it forever" }).click();
+    await expect(page.getByText("Delete for good")).toHaveCount(left - 1);
+  }
+});
+
+test("refuses a file that is not a picture", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/admin/certificates/new");
+  await page.getByLabel("Title *").fill("Upload");
+  await page.locator('input[name="image__file"]').setInputFiles({
+    name: "fake.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("<svg></svg>"),
+  });
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.locator(".cms-error")).toContainText("choose a PNG");
+  await expect(page.getByLabel("Title *")).toHaveValue("Upload");
+});

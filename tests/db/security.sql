@@ -68,3 +68,37 @@ select pg_temp.check_that(pg_temp.try(
 select pg_temp.check_that(pg_temp.try(
   'insert into public.admins values (''00000000-0000-0000-0000-00000000000b'')') = -1,
   'the admin cannot add admins through the API');
+
+-- Deleted rows, drafts, history and uploads.
+reset role;
+update public.projects set deleted_at = now() where title = 'live';
+set role anon;
+select pg_temp.check_that((select count(*) = 0 from public.projects), 'a visitor cannot see deleted rows');
+select pg_temp.check_that(pg_temp.try('select * from public.drafts') = -1, 'a visitor cannot read drafts');
+select pg_temp.check_that(pg_temp.try('select * from public.revisions') = -1, 'a visitor cannot read history');
+select pg_temp.check_that(pg_temp.try(
+  'insert into storage.objects values (''media'', ''x'')') = -1, 'a visitor cannot upload');
+
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.check_that((select count(*) = 0 from public.revisions), 'a stranger sees no history');
+select pg_temp.check_that(pg_temp.try(
+  'insert into public.drafts values (''projects'', gen_random_uuid(), ''{}'')') = -1, 'a stranger cannot draft');
+select pg_temp.check_that(pg_temp.try(
+  'insert into storage.objects values (''media'', ''x'')') = -1, 'a stranger cannot upload');
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.check_that(pg_temp.try(
+  'insert into storage.objects values (''media'', ''x'')') = 1, 'the admin can upload');
+delete from public.revisions;
+update public.projects set position = 5, published = false where title = 'draft';
+select pg_temp.check_that((select count(*) = 0 from public.revisions), 'moving or hiding adds no version');
+update public.projects set title = 'renamed' where title = 'draft';
+select pg_temp.check_that(
+  (select snapshot ->> 'title' = 'draft' from public.revisions), 'editing keeps the old version');
+insert into public.drafts select 'projects', id, '{}' from public.projects where title = 'renamed';
+delete from public.projects where title = 'renamed';
+select pg_temp.check_that(
+  (select count(*) = 0 from public.revisions) and (select count(*) = 0 from public.drafts),
+  'deleting for good removes drafts and history');

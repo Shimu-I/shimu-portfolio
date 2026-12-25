@@ -1,0 +1,121 @@
+// What can be edited in /admin, and what each form asks for.
+export type Field = {
+  name: string;
+  label: string;
+  kind: "text" | "long" | "link" | "choice" | "picture" | "document";
+  required?: boolean;
+  options?: string[];
+  hint?: string;
+};
+
+export const collections = {
+  projects: {
+    label: "Projects",
+    one: "project",
+    path: "/projects",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true },
+      {
+        name: "category",
+        label: "Type",
+        kind: "choice",
+        required: true,
+        options: ["research", "software", "thesis"],
+      },
+      { name: "summary", label: "Short description", kind: "long" },
+      {
+        name: "tags",
+        label: "Tags",
+        kind: "text",
+        hint: "Separate with commas",
+      },
+      { name: "url", label: "Project link", kind: "link" },
+      { name: "image", label: "Picture", kind: "picture" },
+    ],
+  },
+  certificates: {
+    label: "Certificates",
+    one: "certificate",
+    path: "/certificates",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true },
+      { name: "issuer", label: "Issued by", kind: "text" },
+      { name: "issued", label: "Date", kind: "text", hint: "e.g. Dec 2026" },
+      {
+        name: "category",
+        label: "Category",
+        kind: "choice",
+        options: [
+          "AI & Machine Learning",
+          "Data Science",
+          "Research",
+          "Development",
+        ],
+      },
+      { name: "summary", label: "Short description", kind: "long" },
+      { name: "url", label: "Credential link or PDF", kind: "document" },
+      { name: "image", label: "Picture", kind: "picture" },
+    ],
+  },
+} satisfies Record<
+  string,
+  { label: string; one: string; path: string; fields: Field[] }
+>;
+
+export type CollectionKey = keyof typeof collections;
+export const isCollection = (key: string): key is CollectionKey =>
+  Object.hasOwn(collections, key);
+
+export type Values = Record<string, string>;
+export type Row = Record<string, unknown> & {
+  id: string;
+  title: string;
+  published: boolean;
+};
+
+export const MAX_FILE = 4 * 1024 * 1024;
+
+// The stored values of a row, as the form shows them.
+export const toValues = (
+  key: CollectionKey,
+  row: Record<string, unknown>,
+): Values =>
+  Object.fromEntries(
+    collections[key].fields.map((f) => [f.name, String(row[f.name] ?? "")]),
+  );
+
+// Returns what to store, or a message about what is wrong.
+export function check(
+  key: CollectionKey,
+  values: Values,
+): { row?: Record<string, string | null>; error?: string } {
+  const row: Record<string, string | null> = {};
+  for (const field of collections[key].fields as Field[]) {
+    const value = (values[field.name] ?? "").trim();
+    const error = (what: string) => ({ error: `${field.label} ${what}.` });
+    if (field.required && !value) return error("is needed");
+    if (value.length > (field.kind === "long" ? 2000 : 500))
+      return error("is too long");
+    if (value && field.options && !field.options.includes(value))
+      return error("is not one of the choices");
+    const isLink = ["link", "picture", "document"].includes(field.kind);
+    if (value && isLink && !/^(https?:\/\/|\/(?![/\\]))/i.test(value))
+      return error("must start with https://");
+    // "summary" has an empty default in the database; the rest may be empty.
+    row[field.name] = value || (field.name === "summary" ? "" : null);
+  }
+  return { row };
+}
+
+// Looks at the first bytes, so a renamed file cannot pass as a picture.
+export function fileType(bytes: Uint8Array) {
+  const head = String.fromCharCode(...bytes.slice(0, 12));
+  if (head.startsWith("\x89PNG")) return { ext: "png", type: "image/png" };
+  if (head.startsWith("\xff\xd8\xff"))
+    return { ext: "jpg", type: "image/jpeg" };
+  if (head.startsWith("GIF8")) return { ext: "gif", type: "image/gif" };
+  if (head.startsWith("RIFF") && head.slice(8) === "WEBP")
+    return { ext: "webp", type: "image/webp" };
+  if (head.startsWith("%PDF")) return { ext: "pdf", type: "application/pdf" };
+  return null;
+}

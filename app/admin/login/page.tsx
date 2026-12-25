@@ -6,7 +6,7 @@ import LoginForm from "./LoginForm";
 export default async function Login() {
   if (await getAdmin()) redirect("/admin");
   return (
-    <div className="cms-login">
+    <div className="cms cms-login">
       <div className="cms-panel">
         <h1>
           Site <em>admin</em>

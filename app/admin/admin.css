@@ -4,15 +4,15 @@
   z-index: 1;
   min-height: 100vh;
 }
-.ad h1 {
+.cms h1 {
   font:
     400 2.4rem/1.15 "DM Serif Display",
     serif;
 }
-.ad h1 em {
+.cms h1 em {
   color: var(--emerald);
 }
-.ad p {
+.cms p {
   color: var(--text2);
 }
 .cms-panel {
@@ -45,12 +45,12 @@
 .cms-quiet:hover {
   background: var(--bg3);
 }
-.cms :is(a, button, input):focus-visible {
+.cms :is(a, button, input, select, textarea, summary):focus-visible {
   outline: 3px solid var(--sage);
   outline-offset: 2px;
 }
 
-.cms-login {
+.cms.cms-login {
   min-height: 100vh;
   display: grid;
   place-items: center;
@@ -69,7 +69,7 @@
   gap: 6px;
   font-weight: 600;
 }
-.cms-form input {
+.cms-form :is(input, select, textarea) {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
@@ -140,4 +140,94 @@
   margin-top: 12px;
   font-size: 0.9rem;
   color: var(--text3);
+}
+
+a.cms-button {
+  display: inline-flex;
+  align-items: center;
+}
+.cms-danger {
+  background: #b3202e;
+}
+.cms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.cms-main > .cms-actions {
+  margin-top: 16px;
+}
+.cms-narrow {
+  max-width: 760px;
+}
+.cms-note {
+  margin: 18px 0;
+}
+.cms-rows {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.cms-rows .cms-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 22px;
+}
+.cms-rows :is(h2, h3) {
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.cms-rows small,
+.cms-field small {
+  color: var(--text3);
+  font-size: 0.9rem;
+}
+.cms-bin {
+  margin-top: 40px;
+}
+.cms-bin summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.cms-field {
+  display: grid;
+  gap: 6px;
+}
+.cms-form textarea {
+  padding-block: 12px;
+  resize: vertical;
+}
+.cms-form .cms-file {
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+.cms-form input[type="file"] {
+  padding-block: 10px;
+}
+.cms-preview {
+  position: fixed;
+  z-index: 300;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 10px 10px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+.cms-preview a {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
