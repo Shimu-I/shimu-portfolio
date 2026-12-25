@@ -1,18 +1,31 @@
 /* eslint-disable @next/next/no-img-element -- logos may come from any address */
+import { Fragment } from "react";
 import { commas, schoolLogo, type Home } from "@/lib/home";
 import { shaped } from "@/lib/shape";
 
-// "Oct 2022 – Present" with 2022 as large outlined artwork.
+// "Oct 2022 – Feb 2027" with the years as large outlined artwork, each under
+// its month. An end without a year, such as Present, stays plain.
 function When({ text, main }: { text: string; main: boolean }) {
-  const parts = main && text.match(/^(.*?)(\d{4})\s*[–—-]\s*(.+)$/);
-  if (!parts) return <p className="ed-when">{text}</p>;
-  const [, month, year, end] = parts;
+  const ends = text.split(/\s*[–—-]\s*/).filter(Boolean);
+  if (!main || !/\d{4}/.test(ends[0] ?? ""))
+    return <p className="ed-when">{text}</p>;
   return (
     <p className="ed-when ed-split">
-      {month && <span>{month}</span>}
-      <i data-art>{year}</i>
-      <s> – </s>
-      <b>{end}</b>
+      {ends.map((end, i) => {
+        const [, month, year] = end.match(/^(.*?)\s*(\d{4})$/) ?? [];
+        return (
+          <Fragment key={i}>
+            {i > 0 && <s data-art> – </s>}
+            {year ? (
+              <span>
+                {month} <i data-art>{year}</i>
+              </span>
+            ) : (
+              <b>{end}</b>
+            )}
+          </Fragment>
+        );
+      })}
     </p>
   );
 }
