@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Chips from "@/components/Chips";
 import { icons, type Hero } from "@/lib/hero";
 import { shaped } from "@/lib/shape";
 
@@ -45,14 +46,14 @@ export default function HomeHero({ hero }: { hero: Hero }) {
       </h1>
       {hero.tagline && <p className="hm-line">{rich(hero.tagline)}</p>}
       {hero.intro && <p className="hm-intro">{rich(hero.intro)}</p>}
-      <ul className="hm-focus">
+      <Chips>
         {hero.chips.map((c, i) => (
           <li key={i} data-drag={`chips:${i}`} {...shaped(c.shape)}>
             <Icon d={icons[c.icon]} />
             {c.name}
           </li>
         ))}
-      </ul>
+      </Chips>
       <div className="hm-actions">
         {hero.buttons.map((b, i) => {
           const name =

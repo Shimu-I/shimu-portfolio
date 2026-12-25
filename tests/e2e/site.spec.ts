@@ -393,3 +393,25 @@ for (const path of ["/", "/projects", "/cv", "/certificates", "/contact"])
       );
     expect(round).toEqual([]);
   });
+
+test("a topic chip slips from its place when pointed at, and returns", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1370, height: 800 });
+  await page.goto("/");
+  const chip = page.locator(".hm-focus li").nth(1);
+  const falling = () =>
+    chip.evaluate(
+      (el) => el.getAnimations().filter((a) => a.id === "slip").length,
+    );
+  // the one that plays when the page opens
+  await expect.poll(falling).toBe(1);
+  await expect.poll(falling, { timeout: 8000 }).toBe(0);
+  const place = (await chip.boundingBox())!;
+  await chip.hover();
+  await expect
+    .poll(async () => (await chip.boundingBox())!.y - place.y)
+    .toBeGreaterThan(8);
+  await expect.poll(falling, { timeout: 8000 }).toBe(0);
+  expect(await chip.boundingBox()).toEqual(place);
+});
