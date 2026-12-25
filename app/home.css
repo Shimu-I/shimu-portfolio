@@ -270,9 +270,6 @@ body:has(.home) footer {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-.hm-tools {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .hm-pills {
   display: flex;
   flex-wrap: wrap;
@@ -298,46 +295,158 @@ body:has(.home) footer {
   color: #fff;
 }
 /* tool logos, each on a white tile so every colour shows */
-.hm-tools {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.home #tools > h2 {
+  text-align: left;
 }
-.hm-logos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 14px 8px;
-  margin-top: 14px;
+.tk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: var(--hm-mute);
+}
+.tk-head > p:first-child {
+  max-width: 560px;
+}
+.tk-count {
+  padding-left: 28px;
+  border-left: 1px solid var(--hm-line);
   text-align: center;
 }
-.hm-logos li {
+.tk-count b {
+  display: block;
+  font: 2.6rem/1.1 var(--font-head);
+  color: var(--hm-blue);
+}
+.tk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--hm-line);
+}
+.tk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+}
+.tk-tabs button {
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--hm-mute);
+  font: 500 0.82rem var(--font-body);
+  cursor: pointer;
+}
+.tk-tabs button:hover {
+  color: var(--hm-text);
+}
+.tk-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--hm-blue);
+  color: var(--hm-blue);
+}
+.tk-search {
+  width: 160px;
+  margin-bottom: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--hm-line);
+  border-radius: 99px;
+  background: var(--hm-card);
+  color: var(--hm-text);
+  font-size: 0.9rem;
+}
+.tk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.tk-row {
+  display: grid;
+  grid-template-columns: 34px 138px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hm-line);
+}
+.tk-num {
+  align-self: start;
+  font: 1.5rem/1.2 var(--font-head);
+  color: var(--hm-mute);
+  opacity: 0.7;
+}
+.tk-name {
+  align-self: stretch;
+  padding-right: 12px;
+  border-right: 1px solid var(--hm-line);
+}
+.home .tk-name h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.tk-name p {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--hm-mute);
+}
+.tk-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 12px 4px;
+  text-align: center;
+}
+.tk-logos li {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  font-size: 0.76rem;
+  gap: 5px;
+  font-size: 0.7rem;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
-.hm-logos li > span {
+.tk-logos li > span {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   background: #fff;
   box-shadow: 0 0 0 1px var(--hm-line);
   transition:
     transform 0.25s,
     box-shadow 0.25s;
 }
-.hm-logos img {
-  width: 34px;
-  height: 34px;
+.tk-logos img {
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
-.hm-logos li:hover > span {
-  transform: translateY(-6px) rotate(-6deg) scale(1.12);
+.tk-logos li:hover > span {
+  transform: translateY(-5px) rotate(-6deg) scale(1.12);
   box-shadow:
     0 0 0 2px var(--hm-blue),
     0 10px 24px rgba(47, 139, 255, 0.6);
+}
+@media (max-width: 1000px) {
+  .tk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .tk-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+  .tk-name {
+    border: 0;
+  }
+  .tk-logos {
+    grid-column: 1 / -1;
+  }
+  .tk-search {
+    width: 100%;
+  }
 }
 /* achievement cards turn over on hover, tap or keyboard focus */
 .hm-flip {
@@ -470,9 +579,6 @@ body:has(.home) footer {
 }
 @media (max-width: 800px) {
   .hm-grid,
-  .hm-tools {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .hm-channels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- small local logos */
 import Link from "next/link";
 import Channels from "@/components/Channels";
 import Reveal from "@/components/Reveal";
@@ -9,9 +8,8 @@ import {
   experience,
   hero,
   reference,
-  tools,
 } from "@/lib/content";
-import { logo } from "@/lib/logo";
+import Toolkit from "@/components/Toolkit";
 import "./home.css";
 
 export default function Home() {
@@ -107,23 +105,7 @@ export default function Home() {
       </Reveal>
 
       <Reveal id="tools" title="Tools I have used">
-        <div className="hm-grid hm-tools">
-          {tools.map(([group, names]) => (
-            <div key={group} className="hm-card">
-              <h3>{group}</h3>
-              <ul className="hm-logos">
-                {names.map((name) => (
-                  <li key={name}>
-                    <span>
-                      <img src={logo(name)} alt="" loading="lazy" />
-                    </span>
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <Toolkit />
       </Reveal>
 
       <Reveal id="achievements" title="Achievements">

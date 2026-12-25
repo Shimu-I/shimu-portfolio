@@ -94,3 +94,14 @@ test("shows certificate frames with filters and a list view", async ({
   await page.getByRole("button", { name: "List" }).click();
   await expect(page.locator(".ce-grid")).toHaveClass(/ce-list/);
 });
+
+test("filters the tools by group and by search", async ({ page }) => {
+  await page.goto("/");
+  const rows = page.locator(".tk-row");
+  await expect(rows).toHaveCount(10);
+  await page.getByRole("button", { name: "Design", exact: true }).click();
+  await expect(rows).toHaveCount(1);
+  await page.getByRole("button", { name: "All Tools" }).click();
+  await page.getByRole("searchbox", { name: "Search tools" }).fill("figma");
+  await expect(page.locator(".tk-logos li")).toHaveText(["Figma"]);
+});
