@@ -105,3 +105,15 @@ test("filters the tools by group and by search", async ({ page }) => {
   await page.getByRole("searchbox", { name: "Search tools" }).fill("figma");
   await expect(page.locator(".tk-logos li")).toHaveText(["Figma"]);
 });
+
+test("walks the work trail to the chosen job", async ({ page }) => {
+  await page.goto("/");
+  const jobs = page.locator(".jn-card");
+  await expect(jobs).toHaveCount(3);
+  await jobs.first().click();
+  await expect(jobs.first()).toContainText("tutoring sessions");
+  // three footprints lie before the first stop
+  await expect(page.locator(".jn-print.jn-on")).toHaveCount(3);
+  await page.getByRole("button", { name: /Data Science Intern, / }).click();
+  await expect(page.locator(".jn-print.jn-on")).toHaveCount(15);
+});

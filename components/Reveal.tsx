@@ -4,11 +4,15 @@ import { useEffect, useRef, type ReactNode } from "react";
 // Slides its content in when it is scrolled into view.
 export default function Reveal({
   id,
+  tag,
   title,
+  sub,
   children,
 }: {
   id: string;
+  tag: string;
   title: ReactNode;
+  sub: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -26,7 +30,11 @@ export default function Reveal({
   }, []);
   return (
     <section ref={ref} id={id} className="hm-section">
-      <h2>{title}</h2>
+      <div className="hm-head">
+        <p className="hm-tag">{tag}</p>
+        <h2>{title}</h2>
+        <p>{sub}</p>
+      </div>
       {children}
     </section>
   );

@@ -41,10 +41,6 @@ export default function Toolkit() {
   return (
     <>
       <div className="tk-head">
-        <p>
-          Technologies, frameworks and tools I have explored through learning
-          and building.
-        </p>
         <p className="tk-count">
           <b>{Math.floor(total / 10) * 10}+</b> Technologies
         </p>

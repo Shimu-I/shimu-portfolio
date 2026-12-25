@@ -55,16 +55,22 @@ export const experience = [
     role: "Machine Learning & Data Science Intern",
     place: "Datheon – AI Systems & Automation Studio",
     when: "Nov 2026 – Dec 2026",
+    detail:
+      "A four-week virtual, project-based internship: Scikit-learn classification and regression pipelines, a Random Forest and XGBoost churn classifier, and a TF-IDF sentiment classifier.",
   },
   {
     role: "Machine Learning Intern",
     place: "FlyRank AI",
     when: "July 2026 – Present",
+    detail:
+      "Started with an Anthropic course on Claude and large language models. Now applying embeddings, clustering and classification in assignments and a capstone project.",
   },
   {
     role: "Private Tutor",
     place: "SSC student tutoring",
     when: "Feb 2026 – Present",
+    detail:
+      "Teaching SSC-level subjects to a student through regular tutoring sessions.",
   },
 ];
 

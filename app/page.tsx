@@ -1,14 +1,10 @@
 import Link from "next/link";
 import Channels from "@/components/Channels";
+import Journey from "@/components/Journey";
 import Reveal from "@/components/Reveal";
+import Snow from "@/components/Snow";
 import Stars from "@/components/Stars";
-import {
-  achievements,
-  education,
-  experience,
-  hero,
-  reference,
-} from "@/lib/content";
+import { achievements, education, hero, reference } from "@/lib/content";
 import Toolkit from "@/components/Toolkit";
 import "./home.css";
 
@@ -47,6 +43,7 @@ export default function Home() {
     <div className="home">
       <div className="hm-sky" aria-hidden="true" />
       <Stars />
+      <Snow />
 
       <header className="hm-hero">
         <p className="hm-badge">
@@ -100,7 +97,16 @@ export default function Home() {
         </a>
       </header>
 
-      <Reveal id="education" title="Education">
+      <Reveal
+        id="education"
+        tag="Education"
+        title={
+          <>
+            My <em>education</em>
+          </>
+        }
+        sub="Where I have studied and what I focused on."
+      >
         <ol className="hm-timeline">
           {education.map((e) => (
             <li key={e.school} className="hm-card">
@@ -125,23 +131,42 @@ export default function Home() {
         </ol>
       </Reveal>
 
-      <Reveal id="experience" title="Experience">
-        <ul className="hm-grid">
-          {experience.map((x) => (
-            <li key={x.place} className="hm-card">
-              <small>{x.when}</small>
-              <h3>{x.role}</h3>
-              <p>{x.place}</p>
-            </li>
-          ))}
-        </ul>
+      <Reveal
+        id="experience"
+        tag="Experience"
+        title={
+          <>
+            Work <em>experience</em>
+          </>
+        }
+        sub="Professional experience and continuous learning."
+      >
+        <Journey />
       </Reveal>
 
-      <Reveal id="tools" title="Tools I have used">
+      <Reveal
+        id="tools"
+        tag="Toolkit"
+        title={
+          <>
+            Tools I have <em>used</em>
+          </>
+        }
+        sub="Technologies, frameworks and tools I have explored through learning and building."
+      >
         <Toolkit />
       </Reveal>
 
-      <Reveal id="achievements" title="Achievements">
+      <Reveal
+        id="achievements"
+        tag="Achievements"
+        title={
+          <>
+            My <em>achievements</em>
+          </>
+        }
+        sub="Recognition from my time at university."
+      >
         <ul className="hm-grid">
           {achievements.map((a) => (
             <li key={a.title} className="hm-flip" tabIndex={0}>
@@ -159,7 +184,16 @@ export default function Home() {
         </ul>
       </Reveal>
 
-      <Reveal id="reference" title="Academic reference">
+      <Reveal
+        id="reference"
+        tag="Reference"
+        title={
+          <>
+            Academic <em>reference</em>
+          </>
+        }
+        sub="A teacher who knows my work."
+      >
         <div className="hm-card hm-reference">
           <span aria-hidden="true">JN</span>
           <div>
@@ -170,7 +204,16 @@ export default function Home() {
         </div>
       </Reveal>
 
-      <Reveal id="interests" title="What I watch on YouTube">
+      <Reveal
+        id="interests"
+        tag="Interests"
+        title={
+          <>
+            What I watch on <em>YouTube</em>
+          </>
+        }
+        sub="The channels I learn from and enjoy."
+      >
         <Channels />
       </Reveal>
     </div>
