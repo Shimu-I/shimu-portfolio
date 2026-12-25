@@ -36,6 +36,10 @@ function Picture({ src, name }: { src: string; name: string }) {
   );
 }
 
+// How many stars fit at once. More channels than this take turns, a page at a
+// time, so a long list never piles up.
+const PAGE = 8;
+
 // Where each channel's star sits, in percent. The path runs left to right,
 // then back again on the next row, so the lines read as one constellation.
 const columns = (n: number) => Math.min(n, Math.ceil(Math.sqrt(n * 2)));
@@ -61,8 +65,11 @@ export default function Channels({ channels }: { channels: Home["channels"] }) {
   const [clicks, setClicks] = useState(0);
   const at = picked % channels.length;
   const on = channels[at];
-  const stars = places(channels.length);
-  const rows = Math.ceil(channels.length / columns(channels.length));
+  const size = channels.length <= PAGE + 2 ? channels.length : PAGE;
+  const page = Math.floor(at / size);
+  const first = page * size;
+  const stars = places(Math.min(size, channels.length - first));
+  const rows = Math.ceil(size / columns(size));
 
   const step = (by: number) => {
     const next = (at + by + channels.length) % channels.length;
@@ -139,43 +146,71 @@ export default function Channels({ channels }: { channels: Home["channels"] }) {
                   y1={stars[i].y}
                   x2={s.x}
                   y2={s.y}
-                  data-lit={i === at || i + 1 === at || undefined}
+                  data-lit={
+                    first + i === at || first + i + 1 === at || undefined
+                  }
                 />
               ))}
             </svg>
           </li>
-          {channels.map((c, i) => (
-            <li
-              key={i}
-              className="hm-star"
-              style={{ left: `${stars[i].x}%`, top: `${stars[i].y}%` }}
-              data-drag={`channels:${i}`}
-            >
-              <button
-                type="button"
-                aria-current={i === at || undefined}
-                aria-pressed={i === kept}
-                onPointerEnter={() => setPicked(i)}
-                onPointerMove={lean}
-                onPointerLeave={rest}
-                onFocus={() => setPicked(i)}
-                onClick={() => keep(i)}
+          {channels.slice(first, first + size).map((c, n) => {
+            const i = first + n;
+            return (
+              <li
+                key={i}
+                className="hm-star"
+                style={{ left: `${stars[n].x}%`, top: `${stars[n].y}%` }}
+                data-drag={`channels:${i}`}
               >
-                <span className="hm-face">
-                  <Picture key={c.picture} src={c.picture} name={c.name} />
-                  {i === at && clicks > 0 && (
-                    <span key={clicks} className="hm-burst" aria-hidden="true">
-                      {[...Array(10)].map((_, n) => (
-                        <i key={n} style={{ "--n": n } as CSSProperties} />
-                      ))}
-                    </span>
-                  )}
-                </span>
-                <span className="hm-name">{c.name}</span>
-              </button>
-            </li>
-          ))}
+                <button
+                  type="button"
+                  aria-current={i === at || undefined}
+                  aria-pressed={i === kept}
+                  onPointerEnter={() => setPicked(i)}
+                  onPointerMove={lean}
+                  onPointerLeave={rest}
+                  onFocus={() => setPicked(i)}
+                  onClick={() => keep(i)}
+                >
+                  <span className="hm-face">
+                    <Picture key={c.picture} src={c.picture} name={c.name} />
+                    {i === at && clicks > 0 && (
+                      <span
+                        key={clicks}
+                        className="hm-burst"
+                        aria-hidden="true"
+                      >
+                        {[...Array(10)].map((_, n) => (
+                          <i key={n} style={{ "--n": n } as CSSProperties} />
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                  <span className="hm-name">{c.name}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
+        {channels.length > size && (
+          <div className="hm-pages">
+            {Array.from(
+              { length: Math.ceil(channels.length / size) },
+              (_, n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-label={`Channels, page ${n + 1}`}
+                  aria-current={n === page || undefined}
+                  onClick={() => {
+                    setPicked(n * size);
+                    setKept(null);
+                  }}
+                />
+              ),
+            )}
+          </div>
+        )}
         <p className="hm-hint">
           {kept === null
             ? "Point at a channel to preview it. Click to keep it on screen."
