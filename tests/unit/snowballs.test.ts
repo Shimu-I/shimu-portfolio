@@ -3,6 +3,7 @@ import {
   clearSnow,
   drop,
   freshSnow,
+  heapSnow,
   lift,
   snowAgain,
   snowHeight,
@@ -55,6 +56,11 @@ test("taken snow leaves a gap that fills up again", () => {
   for (let i = 0; i < 100; i++) snowAgain(snow, [], 0.2, 800);
   expect(snowHeight(snow, 400, 800)).toBe(before);
   expect(snowAgain(snow, [], 0.2, 800)).toBe(false);
+  // a melted ball leaves a low heap, which settles
+  heapSnow(snow, 400, 200, 800);
+  expect(snowHeight(snow, 400, 800)).toBeGreaterThan(before + 2);
+  for (let i = 0; i < 100; i++) snowAgain(snow, [], 0.2, 800);
+  expect(snowHeight(snow, 400, 800)).toBe(before);
 });
 
 test("a ball rolled against another one stays beside it", () => {

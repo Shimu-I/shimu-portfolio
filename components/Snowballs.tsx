@@ -4,6 +4,7 @@ import {
   clearSnow,
   drop,
   freshSnow,
+  heapSnow,
   lift,
   lump,
   maxRadius,
@@ -108,7 +109,7 @@ function Snowball({ ball }: { ball: Ball }) {
 // Snow that can be played with. Moving through it rolls a snowball, with or
 // without pressing. A click picks a ball up and the next click puts it down;
 // dragging works too. Two or three on top of each other make a snowman;
-// a fourth makes it fall apart. A very quick swipe only brushes the snow away; it snows back
+// a fourth makes it fall apart and melt into the snow. A very quick swipe only brushes the snow away; it snows back
 // slowly.
 export default function Snowballs() {
   const ref = useRef<HTMLDivElement>(null);
@@ -224,6 +225,14 @@ export default function Snowballs() {
           first.angle += (dx / first.r) * 57.3;
           if (Math.abs(first.to - first.x) < 0.3) first.to = undefined;
           busy = true;
+        } else if (first.melting && first.fall < 1) {
+          // it sinks in, and the snow around it rises
+          const r = still ? 0 : first.r - 0.22;
+          heapSnow(snow, first.x, (first.r ** 2 - r ** 2) * 1.2, width);
+          first.r = r;
+          first.y = ground(first.x) - 3 + r * 0.8;
+          busy = true;
+          continue;
         }
         restingHeights(stack, ground(stack[0].x)).forEach((rest, i) => {
           const b = stack[i];
@@ -248,6 +257,8 @@ export default function Snowballs() {
           busy = true;
         });
       }
+      if (stacks.some((s) => s[0].r < 1.5))
+        stacks = stacks.filter((s) => s[0].r >= 1.5);
       if (falling) {
         for (const b of falling)
           for (let i = 0; i < 3; i++) crumble(b.x, b.y, i - 1);
@@ -319,7 +330,8 @@ export default function Snowballs() {
       pointer = e.pointerId;
       target = place(e);
       if (found) {
-        held = { ...found, fall: 0, squash: 0, to: undefined };
+        held = { ...found, fall: 0, squash: 0 };
+        held.to = held.melting = undefined;
         stacks = lift(stacks, id);
         pressed = target;
         target = { x: held.x, y: held.y + 12 }; // it comes up a little

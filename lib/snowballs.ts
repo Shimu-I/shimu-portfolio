@@ -10,6 +10,7 @@ export type Ball = {
   angle: number;
   squash: number; // 1 right after landing, then back to 0
   to?: number; // where it is tumbling to
+  melting?: boolean; // it blends into the snow once it lies still
 };
 // Balls standing on each other, the lowest first.
 export type Stack = Ball[];
@@ -61,6 +62,26 @@ export function clearSnow(
   return taken;
 }
 
+// Spreads some snow, in square px, into a soft heap around a place.
+export function heapSnow(
+  snow: number[],
+  x: number,
+  amount: number,
+  width: number,
+) {
+  const px = width / (columns - 1);
+  const reach = 26;
+  const last = column(x + reach, width);
+  for (let i = column(x - reach, width); i <= last; i++) {
+    const near = Math.cos(
+      (Math.min(1, Math.abs(i * px - x) / reach) * Math.PI) / 2,
+    );
+    const top = Math.min(19, untouched[i] + 4);
+    if (snow[i] < top)
+      snow[i] = Math.min(top, snow[i] + (amount / reach) * near ** 2);
+  }
+}
+
 // New snow slowly covers what was cleared. Says whether anything changed.
 export function snowAgain(
   snow: number[],
@@ -73,8 +94,11 @@ export function snowAgain(
     const x = (i / (columns - 1)) * width;
     const near = stacks.some((s) => Math.abs(s[0].x - x) < s[0].r + 2);
     const full = near ? Math.min(packed, untouched[i]) : untouched[i];
-    if (snow[i] >= full) continue;
-    snow[i] = Math.min(full, snow[i] + amount);
+    // a heap left by melted balls settles in the same way
+    if (snow[i] > untouched[i])
+      snow[i] = Math.max(untouched[i], snow[i] - amount);
+    else if (snow[i] < full) snow[i] = Math.min(full, snow[i] + amount);
+    else continue;
     changed = true;
   }
   return changed;
@@ -144,7 +168,7 @@ export function drop(stacks: Stack[], ball: Ball, width: number): Stack[] {
 }
 
 // The stack falls apart: every ball gets a place of its own on the snow, to
-// the left and right in turn, clear of the other balls.
+// the left and right in turn, clear of the other balls, and melts there.
 export function topple(stacks: Stack[], fallen: Stack, width: number): Stack[] {
   const rest = stacks.filter((s) => s !== fallen);
   const taken = rest.map((s) => ({ x: s[0].x, r: s[0].r }));
@@ -163,7 +187,7 @@ export function topple(stacks: Stack[], fallen: Stack, width: number): Stack[] {
       break;
     }
     taken.push({ x: to, r: b.r });
-    return [{ ...b, to, fall: -1.5 - i * 0.6 }];
+    return [{ ...b, to, fall: -1.5 - i * 0.6, melting: true }];
   });
   return [...rest, ...loose];
 }
