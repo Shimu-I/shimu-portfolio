@@ -1,40 +1,60 @@
-# Shimu's Portfolio
+# ❄️ Shimu's Portfolio
 
-Next.js, TypeScript, Tailwind CSS, Supabase. Preferences: [docs/PREFERENCES.md](docs/PREFERENCES.md).
+I always wanted a portfolio that is easy to manage, easy to use, and truly feels like me. After many days of building it with Claude, it is finally here!
 
-## Setup
+**[Visit the live site](https://shimu-portfolio-beta.vercel.app)** and feel free to [leave a comment](https://shimu-portfolio-beta.vercel.app/contact). I would love to hear from you.
 
-1. `npm install`
-2. Run the files in `supabase/migrations/` in order in the Supabase SQL editor.
-3. Copy `.env.example` to `.env.local` and fill it in (anon key only, never service_role).
-4. `npm run dev`
-5. Commit the generated `package-lock.json`.
+[![The front page: my name on a starry winter night with falling snowflakes](docs/home.png)](https://shimu-portfolio-beta.vercel.app)
 
-## Admin
+## 🌌 The inspiration
 
-`/admin` is for one account. To set it up:
+Winter is my favourite season, yet where I live, I have never seen snow fall. The first time I saw a snowflake, I fell in love with it. I wanted to look at it all the time, so I made a place where it never stops snowing.
 
-1. In Supabase, under Authentication, turn off new sign-ups, then add your user with an email and a strong password.
-2. In the SQL editor, run `insert into public.admins select id from auth.users where email = 'YOUR EMAIL';`
+I love the night too, especially a winter night with a sky full of stars. Sapphire blue and star constellations are also close to my heart, so they became part of this design.
 
-Every admin page and action must call `requireAdmin()` from `lib/auth.ts` first. The database checks again: only accounts in `admins` can write.
+This is how I always envisioned my portfolio: a quiet, starry winter night that I can visit whenever I want.
 
-Projects and certificates are edited at `/admin`: add, edit, reorder, hide and delete (nothing changes on the site until you publish), preview, undo delete, earlier versions and uploads (pictures and PDFs up to 4 MB). What can be edited is described in `lib/collections.ts`.
+## ✨ Features
 
-The dashboard shows real counts and recent changes. **Live preview** splits the editor and the site side by side.
+- Falling snowflakes, stars and constellations, with a snow on/off button
+- Dark and light themes
+- Pages for projects, CV, certificates and contact
+- A private admin area to edit the site without touching code
+- Live preview, so I can check changes before publishing
+- A message inbox and simple visitor analytics
 
-The top of the Home page (words, chips, buttons, counters, wallpaper and snowflakes) is edited at `/admin/hero`. Its defaults are in `lib/hero.ts`.
+## 🛠️ Tech stack
 
-## Backup
+| Part       | Tools                                         |
+| ---------- | --------------------------------------------- |
+| Frontend   | Next.js, React, TypeScript, Tailwind CSS      |
+| Backend    | Next.js server actions and route handlers     |
+| Database   | Supabase (PostgreSQL, login and file storage) |
+| Deployment | Vercel and Render                             |
+| Testing    | Vitest, Playwright and GitHub Actions         |
 
-The Dashboard has **Download a backup**: one JSON file with projects, certificates, settings, drafts and messages. Pictures and PDFs are in it as links.
+## 🚧 Limitations
 
-## Deploy
+- It runs on free plans, so the Render copy can take a minute to wake up.
+- Uploaded pictures and PDFs can be up to 4 MB each.
+- Only one person (me) can manage the site.
 
-Import the repo in Vercel and add the same environment variables.
+## 🚀 Future improvements
 
-## Checks
+- My own domain name
+- A small blog for my learning and research notes
+- A Bangla version of the site
 
-`npm run lint`, `npm run typecheck`, `npm test`, then `npm run build && npm run test:e2e`.
+## 💻 Run it yourself
 
-`DATABASE_URL=... npm run test:db` checks who can read and write, on an empty Postgres database (never the live one).
+```bash
+npm install
+cp .env.example .env.local   # add your Supabase URL and anon key
+npm run dev
+```
+
+The full steps for the database, admin and deployment are in the [setup guide](docs/SETUP.md).
+
+## 💙 Credits
+
+Imagined and designed by me, **Jasmin Sultana Shimu**, with **Claude** by Anthropic as my helping hand. Together, we brought this vision to life.
