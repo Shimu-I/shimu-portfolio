@@ -90,6 +90,17 @@ function trail(stops: number) {
   return { curves, prints, path };
 }
 
+// "Datheon – AI Systems Studio" as the name and a quieter line below it.
+function Place({ text }: { text: string }) {
+  const [name, ...rest] = text.split(" – ");
+  return (
+    <span className="jn-place">
+      <strong>{name}</strong>
+      {rest.length > 0 && <span>{rest.join(" – ")}</span>}
+    </span>
+  );
+}
+
 export default function Journey({ entries }: { entries: Home["experience"] }) {
   // Oldest first, so the walk goes forward in time from left to right.
   const stops = [...entries].reverse();
@@ -97,7 +108,7 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
   // how many footprints lie before each stop
   const before = stops.map((_, i) => prints.filter((p) => p.after <= i).length);
   const [active, setActive] = useState(stops.length - 1);
-  // the card whose description is showing: none until one is clicked
+  // the open card: none until one is pointed at or clicked
   const [open, setOpen] = useState<number | null>(null);
   const [walked, setWalked] = useState(0);
   const [seen, setSeen] = useState(false);
@@ -124,6 +135,24 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
     return () => view.disconnect();
   }, []);
 
+  // the open card closes on a click on an empty part of the page, or Escape
+  useEffect(() => {
+    // a touch that scrolls the page ends in pointercancel, not pointerup
+    const away = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.(".jn-card, .jn-stop, .jn-arrow"))
+        setOpen(null);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(null);
+    };
+    document.addEventListener("pointerup", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerup", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+
   // one footstep at a time, forwards or back, until the chosen stop
   useEffect(() => {
     if (walked === target) return;
@@ -139,7 +168,7 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
     const next = Math.max(0, Math.min(stops.length - 1, i));
     setSeen(true);
     setActive(next);
-    setOpen(open === next ? null : next);
+    setOpen(next);
   };
   const arrived = walked >= before[active];
 
@@ -212,11 +241,17 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
               type="button"
               className="hm-card jn-card"
               aria-expanded={i === open}
+              onPointerEnter={(e) => e.pointerType === "mouse" && go(i)}
               onClick={() => go(i)}
             >
-              <small>{s.when}</small>
+              <span className="jn-top">
+                <small>{s.when}</small>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </span>
               <b>{s.role}</b>
-              <span>{s.place}</span>
+              <Place text={s.place} />
               {i === open && <em>{s.detail}</em>}
             </button>
           </li>
@@ -227,7 +262,6 @@ export default function Journey({ entries }: { entries: Home["experience"] }) {
           <i key={i} className={i === active ? "jn-on" : ""} />
         ))}
       </div>
-      <p className="jn-hint">Select an entry to read more</p>
     </div>
   );
 }

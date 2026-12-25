@@ -184,7 +184,7 @@ test("walks the work trail to the chosen job", async ({ page }) => {
   await expect(jobs.first()).toContainText("tutoring sessions");
   // two footprints lie before the first stop
   await expect(walked).toHaveCount(2);
-  await jobs.first().click();
+  await page.keyboard.press("Escape");
   await expect(page.locator(".jn-card em")).toHaveCount(0);
 });
 
@@ -414,4 +414,26 @@ test("a topic chip slips from its place when pointed at, and returns", async ({
     .toBeGreaterThan(8);
   await expect.poll(falling, { timeout: 8000 }).toBe(0);
   expect(await chip.boundingBox()).toEqual(place);
+});
+
+test("only the chosen experience card grows, and empty space closes it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1370, height: 900 });
+  await page.goto("/");
+  const cards = page.locator(".jn-card");
+  const heights = () =>
+    cards.evaluateAll((all) => all.map((c) => (c as HTMLElement).offsetHeight));
+  await expect(page.locator(".jn-card em")).toHaveCount(0);
+  const [first, second, third] = await heights();
+  expect(new Set([first, second, third]).size).toBe(1);
+  await cards.nth(1).hover();
+  await expect(cards.nth(1)).toHaveAttribute("aria-expanded", "true");
+  const open = await heights();
+  expect(open[1]).toBeGreaterThan(second);
+  expect([open[0], open[2]]).toEqual([first, third]);
+  await cards.nth(1).click();
+  await expect(page.locator(".jn-card em")).toHaveCount(1);
+  await page.mouse.click(5, 450);
+  await expect(page.locator(".jn-card em")).toHaveCount(0);
 });
