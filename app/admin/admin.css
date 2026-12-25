@@ -1,4 +1,21 @@
-/* The admin area: same colours and fonts as the site, without the effects. */
+/* The admin area: a navy dashboard from the supplied design. */
+body:has(.cms) {
+  --bg: #04061a;
+  --bg3: #141a4a;
+  --surface: #0c1036;
+  --border: rgba(104, 122, 255, 0.24);
+  --border2: rgba(120, 136, 255, 0.45);
+  --text: #f5f7ff;
+  --text2: #c6ccee;
+  --text3: #98a0cc;
+  --deep: #3b25c4;
+  --emerald: #5a45ea;
+  --sage: #7fe0ff;
+  --cyan: #45d9f0;
+}
+body:has(.cms) .orbs-layer {
+  display: none;
+}
 .cms {
   position: relative;
   z-index: 1;
@@ -10,7 +27,11 @@
     serif;
 }
 .cms h1 em {
-  color: var(--emerald);
+  /* the site gives highlighted words a gradient with !important */
+  background-image: none !important;
+  color: var(--cyan) !important;
+  -webkit-text-fill-color: var(--cyan);
+  font-style: normal;
 }
 .cms p {
   color: var(--text2);
@@ -98,50 +119,9 @@
   color: var(--text);
 }
 
-.cms-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px var(--gutter);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.cms-bar b {
-  font:
-    400 1.4rem "DM Serif Display",
-    serif;
-}
-.cms-bar b span {
-  color: var(--emerald);
-}
-.cms-bar div {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
 .cms-main {
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 40px var(--gutter) 64px;
+  padding: 24px clamp(14px, 2vw, 28px) 56px;
 }
-.cms-areas {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 18px;
-  margin-top: 28px;
-}
-.cms-areas h2 {
-  font-size: 1.15rem;
-}
-.cms-areas small {
-  display: block;
-  margin-top: 12px;
-  font-size: 0.9rem;
-  color: var(--text3);
-}
-
 a.cms-button {
   display: inline-flex;
   align-items: center;
@@ -160,6 +140,7 @@ a.cms-button {
 }
 .cms-narrow {
   max-width: 760px;
+  margin-inline: auto;
 }
 .cms-note {
   margin: 18px 0;
@@ -230,4 +211,410 @@ a.cms-button {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+}
+
+.cms-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.cms-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.cms-shell {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+}
+.cms-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 14px;
+  background: #080b2a;
+  border-right: 1px solid var(--border);
+}
+.cms-brand {
+  text-align: center;
+  color: var(--text2);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.cms-brand b {
+  display: block;
+  font:
+    400 2rem "DM Serif Display",
+    serif;
+  color: var(--text);
+}
+.cms-brand b span {
+  color: var(--cyan);
+}
+/* The site styles every <nav> as its fixed top bar; undo that here. */
+.cms-side nav {
+  position: static;
+  height: auto;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  display: grid;
+  gap: 4px;
+}
+.cms-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+}
+.cms-item:is(a):hover {
+  background: var(--bg3);
+}
+.cms-item[aria-current] {
+  background: linear-gradient(90deg, #2a1a9e, #241a80);
+  font-weight: 600;
+}
+.cms-later {
+  color: var(--text3);
+}
+.cms-later small {
+  margin-left: auto;
+  font-size: 0.8rem;
+}
+.cms-who {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.cms-who > span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--emerald);
+  font-weight: 700;
+}
+.cms-who div {
+  min-width: 0;
+  line-height: 1.35;
+}
+.cms-who b {
+  display: block;
+  font-size: 0.9rem;
+}
+.cms-who small {
+  color: var(--text3);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.cms-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px clamp(14px, 2vw, 28px) 0;
+}
+.cms-top [role="search"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  max-width: 600px;
+  margin-right: auto;
+  padding-left: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.cms-top input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+.cms-hello {
+  min-height: 210px;
+  padding: 34px 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(90deg, #0b0f38 25%, rgba(11, 15, 56, 0.2) 65%),
+    url("/cms/sky.jpg") right center / cover;
+}
+.cms .cms-hello h1 {
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+}
+.cms-hello p {
+  max-width: 440px;
+  margin: 6px 0 20px;
+}
+.cms-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: rgba(4, 6, 26, 0.6);
+  font-size: 0.9rem;
+}
+.cms-chip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22d38a;
+}
+.cms-areas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+@media (max-width: 1280px) {
+  .cms-areas {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+}
+.cms-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(140deg, #0f1444, #0a0d30);
+}
+.cms-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+}
+.cms-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cms-badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #6a2fe0;
+  color: #fff;
+}
+.cms-badge.cms-sections,
+.cms-badge.cms-messages {
+  background: #0f9aa0;
+}
+.cms-badge.cms-projects,
+.cms-badge.cms-settings {
+  background: #2563d8;
+}
+.cms-badge.cms-certificates {
+  background: #0f9d63;
+}
+.cms-badge.cms-analytics {
+  background: #9a5a18;
+}
+.cms-count {
+  padding: 0 10px;
+  border-radius: 99px;
+  background: var(--bg3);
+  font-size: 0.9rem;
+}
+.cms-card-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+.cms-card-body p {
+  flex: 1;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.cms-card-body img {
+  width: 96px;
+  mask-image: radial-gradient(closest-side, #000 70%, transparent);
+}
+.cms-card > :is(a.cms-button, .cms-soon) {
+  align-self: flex-start;
+  min-height: 42px;
+}
+.cms-soon {
+  display: flex;
+  align-items: center;
+  color: var(--text3);
+  font-size: 0.95rem;
+}
+.cms-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+.cms-feed li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+.cms-feed svg {
+  color: var(--cyan);
+}
+.cms-feed a {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cms-feed time {
+  color: var(--text3);
+  white-space: nowrap;
+}
+.cms-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.cms-quick a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.cms-quick a:hover {
+  background: var(--bg3);
+}
+@media (max-width: 860px) {
+  .cms-shell {
+    display: block;
+  }
+  .cms-side {
+    position: static;
+    height: auto;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .cms-brand b {
+    display: inline;
+    margin-right: 8px;
+    font-size: 1.4rem;
+  }
+  .cms-brand {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .cms-side nav {
+    display: flex;
+    overflow-x: auto;
+  }
+  .cms-item {
+    white-space: nowrap;
+  }
+  .cms-later,
+  .cms-who {
+    display: none;
+  }
+  .cms-top {
+    flex-wrap: wrap;
+  }
+  .cms-top [role="search"] {
+    flex-basis: 100%;
+  }
+}
+
+.cms-still nav {
+  pointer-events: none;
+}
+.cms-page {
+  max-width: 1500px;
+  margin-inline: auto;
+}
+.cms-page h1 {
+  font-size: 2rem;
+}
+.cms-views {
+  margin: 12px 0;
+}
+.cms [aria-pressed="true"] {
+  background: var(--deep);
+  border-color: var(--deep);
+}
+.cms-editor {
+  max-width: 760px;
+  min-width: 0;
+}
+.cms-on {
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: start;
+}
+.cms-live {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.cms-stage {
+  position: relative;
+  height: max(420px, calc(100vh - 100px));
+  overflow: hidden;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+}
+.cms-stage iframe {
+  position: absolute;
+  top: 0;
+  border: 0;
+  transform-origin: 0 0;
+}
+@media (max-width: 1100px) {
+  .cms-on {
+    display: block;
+  }
+  .cms-live {
+    position: static;
+    margin-top: 16px;
+  }
+}
+/* In split view on a laptop the sidebar shrinks to its icons. */
+@media (min-width: 861px) and (max-width: 1600px) {
+  .cms-shell:has(.cms-on) {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .cms-shell:has(.cms-on) .cms-side :is(.cms-item, .cms-brand) {
+    font-size: 0;
+    justify-content: center;
+  }
+  .cms-shell:has(.cms-on) .cms-side :is(.cms-who, .cms-later small) {
+    display: none;
+  }
+  .cms-shell:has(.cms-on) .cms-brand b {
+    font-size: 1.2rem;
+  }
 }

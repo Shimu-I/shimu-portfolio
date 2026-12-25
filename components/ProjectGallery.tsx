@@ -47,9 +47,15 @@ function rest(e: PointerEvent<HTMLElement>) {
   e.currentTarget.style.setProperty("--y", "0");
 }
 
-export default function ProjectGallery({ projects }: { projects: Project[] }) {
+export default function ProjectGallery({
+  projects,
+  showAll = false,
+}: {
+  projects: Project[];
+  showAll?: boolean;
+}) {
   const [filter, setFilter] = useState<Filter>("All");
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(showAll);
   const matches = inFilter(projects, filter);
   // Like the design: six cards until "Explore All" is pressed.
   const short = filter === "All" && !all;

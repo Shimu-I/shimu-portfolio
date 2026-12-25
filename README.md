@@ -21,6 +21,8 @@ Every admin page and action must call `requireAdmin()` from `lib/auth.ts` first.
 
 Projects and certificates are edited at `/admin`: add, edit, reorder, hide and delete (nothing changes on the site until you publish), preview, undo delete, earlier versions and uploads (pictures and PDFs up to 4 MB). What can be edited is described in `lib/collections.ts`.
 
+The dashboard shows real counts and recent changes. **Live preview** splits the editor and the site side by side.
+
 ## Deploy
 
 Import the repo in Vercel and add the same environment variables.

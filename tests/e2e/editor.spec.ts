@@ -123,3 +123,42 @@ test("refuses a file that is not a picture", async ({ page }) => {
   await expect(page.locator(".cms-error")).toContainText("choose a PNG");
   await expect(page.getByLabel("Title *")).toHaveValue("Upload");
 });
+
+test("the dashboard searches and lists what changed", async ({ page }) => {
+  await signIn(page);
+  await add(page, "Findable", "Publish");
+  await page.goto("/admin");
+  await expect(
+    page.getByRole("link", { name: "Added certificate: Findable" }),
+  ).toBeVisible();
+  await page.getByRole("searchbox").fill("finda");
+  await page.getByRole("searchbox").press("Enter");
+  await expect(page.locator(".cms-rows h2")).toHaveText(["Findable"]);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/admin");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  // tidy up, so later tests see an empty site
+  await page.goto("/admin/certificates");
+  await page.getByRole("button", { name: "Hide" }).click();
+  await page.getByRole("button", { name: "Publish changes" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByText("Delete for good").click();
+  await page.getByRole("button", { name: "Yes, remove it forever" }).click();
+  await expect(page.getByText("Delete for good")).toHaveCount(0);
+});
+
+test("the split view shows what is being typed", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/admin/certificates/new");
+  await page.getByRole("button", { name: "Live preview" }).click();
+  const site = page.frameLocator('iframe[title="Live preview of your site"]');
+  await page.getByLabel("Title *").fill("Typed just now");
+  await expect(site.locator(".ce-card h3")).toHaveText(["Typed just now"]);
+  await page.getByRole("button", { name: "Phone" }).click();
+  await expect(page.locator(".cms-stage iframe")).toHaveCSS("width", "390px");
+  await page.getByRole("button", { name: "Editor only" }).click();
+  await expect(page.locator(".cms-stage")).toHaveCount(0);
+});

@@ -4,7 +4,13 @@ import { projects } from "@/lib/content";
 import { fromRow, type ProjectRow } from "@/lib/projects";
 
 // The Projects page, shared by the live site and the admin preview.
-export default function ProjectsView({ rows }: { rows: ProjectRow[] }) {
+export default function ProjectsView({
+  rows,
+  showAll,
+}: {
+  rows: ProjectRow[];
+  showAll?: boolean;
+}) {
   // "Test project" was only a connection check.
   const added = rows.filter((r) => r.title !== "Test project").map(fromRow);
   return (
@@ -18,7 +24,7 @@ export default function ProjectsView({ rows }: { rows: ProjectRow[] }) {
       }
       intro="My research, software projects and undergraduate thesis."
     >
-      <ProjectGallery projects={[...projects, ...added]} />
+      <ProjectGallery projects={[...projects, ...added]} showAll={showAll} />
     </Page>
   );
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { collections, toValues } from "@/lib/collections";
 import { fail, listDrafts, open } from "@/lib/content-db";
-import Bar from "../../Bar";
+import Shell from "../../Shell";
 import { discard, useVersion } from "../actions";
 import EditForm from "./EditForm";
 
@@ -21,7 +21,7 @@ export default async function Edit({
 }) {
   const { collection, id } = await params;
   const isNew = id === "new";
-  const { db, key } = await open(collection, isNew ? undefined : id);
+  const { db, key, email } = await open(collection, isNew ? undefined : id);
   const { one } = collections[key];
 
   let row: Record<string, unknown> = {};
@@ -55,9 +55,8 @@ export default async function Edit({
   });
 
   return (
-    <div className="cms">
-      <Bar />
-      <div className="cms-main cms-narrow">
+    <Shell email={email} here={`/admin/${key}`}>
+      <div className="cms-page">
         <Link href={`/admin/${key}`} className="cms-back">
           ← All {key}
         </Link>
@@ -82,28 +81,29 @@ export default async function Edit({
           collection={key}
           id={isNew ? null : id}
           values={toValues(key, { ...row, ...draft })}
-        />
-        {versions.length > 0 && (
-          <section className="cms-bin">
-            <h2>Earlier versions</h2>
-            <ul className="cms-rows">
-              {versions.map((v) => (
-                <li key={v.id} className="cms-panel">
-                  <div>
-                    <h3>{v.snapshot.title}</h3>
-                    <small>{when.format(new Date(v.created_at))}</small>
-                  </div>
-                  <form action={useVersion.bind(null, key, id, v.id)}>
-                    <button className="cms-button cms-quiet">
-                      Use this version
-                    </button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        >
+          {versions.length > 0 && (
+            <section className="cms-bin">
+              <h2>Earlier versions</h2>
+              <ul className="cms-rows">
+                {versions.map((v) => (
+                  <li key={v.id} className="cms-panel">
+                    <div>
+                      <h3>{v.snapshot.title}</h3>
+                      <small>{when.format(new Date(v.created_at))}</small>
+                    </div>
+                    <form action={useVersion.bind(null, key, id, v.id)}>
+                      <button className="cms-button cms-quiet">
+                        Use this version
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </EditForm>
       </div>
-    </div>
+    </Shell>
   );
 }

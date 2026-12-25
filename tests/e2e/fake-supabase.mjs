@@ -24,7 +24,17 @@ function table(req, res, url, body, admin, send) {
   const name = url.pathname.split("/").pop();
   const rows = tables[name];
   const single = (req.headers.accept ?? "").includes("pgrst.object");
-  const reply = (list) => send(200, single ? (list[0] ?? null) : list);
+  const aliases = (url.searchParams.get("select") ?? "")
+    .split(",")
+    .map((c) => c.split(":"))
+    .filter((c) => c.length === 2);
+  const reply = (list) => {
+    const out = list.map((r) => ({
+      ...r,
+      ...Object.fromEntries(aliases.map(([as, from]) => [as, r[from]])),
+    }));
+    send(200, single ? (out[0] ?? null) : out);
+  };
   const found = rows.filter(
     (r) =>
       matches(r, url.searchParams) && (admin || (r.published && !r.deleted_at)),
