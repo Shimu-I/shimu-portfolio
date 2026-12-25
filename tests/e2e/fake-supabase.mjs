@@ -19,6 +19,8 @@ const tables = {
   settings: [],
 };
 
+const files = new Map();
+
 const matches = (row, query) =>
   [...query].every(([name, rule]) => {
     if (["select", "order", "limit", "on_conflict", "columns"].includes(name))
@@ -101,8 +103,10 @@ createServer(async (req, res) => {
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(body === undefined ? "" : JSON.stringify(body));
   };
-  let text = "";
-  for await (const chunk of req) text += chunk;
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const bytes = Buffer.concat(chunks);
+  const text = bytes.toString();
   const url = new URL(req.url, "http://localhost");
   const token = (req.headers.authorization ?? "").replace("Bearer ", "");
   const email = tokens.get(token);
@@ -144,8 +148,17 @@ createServer(async (req, res) => {
       email === "admin@example.com" ? [{ user_id: user.id }] : [],
     );
   const admin = email === "admin@example.com";
-  if (url.pathname.startsWith("/storage/v1/object/media/"))
-    return admin ? send(200, { Key: url.pathname }) : send(400, {});
+  if (url.pathname.startsWith("/storage/v1/object/public/media/")) {
+    const file = files.get(url.pathname.replace("/public", ""));
+    if (!file) return send(404, {});
+    res.writeHead(200, { "Access-Control-Allow-Origin": "*" });
+    return res.end(file);
+  }
+  if (url.pathname.startsWith("/storage/v1/object/media/")) {
+    if (!admin) return send(400, {});
+    files.set(url.pathname, bytes);
+    return send(200, { Key: url.pathname });
+  }
   if (url.pathname.split("/").pop() in tables)
     return table(req, res, url, text ? JSON.parse(text) : {}, admin, send);
   send(404, { message: "Not found" });

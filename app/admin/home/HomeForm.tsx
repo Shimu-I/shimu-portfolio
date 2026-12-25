@@ -86,7 +86,9 @@ const forms: Record<
       { key: "name", label: "Name" },
       { key: "initials", label: "Initials in the circle" },
       { key: "role", label: "Role" },
-      { key: "place", label: "Place", long: true },
+      { key: "place", label: "Department and university", long: true },
+      { key: "email", label: "Email" },
+      { key: "phone", label: "Phone" },
     ],
   },
   channels: {

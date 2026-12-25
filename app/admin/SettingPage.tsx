@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { fail } from "@/lib/content-db";
 import { requireAdmin } from "@/lib/auth";
 import { discardSetting, useSettingVersion } from "./settings-actions";
@@ -9,6 +10,11 @@ const messages: Record<string, string> = {
   draft: "Saved. Visitors do not see this until you publish.",
   restored: "Earlier version loaded. Publish to put it on your site.",
 };
+
+const siteSettings: [SettingKey, string][] = [
+  ["footer", "Footer"],
+  ["cv", "CV file"],
+];
 
 // The frame around an editor: what was saved, what is waiting, and history.
 export default async function SettingPage({
@@ -50,6 +56,20 @@ export default async function SettingPage({
     <Shell email={email} here={here ?? `/admin/${setting}`}>
       <div className="cms-page">
         <h1>{title}</h1>
+        {siteSettings.some(([key]) => key === setting) && (
+          <nav className="cms-tabs" aria-label="Site settings">
+            {siteSettings.map(([key, name]) => (
+              <Link
+                key={key}
+                href={`/admin/${key}`}
+                className="cms-button cms-quiet"
+                aria-current={key === setting ? "page" : undefined}
+              >
+                {name}
+              </Link>
+            ))}
+          </nav>
+        )}
         {message && (
           <p className="cms-note" role="status">
             {message}

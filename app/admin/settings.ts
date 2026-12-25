@@ -3,6 +3,7 @@ import type { requireAdmin } from "@/lib/auth";
 import { fail } from "@/lib/content-db";
 import { cleanHero, defaultHero } from "@/lib/hero";
 import { cleanHome, defaultHome } from "@/lib/home";
+import { cleanCv } from "@/lib/cv";
 import { cleanFooter, defaultFooter } from "@/lib/footer";
 import { cleanButtons, defaultButtons } from "@/lib/projects";
 
@@ -26,6 +27,13 @@ export const settings = {
     fallback: defaultHome as unknown,
     file: null,
     clean: cleanHome as (input: unknown) => { value: unknown; error?: string },
+  },
+  cv: {
+    page: "/cv",
+    fallback: { file: "" } as unknown,
+    file: "file",
+    pdf: true,
+    clean: cleanCv as (input: unknown) => { value: unknown; error?: string },
   },
   footer: {
     page: "/",

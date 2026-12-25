@@ -32,7 +32,10 @@ export const lists = {
   tools: { max: 16, keys: ["group", "tab", "about", "names"] },
   logos: { max: 60, keys: ["name", "picture"] },
   achievements: { max: 12, keys: ["icon", "title", "detail"] },
-  references: { max: 6, keys: ["name", "role", "place", "initials"] },
+  references: {
+    max: 6,
+    keys: ["name", "role", "place", "initials", "email", "phone"],
+  },
   channels: { max: 24, keys: ["name", "handle", "picture"] },
 } as const;
 
@@ -246,7 +249,9 @@ export const defaultHome: Home = {
       name: "Dr. Jannatun Noor Mukta",
       role: "Associate Professor & Director, Data Science Program",
       place:
-        "Department of Computer Science and Engineering, United International University, Dhaka",
+        "Department of Computer Science and Engineering\nUnited International University, Dhaka, Bangladesh",
+      email: "jannatun@cse.uiu.ac.bd",
+      phone: "+880 1911058877",
     },
   ],
   channels: [

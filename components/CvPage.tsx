@@ -5,28 +5,28 @@ import Page from "@/components/Page";
 import { CV_NAME, CV_PDF } from "@/lib/cv";
 import { pdfPages } from "@/lib/pdf-pages";
 
-export default function CvPage() {
+export default function CvPage({ src = CV_PDF }: { src?: string }) {
   const [pages, setPages] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let left = false;
-    pdfPages(CV_PDF).then(
+    pdfPages(src).then(
       (p) => !left && setPages(p),
       () => !left && setFailed(true),
     );
     return () => {
       left = true;
     };
-  }, []);
+  }, [src]);
   // the viewer needs the pages to be there
   useEffect(() => {
     if (pages.length) return initCvViewer();
   }, [pages]);
   useEffect(() => {
-    const open = () => window.open(CV_PDF, "_blank");
+    const open = () => window.open(src, "_blank");
     const save = () => {
       const a = document.createElement("a");
-      a.href = CV_PDF;
+      a.href = src;
       a.download = CV_NAME;
       a.click();
     };
@@ -46,7 +46,7 @@ export default function CvPage() {
       .getElementById("cv-open2")
       ?.addEventListener("click", open, { signal: ac.signal });
     return () => ac.abort();
-  }, []);
+  }, [src]);
   return (
     <Page
       id="cv"
@@ -251,12 +251,12 @@ export default function CvPage() {
                       : "Loading the CV…"}
                   </p>
                 )}
-                {pages.map((src, i) => (
+                {pages.map((page, i) => (
                   <div className="pgw" key={i}>
                     <img
                       className="cv-pg"
                       alt={`Jasmin Sultana Shimu CV, page ${i + 1} of ${pages.length}`}
-                      src={src}
+                      src={page}
                     />
                   </div>
                 ))}
