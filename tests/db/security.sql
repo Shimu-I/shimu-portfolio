@@ -150,6 +150,7 @@ select pg_temp.check_that(public.record_event('scroll', '/', '50', '', 'BD', 'ph
 select pg_temp.check_that(not public.record_event('spam', '/', '', '', '', '', 'visitor-1'), 'an unknown kind is refused');
 select pg_temp.check_that(pg_temp.try('select * from public.events') = -1, 'a visitor cannot read visits');
 select pg_temp.check_that(pg_temp.try('select public.analytics(7)') = -1, 'or the totals');
+select pg_temp.check_that(public.view_total() = 1, 'only how many page views there were');
 reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
