@@ -91,15 +91,40 @@ export default function ProjectGallery({
   const before = useRef(new Map<string, DOMRect>());
   const scrolled = useRef<number | null>(null);
   const closing = useRef(false);
+  // the heading and tabs glide when the page scrolls to make room
+  const heads = useRef<[Element, number][]>([]);
+  // the tab and filter on their way
+  const next = useRef<[string, string] | null>(null);
+  const arrived = useRef(false);
   const cards = () =>
     Array.from(grid.current!.querySelectorAll<HTMLElement>("article"));
   const remember = () => {
+    const root = stage.current!.parentElement!;
+    heads.current = [
+      root.previousElementSibling,
+      root.querySelector(".pj-tabs"),
+    ].flatMap((el) =>
+      el ? [[el, el.getBoundingClientRect().top] as [Element, number]] : [],
+    );
     before.current = new Map(
       cards().map((c) => [c.dataset.id!, c.getBoundingClientRect()]),
     );
   };
-  const show = (id: string) => {
-    if (id === shown) return;
+  const show = async (id: string) => {
+    if (id === shown || closing.current) return;
+    // the open project fades away before the next one grows
+    const box = stage.current!.querySelector<HTMLElement>(".pw");
+    if (box && !still()) {
+      closing.current = true;
+      await box.animate(
+        [
+          { opacity: 1, translate: "0" },
+          { opacity: 0, translate: "16px 0" },
+        ],
+        { duration: 180, easing: "ease-in", fill: "forwards" },
+      ).finished;
+      closing.current = false;
+    }
     remember();
     setOpen(id);
   };
@@ -127,6 +152,68 @@ export default function ProjectGallery({
     remember();
     setOpen(null);
   };
+
+  // another tab or filter: the old cards fade out, the new ones rise in
+  const turn = async (to: string, pick: string) => {
+    // while they are still fading, the latest press wins
+    const running = next.current !== null;
+    const same = to === tab && pick === filter;
+    if (!running && same) {
+      if (shown) close();
+      return;
+    }
+    next.current = [to, pick];
+    if (running) return;
+    const el = stage.current!;
+    if (!still()) {
+      // a card on its way out can't be opened
+      el.style.pointerEvents = "none";
+      await el.animate(
+        [
+          { opacity: 1, translate: "0" },
+          { opacity: 0, translate: "0 12px" },
+        ],
+        { duration: 220, easing: "ease-in", fill: "forwards" },
+      ).finished;
+    }
+    const [t, f] = next.current!;
+    next.current = null;
+    if (t === tab && f === filter) {
+      // pressed back to where it was
+      el.style.pointerEvents = "";
+      el.getAnimations().forEach((a) => a.cancel());
+      return;
+    }
+    heads.current = [];
+    before.current = new Map();
+    setTab(t);
+    setFilter(f);
+    setOpen(null);
+  };
+  useLayoutEffect(() => {
+    stage.current!.style.pointerEvents = "";
+    stage.current!.getAnimations().forEach((a) => a.cancel());
+    // not on the first visit, which has the page's own entrance
+    if (!arrived.current) {
+      arrived.current = true;
+      return;
+    }
+    if (still()) return;
+    cards().forEach((c, i) =>
+      c.animate(
+        [
+          { opacity: 0, translate: "0 22px" },
+          { opacity: 1, translate: "0" },
+        ],
+        {
+          duration: 460,
+          delay: Math.min(i, 8) * 55,
+          easing: ease,
+          fill: "backwards",
+        },
+      ),
+    );
+  }, [tab, filter]);
 
   // the window fills the screen under the tabs, scrolling up only if it must
   const fit = (move: boolean) => {
@@ -157,7 +244,11 @@ export default function ProjectGallery({
       scrolled.current ??= window.scrollY;
       fit(true);
     } else if (scrolled.current !== null) {
-      window.scrollTo({ top: scrolled.current, behavior: "instant" });
+      // with nothing to carry across, scroll gently
+      window.scrollTo({
+        top: scrolled.current,
+        behavior: before.current.size || still() ? "instant" : "smooth",
+      });
       scrolled.current = null;
     }
     const list = grid.current!;
@@ -173,11 +264,24 @@ export default function ProjectGallery({
     const from = before.current;
     before.current = new Map();
     if (!from.size || still()) return;
+    for (const [el, top] of heads.current) {
+      const dy = top - el.getBoundingClientRect().top;
+      if (dy)
+        el.animate([{ translate: `0 ${dy}px` }, { translate: "0" }], {
+          duration: 520,
+          easing: ease,
+        });
+    }
     const zoom = parseFloat(getComputedStyle(list).zoom) || 1;
     for (const c of all) {
       const a = from.get(c.dataset.id!);
       const b = c.getBoundingClientRect();
       if (!a || !b.width || (a.left === b.left && a.top === b.top)) continue;
+      // on a phone the cards were not there to move from
+      if (!a.width) {
+        c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
+        continue;
+      }
       c.animate(
         [
           { transformOrigin: "0 0", transform: onto(a, b, zoom) },
@@ -246,11 +350,7 @@ export default function ProjectGallery({
             key={t.id}
             type="button"
             aria-pressed={!filter && t.id === tab}
-            onClick={() => {
-              setTab(t.id);
-              setFilter("");
-              setOpen(null);
-            }}
+            onClick={() => turn(t.id, "")}
             data-drag={`tabs:${i}`}
           >
             {t.name}
@@ -265,7 +365,7 @@ export default function ProjectGallery({
               type="button"
               className="pj-chip"
               aria-pressed={f.id === filter}
-              onClick={() => setFilter(f.id)}
+              onClick={() => turn(tab, f.id)}
               // "All" stays first
               data-drag={i ? `filters:${i - 1}` : undefined}
             >

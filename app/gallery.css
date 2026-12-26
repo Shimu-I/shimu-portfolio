@@ -736,6 +736,31 @@
 .pj-card {
   cursor: pointer;
 }
+/* nothing appears all at once */
+@keyframes pj-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.pj-filters,
+.pw-cols,
+.ct-page .pj .ct-empty {
+  animation: pj-in 0.45s ease backwards;
+}
+.pj-tabs button {
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-filters,
+  .pw-cols,
+  .ct-page .pj .ct-empty {
+    animation: none;
+  }
+}
 .pj-split .pj-filters {
   display: none;
 }
@@ -759,8 +784,11 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--pj-accent) transparent;
+  /* puts the scrollbar on the left */
+  direction: rtl;
 }
 .pj-split .pj-card {
+  direction: ltr;
   flex: none;
   border-radius: 10px;
 }
