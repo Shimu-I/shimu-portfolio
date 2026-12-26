@@ -105,22 +105,34 @@ export default function ProjectWindow({
     const before = document.activeElement as HTMLElement | null;
     const key = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     const page = document.documentElement;
-    // Back to the top of the page, so the menu bar, the heading and the tabs
-    // stay clear above the window. The place is restored on closing.
+    // The window sits under the tabs, so the menu bar, the heading and the
+    // tabs stay in sight around it. The page goes back afterwards.
     const was = window.scrollY;
     window.scrollTo({ top: 0, behavior: "instant" });
     const place = () => {
       const box = shade.current!;
       const tabs = document.querySelector(".pj-tabs");
+      const heading = document.querySelector("h1");
+      window.scrollTo({ top: 0, behavior: "instant" });
       const top = box.getBoundingClientRect().top;
-      const below = tabs ? tabs.getBoundingClientRect().bottom + 12 - top : 0;
-      // a short screen keeps enough room for the window
-      box.style.setProperty("--pw-head", "0px");
-      const most = window.innerHeight - top - dialog.current!.offsetHeight - 12;
-      box.style.setProperty(
-        "--pw-head",
-        `${Math.max(12, Math.min(below, most))}px`,
-      );
+      let below = tabs ? tabs.getBoundingClientRect().bottom + 10 : top + 12;
+      let room = window.innerHeight - below - 12;
+      // a short screen: move the page up, as far as the heading allows
+      if (room < 440 && heading) {
+        const spare = heading.getBoundingClientRect().top - top - 8;
+        const up = Math.max(0, Math.min(spare, 440 - room));
+        window.scrollTo({ top: up, behavior: "instant" });
+        below -= up;
+        room += up;
+      }
+      // a phone, or a very low screen, gives the window the whole height
+      const fits = window.innerWidth > 720 && room >= 330;
+      if (!fits) window.scrollTo({ top: 0, behavior: "instant" });
+      box.style.setProperty("--pw-head", `${fits ? below - top : 12}px`);
+      // the words only grow when the window has the height for them
+      const high = fits ? room : window.innerHeight - top - 24;
+      const u = Math.min(window.innerWidth / 1370, high / 548, 1.35);
+      box.style.setProperty("--u", `${Math.max(1, u)}px`);
     };
     place();
     page.style.overflow = "hidden";
@@ -174,7 +186,7 @@ export default function ProjectWindow({
     >
       <div
         ref={dialog}
-        className="pw"
+        className={project.wholeScroll ? "pw" : "pw pw-inner"}
         role="dialog"
         aria-labelledby="pw-title"
         tabIndex={-1}
@@ -262,7 +274,8 @@ export default function ProjectWindow({
               </button>
             ))}
           </div>
-          <div className="pw-body">
+          {/* a new one for each tab, so it starts at the top */}
+          <div className="pw-body" key={at} tabIndex={0}>
             {/* one section at a time: the chosen tab's */}
             <Card {...sections[at]} title={title} />
           </div>

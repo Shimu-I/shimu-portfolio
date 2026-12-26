@@ -1,5 +1,6 @@
 // What can be edited in /admin, and what each form asks for.
 import { listOf, MAX_ITEMS, parseList, type ListName } from "./project-lists";
+import { SCROLL_UNDER, WHOLE_SCROLL } from "./projects";
 export type Field = {
   name: string;
   label: string;
@@ -86,6 +87,13 @@ export const collections = {
         label: "Facts under the title in the Read More window",
         kind: "list",
         hint: "Such as Status and Timeline. A fact left empty shows a sample; remove it to hide it.",
+      },
+      {
+        name: "text_scroll",
+        label: "Long section text",
+        kind: "choice",
+        options: [SCROLL_UNDER, WHOLE_SCROLL],
+        hint: "Left empty, it scrolls under the tabs",
       },
       {
         name: "sections",

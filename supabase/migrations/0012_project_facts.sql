@@ -3,4 +3,5 @@
 alter table public.projects add column facts text,
   add column sections text,
   add column code_text text,
-  add column more_text text;
+  add column more_text text,
+  add column text_scroll text;

@@ -177,8 +177,30 @@ const other: Text = {
   extra2: "Planning, testing and improving one step at a time.",
 };
 
-export const sampleText = (title: string, column: string) =>
-  (byTitle[title] ?? other)[column] ?? "";
+// more dummy lines under each, so there is something to scroll
+const more: Text = {
+  problem:
+    "It usually starts as a small annoyance and grows as the number of files, people or cases goes up.\n- The same steps are repeated again and again\n- Results differ from one person to another\n- It is hard to check the work later",
+  solution:
+    "The work is split into small steps, so each one can be tested on its own.\n- Read and clean the input\n- Run the main method\n- Show the result with a short explanation\nThe first version was kept simple and improved after trying it on real examples.",
+  features:
+    "- Clear messages when something goes wrong\n- Settings that are easy to change\n- Results that can be saved and shared\n- Runs on an ordinary laptop\n- Automated tests for the main steps",
+  limitations:
+    "- Not yet tried by a large number of users\n- Speed drops with very large inputs\n- Some unusual cases need checking by hand\nThese are written down so the next version can deal with them one by one.",
+  future_work:
+    "- Gather feedback from more users\n- Improve speed and memory use\n- Write a short guide with examples\n- Add more tests for unusual input",
+  outcome:
+    "The main goal was reached and the project can be run from start to end.\n- A working version with a clear interface\n- Notes on what worked and what did not\n- A base that is easy to build on",
+  extra1:
+    "Small details took more time than expected.\n- Handling messy input\n- Keeping the design simple while adding features\n- Finding the cause of errors that only appeared sometimes",
+  extra2:
+    "- Break a big task into small parts\n- Test early and often\n- Write things down while they are fresh\n- Ask what the user really needs before adding more",
+};
+
+export function sampleText(title: string, column: string) {
+  const text = (byTitle[title] ?? other)[column];
+  return text ? `${text}\n${more[column]}` : "";
+}
 
 export const sampleFacts: Record<string, string> = {
   status: "Completed",

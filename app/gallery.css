@@ -732,8 +732,8 @@
 }
 /* The "Read More" window of a project. */
 .pw-shade {
-  /* grows with the screen: 1px on a laptop, up to 1.35px on a large one */
-  --u: clamp(1px, min(100vw / 1370, 100vh / 634), 1.35px);
+  /* 1px on a laptop, up to 1.35px on a large screen: set from the room */
+  --u: 1px;
   position: fixed;
   /* under the menu bar; --pw-head also keeps the heading and tabs clear */
   inset: var(--nav-h) 0 0;
@@ -747,11 +747,11 @@
 .pw-shade::before {
   content: "";
   position: absolute;
-  inset: max(0px, calc(var(--pw-head, 40px) - 40px)) 0 0;
+  inset: max(0px, calc(var(--pw-head, 40px) - 12px)) 0 0;
   z-index: -1;
   background: color-mix(in srgb, var(--bg) 25%, transparent);
   backdrop-filter: blur(3px);
-  mask-image: linear-gradient(transparent, #000 40px);
+  mask-image: linear-gradient(transparent, #000 12px);
 }
 .pw {
   --pw-blue: #2f6bff;
@@ -763,6 +763,8 @@
   flex-direction: column;
   width: min(calc(980 * var(--u)), 100%);
   height: min(calc(548 * var(--u)), 100%);
+  /* its own height decides how tightly the parts are packed */
+  container: pw / size;
   border: 1px solid color-mix(in srgb, var(--pw-blue) 70%, transparent);
   border-radius: 10px;
   background:
@@ -1003,12 +1005,43 @@
   box-shadow: inset 0 -3px var(--pw-soft);
   font-weight: 700;
 }
+/* the chosen section's words, with no box around them */
+.pw-body {
+  padding: 0 calc(14 * var(--u));
+}
+/* not the site's page sections: no box and no space around them */
 .pw-body section {
-  min-height: calc(154 * var(--u));
-  padding: calc(16 * var(--u)) calc(18 * var(--u));
-  border: 1px solid var(--pw-line);
-  border-radius: 8px;
-  background: var(--pw-card);
+  position: static;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  /* the heading and its "Sample" mark share a line */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  column-gap: 10px;
+}
+.pw-body section > :is(p, ul) {
+  flex-basis: 100%;
+}
+/* they scroll here, under the tabs, which stay where they are */
+.pw-inner .pw-scroll {
+  display: flex;
+  flex-direction: column;
+}
+.pw-inner .pw-scroll > * {
+  flex: none;
+}
+.pw-inner .pw-body {
+  flex: 1;
+  min-height: calc(130 * var(--u));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pw-blue) transparent;
 }
 :root .pw .pw-body h3 {
   display: flex;
@@ -1118,7 +1151,84 @@
     grid-auto-columns: 92px;
     margin-block: 14px;
   }
-  .pw-body section {
-    min-height: 0;
+  /* a phone is too short for a second scroller: the whole window scrolls */
+  .pw-inner .pw-scroll {
+    display: block;
+  }
+  .pw-inner .pw-body {
+    overflow: visible;
+  }
+  .pw-body {
+    padding: 0;
+  }
+}
+/* under the tabs of a laptop screen there is less height: pack it closer */
+@media (min-width: 721px) {
+  @container pw (max-height: 525px) {
+    .pw-head {
+      padding: 8px 16px 4px;
+    }
+    .pw-kind,
+    .pw-actions a,
+    .pw-close {
+      height: 30px;
+    }
+    .pw-close {
+      width: 30px;
+    }
+    .pw-scroll {
+      padding-bottom: 10px;
+    }
+    .pw-top {
+      grid-template-columns: minmax(0, 1fr) 30%;
+    }
+    :root .pw .pw-name h2 {
+      font-size: 28px;
+    }
+    .pw-name > p {
+      margin-top: 0;
+      font-size: 13.5px;
+    }
+    .pw-name dl {
+      margin-top: 4px;
+    }
+    .pw-name dl div {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pw-name dl svg {
+      width: 18px;
+    }
+    .pw-photo {
+      height: 84px;
+    }
+    .pw-menu {
+      margin-block: 8px;
+    }
+    .pw-menu button {
+      gap: 0;
+      min-height: 46px;
+      padding-block: 5px;
+      line-height: 1.2;
+    }
+    :root .pw .pw-body h3 {
+      margin-bottom: 4px;
+      font-size: 16px;
+    }
+    .pw-body h3 svg {
+      width: 18px;
+    }
+    .pw-body p,
+    .pw-body li {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .pw-body .pw-sample {
+      margin-bottom: 4px;
+    }
+    .pw-inner .pw-body {
+      min-height: 80px;
+    }
   }
 }

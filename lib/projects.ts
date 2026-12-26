@@ -63,6 +63,9 @@ export function cleanButtons(input: unknown): {
 }
 
 export type Section = Item;
+
+export const SCROLL_UNDER = "Scroll under the tabs";
+export const WHOLE_SCROLL = "Scroll the whole window";
 export type Project = {
   id: string;
   tab: string;
@@ -79,6 +82,8 @@ export type Project = {
   // the words on the two links; empty for the usual ones
   codeText: string;
   moreText: string;
+  // long section text scrolls the whole window, not just the part under the tabs
+  wholeScroll: boolean;
   // shown at the top of the window, such as Status and Timeline
   facts: Item[];
   sections: Section[];
@@ -97,6 +102,7 @@ export type ProjectRow = {
   demo_url?: string | null;
   code_text?: string | null;
   more_text?: string | null;
+  text_scroll?: string | null;
   // JSON lists, see project-lists.ts
   facts?: string | null;
   sections?: string | null;
@@ -139,6 +145,7 @@ export function fromRow(row: ProjectRow, buttons = defaultButtons): Project {
     more: row.demo_url ?? "",
     codeText: row.code_text?.trim() ?? "",
     moreText: row.more_text?.trim() ?? "",
+    wholeScroll: row.text_scroll === WHOLE_SCROLL,
     facts: listOf("facts", row),
     sections,
   };
