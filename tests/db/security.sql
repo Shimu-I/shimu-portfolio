@@ -151,13 +151,14 @@ select pg_temp.check_that(not public.record_event('spam', '/', '', '', '', '', '
 select pg_temp.check_that(pg_temp.try('select * from public.events') = -1, 'a visitor cannot read visits');
 select pg_temp.check_that(pg_temp.try('select public.analytics(7)') = -1, 'or the totals');
 select pg_temp.check_that(public.view_total() = 1, 'only how many page views there were');
+select pg_temp.check_that(public.record_event('view', '/', '', '', 'BD', 'phone', 'visitor-1') and public.visit_total() = 1, 'and how many visits, however many pages each opened');
 reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select pg_temp.check_that((public.analytics(7) ->> 'views')::int = 0, 'a stranger gets no numbers');
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.check_that(
-  (select a ->> 'views' = '1' and a ->> 'visitors' = '1' and a ->> 'projects' = '1'
+  (select a ->> 'views' = '2' and a ->> 'visitors' = '1' and a ->> 'projects' = '1'
      and jsonb_array_length(a -> 'series') = 7 and jsonb_array_length(a -> 'top') = 6
    from public.analytics(7) a),
   'the admin gets the totals');

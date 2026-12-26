@@ -229,6 +229,13 @@ createServer(async (req, res) => {
   // a rough copy of the SQL, enough to show the page
   if (url.pathname === "/rest/v1/rpc/view_total")
     return send(200, tables.events.filter((e) => e.kind === "view").length);
+  if (url.pathname === "/rest/v1/rpc/visit_total")
+    return send(
+      200,
+      new Set(
+        tables.events.filter((e) => e.kind === "view").map((e) => e.visitor),
+      ).size,
+    );
   if (url.pathname === "/rest/v1/rpc/analytics") {
     if (!admin) return send(401, { code: "42501", message: "denied" });
     const e = tables.events;

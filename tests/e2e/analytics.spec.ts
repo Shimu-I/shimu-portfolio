@@ -53,6 +53,11 @@ test("visits and clicks show up in analytics, but not the owner's", async ({
   expect(before).toMatchObject({ schemaVersion: 1, label: "portfolio views" });
   expect(Number(before.message)).toBeGreaterThanOrEqual(2);
 
+  const visits = await (await request.get("/api/visits")).json();
+  expect(visits.label).toBe("portfolio visits");
+  expect(Number(visits.message)).toBeGreaterThanOrEqual(1);
+  expect(Number(visits.message)).toBeLessThan(Number(before.message));
+
   // signed in: visiting the site sends nothing, even after signing out
   let mine = 0;
   page.on("request", (r) => r.url().endsWith("/api/hit") && mine++);
