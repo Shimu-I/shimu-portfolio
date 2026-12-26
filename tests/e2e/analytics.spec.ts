@@ -8,6 +8,7 @@ test.use({
 
 test("visits and clicks show up in analytics, but not the owner's", async ({
   page,
+  request,
 }) => {
   const hit = (kind: string) =>
     page.waitForRequest(
@@ -46,6 +47,12 @@ test("visits and clicks show up in analytics, but not the owner's", async ({
   await page.getByRole("link", { name: "Today" }).click();
   await expect(page.getByRole("heading", { name: /By Hour/ })).toBeVisible();
 
+  // the README's badge shows the same count
+  const badge = async () => (await request.get("/api/views")).json();
+  const before = await badge();
+  expect(before).toMatchObject({ schemaVersion: 1, label: "portfolio views" });
+  expect(Number(before.message)).toBeGreaterThanOrEqual(2);
+
   // signed in: visiting the site sends nothing, even after signing out
   let mine = 0;
   page.on("request", (r) => r.url().endsWith("/api/hit") && mine++);
@@ -54,4 +61,5 @@ test("visits and clicks show up in analytics, but not the owner's", async ({
   await page.goto("/contact");
   await page.waitForLoadState("networkidle");
   expect(mine).toBe(0);
+  expect((await badge()).message).toBe(before.message);
 });
