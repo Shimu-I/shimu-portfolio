@@ -905,6 +905,10 @@
   color: transparent;
   font-style: normal;
 }
+/* the light theme's own word colour is too dark for the banner */
+[data-theme="light"] .pw .pw-head {
+  --grad-em: linear-gradient(95deg, #7aa2ff, #46cdf5);
+}
 /* the banner stays night-blue in the light theme, so the artwork glows */
 [data-theme="light"] .pw .pw-head {
   --text: #f2f6ff;
