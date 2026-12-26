@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { blocks, type Project, type Section } from "@/lib/projects";
 import { sampleFacts, sampleText, sampleTiles } from "@/lib/sample-project";
+import { styledLine } from "@/lib/line-style";
 import GitHub from "./GitHub";
 
 function Icon({ d }: { d: string }) {
@@ -25,33 +26,53 @@ const Sample = () => <small className="pw-sample">Sample</small>;
 // the colours of the "Frontend: ..." rows, in turn
 const colours = 5;
 
-function Card({ id, name, text, title }: Section & { title: string }) {
+const classes = (look: string[]) =>
+  look.map((w) => `ln-${w}`).join(" ") || undefined;
+
+function Card({
+  id,
+  name,
+  text,
+  color = "blue",
+  title,
+}: Section & { title: string }) {
   // an empty section shows dummy text for now
   const shown = text || sampleText(title, id);
   const lines = blocks(shown);
   return (
     <section data-column={id}>
-      <h3>{name}</h3>
+      <h3 data-hl={color}>{name}</h3>
       {!text && shown && <Sample />}
       {!shown && <p className="pw-soon">Coming soon.</p>}
       {lines.map((b, i) => {
         if ("items" in b)
           return (
             <ul key={i}>
-              {b.items.map((item, j) => (
-                <li key={j}>{item}</li>
-              ))}
+              {b.items.map((item, j) => {
+                const { look, text } = styledLine(item);
+                return (
+                  <li key={j} className={classes(look)}>
+                    {text}
+                  </li>
+                );
+              })}
             </ul>
           );
-        const row =
-          id === "tech_stack" && /^([^:]{2,24}):\s*(.+)$/.exec(b.text);
+        const { look, text } = styledLine(b.text);
+        const row = id === "tech_stack" && /^([^:]{2,24}):\s*(.+)$/.exec(text);
         return row ? (
-          <p key={i} className="pw-row" data-colour={i % colours}>
+          <p
+            key={i}
+            className={`pw-row ${classes(look) ?? ""}`.trim()}
+            data-colour={i % colours}
+          >
             <b>{row[1]}</b>
             <span>{row[2]}</span>
           </p>
         ) : (
-          <p key={i}>{b.text}</p>
+          <p key={i} className={classes(look)}>
+            {text}
+          </p>
         );
       })}
     </section>

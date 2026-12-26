@@ -203,6 +203,20 @@ test("edits a project and drags it to another place", async ({ page }) => {
   await page.getByLabel("Heading of section 12").fill("Demo Notes");
   await page.getByLabel("Tab of section 12").fill("Demo");
   await page.getByLabel("Text of section 12").fill("Typed notes");
+  await page.getByLabel("Text of section 12").selectText();
+  await page.getByRole("button", { name: "Big, section 12" }).click();
+  await page.getByRole("button", { name: "pink text, section 12" }).click();
+  await expect(page.getByLabel("Text of section 12")).toHaveValue(
+    "{big pink} Typed notes",
+  );
+  await expect(site.getByText("Typed notes")).toHaveClass("ln-big ln-pink");
+  await page
+    .getByRole("radiogroup", { name: "Highlight of section 12" })
+    .getByRole("radio", { name: "pink" })
+    .check();
+  await expect(
+    site.getByRole("heading", { name: "Demo Notes" }),
+  ).toHaveAttribute("data-hl", "pink");
   const tabs = site
     .getByRole("group", { name: "Contents" })
     .getByRole("button");
@@ -222,6 +236,11 @@ test("edits a project and drags it to another place", async ({ page }) => {
   await expect(page.getByLabel("Heading of section 10")).toHaveValue(
     "Demo Notes",
   );
+  await expect(
+    page
+      .getByRole("radiogroup", { name: "Highlight of section 10" })
+      .getByRole("radio", { name: "pink" }),
+  ).toBeChecked();
 });
 
 test("renames and adds the project buttons", async ({ page }) => {

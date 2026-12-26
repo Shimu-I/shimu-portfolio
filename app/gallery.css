@@ -1092,7 +1092,7 @@
 }
 /* not the site's page sections: no box and no space around them */
 .pw-body section {
-  position: static;
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1121,6 +1121,80 @@
   height: 14px;
   border-radius: 2px;
   background: linear-gradient(#46cdf5, var(--pw-blue));
+}
+/* the highlighter behind a heading; the colour is picked in the admin */
+:root .pw .pw-body h3:not([data-hl="none"]) {
+  flex-basis: 100%;
+  padding: 4px 11px;
+  margin-bottom: 6px;
+  border-radius: 5px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--hl, #2f6bff) 45%, transparent);
+}
+:root[data-theme="light"] .pw .pw-body h3:not([data-hl="none"]) {
+  background: color-mix(in srgb, var(--hl, #2f6bff) 22%, transparent);
+}
+.pw-body h3:not([data-hl="none"])::before {
+  display: none;
+}
+/* "Sample" sits at the end of the highlight */
+.pw-body h3:not([data-hl="none"]) + .pw-sample {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  margin: 0;
+}
+/* a paragraph or bullet point with its own look, set in the admin */
+.pw .pw-body .ln-small {
+  font-size: 12px;
+}
+.pw .pw-body .ln-big {
+  font-size: 17px;
+}
+.pw .pw-body .ln-bold {
+  font-weight: 700;
+}
+.pw .pw-body .ln-italic {
+  font-style: italic;
+}
+.pw .pw-body .ln-blue {
+  color: #7aa2ff;
+}
+.pw .pw-body .ln-teal {
+  color: #35c9dc;
+}
+.pw .pw-body .ln-purple {
+  color: #ac8bff;
+}
+.pw .pw-body .ln-pink {
+  color: #ff7ba8;
+}
+.pw .pw-body .ln-green {
+  color: #3fd28c;
+}
+.pw .pw-body .ln-orange {
+  color: #f0a23e;
+}
+[data-theme="light"]
+  .pw
+  .pw-body
+  :is(.ln-blue, .ln-teal, .ln-purple, .ln-pink, .ln-green, .ln-orange) {
+  filter: brightness(0.66);
+}
+[data-hl="teal"] {
+  --hl: #12a5b8;
+}
+[data-hl="purple"] {
+  --hl: #7c4dff;
+}
+[data-hl="pink"] {
+  --hl: #d9467a;
+}
+[data-hl="green"] {
+  --hl: #1f9d63;
+}
+[data-hl="orange"] {
+  --hl: #c7791b;
 }
 .pw-body p,
 .pw-body li {

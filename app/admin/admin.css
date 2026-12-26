@@ -1360,3 +1360,95 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
   justify-self: stretch;
   min-width: 0;
 }
+
+/* the highlight behind a section's heading */
+.cms-form .cms-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.cms-form .cms-marks label {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  cursor: pointer;
+}
+.cms-form .cms-marks input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--hl, #2f6bff);
+  cursor: pointer;
+}
+.cms-form .cms-marks [data-hl="none"] input {
+  margin-right: 6px;
+  border: 1px dashed currentColor;
+  background: none;
+}
+.cms-form .cms-marks input:checked {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.cms-marks [data-hl="teal"] {
+  --hl: #12a5b8;
+}
+.cms-marks [data-hl="purple"] {
+  --hl: #7c4dff;
+}
+.cms-marks [data-hl="pink"] {
+  --hl: #d9467a;
+}
+.cms-marks [data-hl="green"] {
+  --hl: #1f9d63;
+}
+.cms-marks [data-hl="orange"] {
+  --hl: #c7791b;
+}
+
+/* the buttons that restyle lines of a section's text */
+.cms-form .cms-look {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cms-look small {
+  flex-basis: 100%;
+  opacity: 0.75;
+}
+.cms-form .cms-look .cms-ink {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--hl, #2f6bff);
+  cursor: pointer;
+}
+.cms-look [data-hl="teal"] {
+  --hl: #12a5b8;
+}
+.cms-look [data-hl="purple"] {
+  --hl: #7c4dff;
+}
+.cms-look [data-hl="pink"] {
+  --hl: #d9467a;
+}
+.cms-look [data-hl="green"] {
+  --hl: #1f9d63;
+}
+.cms-look [data-hl="orange"] {
+  --hl: #c7791b;
+}
+.cms-form .cms-look .cms-button {
+  min-height: 0;
+  padding: 5px 10px;
+  font-size: 13px;
+}

@@ -1,8 +1,64 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MAX_ITEMS, parseList, type Item } from "@/lib/project-lists";
+import {
+  highlightColours,
+  MAX_ITEMS,
+  parseList,
+  type Item,
+} from "@/lib/project-lists";
+import { lineColours, restyle, type Change } from "@/lib/line-style";
 
 // Rows of a heading and its words, to add, remove and reorder.
+// The buttons that change the look of the lines picked in a text box.
+function LookBar({ of }: { of: number }) {
+  const apply = (from: HTMLElement, change: Change) => {
+    const box = from.closest("fieldset")!.querySelector("textarea")!;
+    const next = restyle(
+      box.value,
+      box.selectionStart,
+      box.selectionEnd,
+      change,
+    );
+    box.value = next.text;
+    box.focus();
+    box.setSelectionRange(next.from, next.to);
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const button = (change: Change, label: string, colour?: boolean) => (
+    <button
+      key={change}
+      type="button"
+      className={colour ? "cms-ink" : "cms-button cms-quiet"}
+      data-hl={colour ? change : undefined}
+      aria-label={`${label}, section ${of}`}
+      title={label}
+      // keeps the selection in the text box
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => apply(e.currentTarget, change)}
+    >
+      {colour ? "" : label}
+    </button>
+  );
+  return (
+    <div className="cms-look" role="toolbar" aria-label={`Look, section ${of}`}>
+      {button("small", "Small")}
+      {button("normal size", "Normal")}
+      {button("big", "Big")}
+      {button("bold", "Bold")}
+      {button("italic", "Italic")}
+      <span>Text colour</span>
+      {lineColours.map((c) => button(c, `${c} text`, true))}
+      {button("usual colour", "Usual colour")}
+      {button("clear", "Clear")}
+      <small>
+        Click in a paragraph or bullet point, or select several, then press a
+        button.
+      </small>
+    </div>
+  );
+}
+
 export default function ListField({
   name,
   value,
@@ -70,6 +126,29 @@ export default function ListField({
               data-row={i}
             />
           )}
+          {sections && (
+            <div
+              className="cms-marks"
+              role="radiogroup"
+              aria-label={`Highlight of section ${i + 1}`}
+            >
+              <span>Highlight</span>
+              {highlightColours.map((c) => (
+                <label key={c} data-hl={c} title={c}>
+                  <input
+                    type="radio"
+                    name={`${name}__color_${row.id}`}
+                    value={c}
+                    aria-label={c}
+                    defaultChecked={c === (row.color ?? "blue")}
+                    data-row={i}
+                  />
+                  {c === "none" && "None"}
+                </label>
+              ))}
+            </div>
+          )}
+          {sections && <LookBar of={i + 1} />}
           {sections ? (
             <textarea
               name={`${name}__text`}
