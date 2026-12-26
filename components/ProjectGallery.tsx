@@ -187,7 +187,6 @@ export default function ProjectGallery({
         <ProjectWindow
           project={matches[chosen]}
           number={number(chosen)}
-          icon={icons[matches[chosen].tab] ?? icons.others}
           onClose={() => setOpen(null)}
           section={reading?.id === open ? reading?.section : undefined}
         />

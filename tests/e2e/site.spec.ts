@@ -104,34 +104,36 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
   await cards.first().getByRole("button", { name: "Read More" }).click();
   const window = page.getByRole("dialog", { name: "Beyond Popularity" });
   const headings = window.getByRole("heading", { level: 3 });
-  await expect(headings).toHaveText(["Overview"]);
+  // Summary lists every section; the other tabs their own
+  await expect(headings).toHaveText([
+    "Overview",
+    "Tech Stack",
+    "Problem Statement",
+    "Solution",
+    "Key Features",
+    "My Role",
+    "Limitations",
+    "Future Work",
+    "Outcome",
+    "Challenges",
+    "What I Learned",
+  ]);
   const contents = window.getByRole("group", { name: "Contents" });
   await expect(contents.getByRole("button")).toHaveText([
-    "01Overview",
-    "02Tech Stack",
-    "03Problem Statement",
-    "04Solution",
-    "05Key Features",
-    "06Limitations",
-    "07Future Work",
-    "08Outcome",
-    "09Challenges",
-    "10What I Learned",
+    "Summary",
+    "How it works",
+    "Results",
+    "Learnings",
   ]);
-  await contents.getByRole("button", { name: "Tech Stack" }).click();
-  await expect(headings).toHaveText(["Tech Stack"]);
-  await expect(window.getByRole("listitem").first()).toHaveText("Python");
   // long text scrolls under the tabs, which stay put
   await page.setViewportSize({ width: 1370, height: 634 });
-  await contents.getByRole("button", { name: "Key Features" }).click();
   const text = window.locator(".pw-body");
   const top = (await contents.boundingBox())!.y;
   await text.evaluate((e) => (e.scrollTop = e.scrollHeight));
   expect(await text.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
   expect((await contents.boundingBox())!.y).toBe(top);
-  // and the window sits under the page's tabs, not over the whole screen
-  const tabs = (await page.locator(".pj-tabs").boundingBox())!;
-  expect((await window.boundingBox())!.y).toBeGreaterThan(tabs.y + tabs.height);
+  await contents.getByRole("button", { name: "Learnings" }).click();
+  await expect(headings).toHaveText(["Challenges", "What I Learned"]);
   // the menu bar stays above the blurred page
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),

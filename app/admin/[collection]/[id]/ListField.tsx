@@ -15,7 +15,7 @@ export default function ListField({
   const box = useRef<HTMLDivElement>(null);
   const changed = useRef(false);
   const sections = name === "sections";
-  const one = sections ? "section" : "fact";
+  const one = sections ? "section" : name === "facts" ? "fact" : "tile";
 
   // tells the preview once a row has been added, removed or moved
   useEffect(() => {
@@ -46,7 +46,9 @@ export default function ListField({
       {rows.map((row, i) => (
         <fieldset key={row.id}>
           <legend>
-            {sections ? String(i + 1).padStart(2, "0") : `Fact ${i + 1}`}
+            {sections
+              ? String(i + 1).padStart(2, "0")
+              : `${name === "facts" ? "Fact" : "Tile"} ${i + 1}`}
           </legend>
           <input type="hidden" name={`${name}__id`} value={row.id} />
           <input
@@ -57,6 +59,17 @@ export default function ListField({
             required
             data-row={sections ? i : undefined}
           />
+          {sections && (
+            <input
+              name={`${name}__tab`}
+              aria-label={`Tab of section ${i + 1}`}
+              placeholder="Tab (empty: Summary only)"
+              list="cms-tabs"
+              defaultValue={row.tab ?? ""}
+              maxLength={30}
+              data-row={i}
+            />
+          )}
           {sections ? (
             <textarea
               name={`${name}__text`}
@@ -104,6 +117,13 @@ export default function ListField({
           </div>
         </fieldset>
       ))}
+      {sections && (
+        <datalist id="cms-tabs">
+          {[...new Set(rows.flatMap((r) => r.tab ?? []))].map((tab) => (
+            <option key={tab} value={tab} />
+          ))}
+        </datalist>
+      )}
       <button
         type="button"
         className="cms-button"

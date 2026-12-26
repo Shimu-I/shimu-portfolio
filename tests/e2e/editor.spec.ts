@@ -198,25 +198,28 @@ test("edits a project and drags it to another place", async ({ page }) => {
   await page.getByLabel("Title *").click();
   await expect(site.getByRole("dialog")).toHaveCount(0);
 
-  // sections can be added, renamed, moved and removed
+  // sections can be added, renamed, filed under a tab, moved and removed
   await page.getByRole("button", { name: "Add a section" }).click();
-  await page.getByLabel("Heading of section 11").fill("Demo Notes");
-  await page.getByLabel("Text of section 11").fill("Typed notes");
+  await page.getByLabel("Heading of section 12").fill("Demo Notes");
+  await page.getByLabel("Tab of section 12").fill("Demo");
+  await page.getByLabel("Text of section 12").fill("Typed notes");
   const tabs = site
     .getByRole("group", { name: "Contents" })
     .getByRole("button");
-  await expect(tabs).toHaveCount(11);
+  await expect(tabs).toHaveCount(5);
   await expect(site.getByRole("dialog")).toContainText("Typed notes");
-  await page.getByRole("button", { name: "Move up section 11" }).click();
+  await page.getByRole("button", { name: "Move up section 12" }).click();
   await page
     .getByRole("button", { name: "Remove section 1", exact: true })
     .click();
+  await page.getByRole("button", { name: "Add a tile" }).click();
+  await page.getByLabel("Heading of tile 1").fill("99");
+  await page.getByLabel("Text of tile 1").fill("typed tile");
   await page.getByLabel("Text of section 1", { exact: true }).click();
-  await expect(tabs).toHaveCount(10);
-  await expect(tabs.nth(8)).toHaveText("09Demo Notes");
+  await expect(site.getByRole("dialog")).toContainText("typed tile");
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByRole("status")).toContainText("Published");
-  await expect(page.getByLabel("Heading of section 9")).toHaveValue(
+  await expect(page.getByLabel("Heading of section 10")).toHaveValue(
     "Demo Notes",
   );
 });

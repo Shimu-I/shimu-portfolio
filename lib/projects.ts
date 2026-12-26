@@ -86,6 +86,8 @@ export type Project = {
   wholeScroll: boolean;
   // shown at the top of the window, such as Status and Timeline
   facts: Item[];
+  // the tiles under the banner
+  highlights: Item[];
   sections: Section[];
 };
 
@@ -106,6 +108,7 @@ export type ProjectRow = {
   // JSON lists, see project-lists.ts
   facts?: string | null;
   sections?: string | null;
+  highlights?: string | null;
   extra1_title?: string | null;
   extra2_title?: string | null;
   tags?: string | null;
@@ -147,6 +150,7 @@ export function fromRow(row: ProjectRow, buttons = defaultButtons): Project {
     moreText: row.more_text?.trim() ?? "",
     wholeScroll: row.text_scroll === WHOLE_SCROLL,
     facts: listOf("facts", row),
+    highlights: listOf("highlights", row),
     sections,
   };
 }

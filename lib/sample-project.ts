@@ -177,6 +177,9 @@ const other: Text = {
   extra2: "Planning, testing and improving one step at a time.",
 };
 
+const role =
+  "- Planned the approach\n- Built the main parts\n- Tested and documented the work";
+
 // more dummy lines under each, so there is something to scroll
 const more: Text = {
   problem:
@@ -197,10 +200,77 @@ const more: Text = {
     "- Break a big task into small parts\n- Test early and often\n- Write things down while they are fresh\n- Ask what the user really needs before adding more",
 };
 
+// grouped from each project's own tags
+const stacks: Text = {
+  "Beyond Popularity":
+    "AI and data: PyTorch, GNN, Bioinformatics\nBackend: Python",
+  "Deepfake Localization": "AI and data: OpenCV, XAI\nBackend: Python",
+  "Beyond the Needle":
+    "AI and data: Deep Learning, Attention, Multimodal\nBackend: Python",
+  "Personal Study Room":
+    "Frontend: Streamlit\nBackend: Python\nAI and data: Ollama, ChromaDB",
+  DocOcto: "Backend: Flask, Python\nAI and data: Ollama, LanguageTool",
+  "AI Document Analyst":
+    "Backend: FastAPI, Python\nAI and data: Tesseract OCR\nDeployment: Docker",
+  "Sentiment Analysis":
+    "Frontend: Streamlit\nBackend: Python\nAI and data: PyTorch, Hugging Face",
+  Scribble: "Frontend: JavaFX\nBackend: Java\nDatabase: MySQL",
+  "Smart Battery Alert": "Backend: Python\nLibraries: psutil, plyer",
+};
+
 export function sampleText(title: string, column: string) {
+  if (column === "tech_stack") return stacks[title] ?? "";
+  if (column === "role") return role;
   const text = (byTitle[title] ?? other)[column];
   return text ? `${text}\n${more[column]}` : "";
 }
+
+// highlight tiles, taken from each project's description
+export const sampleTiles: Record<string, [string, string][]> = {
+  "Beyond Popularity": [
+    ["Bias", "controlled re-evaluation"],
+    ["GNN", "circRNA and miRNA links"],
+  ],
+  "Deepfake Localization": [
+    ["XAI", "explains each result"],
+    ["Heat map", "shows the changed region"],
+  ],
+  "Beyond the Needle": [
+    ["Thesis", "anemia screening"],
+    ["Video", "and image inputs"],
+  ],
+  "Personal Study Room": [
+    ["Cited", "answers with page numbers"],
+    ["52", "automated tests"],
+    ["OCR", "reads scanned pages"],
+    ["Local", "files stay on your PC"],
+  ],
+  DocOcto: [
+    ["82%", "precision"],
+    ["51%", "recall"],
+    ["41", "paragraphs tested"],
+    ["Local", "first checks"],
+  ],
+  "AI Document Analyst": [
+    ["OCR", "for scanned files"],
+    ["3", "ways in: web, CLI and API"],
+    ["Markdown", "clean output"],
+  ],
+  "Sentiment Analysis": [
+    ["3", "sentiment classes"],
+    ["RoBERTa", "language model"],
+    ["Softmax", "scores shown"],
+  ],
+  Scribble: [
+    ["Live", "group chat"],
+    ["Team", "co-authoring"],
+    ["Contests", "for writers"],
+  ],
+  "Smart Battery Alert": [
+    ["40-80%", "healthy charge range"],
+    ["Alerts", "on the desktop"],
+  ],
+};
 
 export const sampleFacts: Record<string, string> = {
   status: "Completed",

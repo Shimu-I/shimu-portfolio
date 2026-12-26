@@ -89,6 +89,12 @@ export const collections = {
         hint: "Such as Status and Timeline. A fact left empty shows a sample; remove it to hide it.",
       },
       {
+        name: "highlights",
+        label: "Highlight tiles under the banner",
+        kind: "list",
+        hint: "A short word or number and a line under it, such as 52 and automated tests. With none, the standard tiles show.",
+      },
+      {
         name: "text_scroll",
         label: "Long section text",
         kind: "choice",
@@ -99,7 +105,7 @@ export const collections = {
         name: "sections",
         label: "Sections of the Read More window",
         kind: "list",
-        hint: "Add, remove, rename and reorder them. Start a line with - for a bullet point. A section left empty shows sample text.",
+        hint: "All show under Summary, and under the tab you name for each. Start a line with - for a bullet point, or write Frontend: React for a coloured row. An empty section shows sample text.",
       },
     ],
   },

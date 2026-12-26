@@ -1,7 +1,13 @@
-// The two lists of a project that can be any length: its facts (Status,
-// Timeline) and the sections of the "Read More" window. Each is stored as JSON.
-export type Item = { id: string; name: string; text: string };
-export type ListName = "facts" | "sections";
+// The lists of a project that can be any length: its facts (Status, Timeline),
+// highlight tiles and the sections of the "Read More" window. Stored as JSON.
+export type Item = {
+  id: string;
+  name: string;
+  text: string;
+  // sections only: the tab it is also listed under, besides "Summary"
+  tab?: string;
+};
+export type ListName = "facts" | "highlights" | "sections";
 
 // The headings a project starts with, and the older column each one came from.
 export const headings = [
@@ -10,12 +16,27 @@ export const headings = [
   ["problem", "Problem Statement"],
   ["solution", "Solution"],
   ["features", "Key Features"],
+  ["role", "My Role"],
   ["limitations", "Limitations"],
   ["future_work", "Future Work"],
   ["outcome", "Outcome"],
   ["extra1", "Challenges"],
   ["extra2", "What I Learned"],
 ] as const;
+
+// the tab each standard section starts under
+const tabs: Record<string, string> = {
+  tech_stack: "How it works",
+  problem: "How it works",
+  solution: "How it works",
+  features: "How it works",
+  role: "How it works",
+  limitations: "Results",
+  future_work: "Results",
+  outcome: "Results",
+  extra1: "Learnings",
+  extra2: "Learnings",
+};
 
 export const MAX_ITEMS = 30;
 
@@ -29,6 +50,7 @@ export function parseList(value: unknown): Item[] | null {
       id: String(x?.id || `item-${i}`),
       name: String(x?.name ?? ""),
       text: String(x?.text ?? ""),
+      ...(x?.tab ? { tab: String(x.tab).trim() } : {}),
     }));
   } catch {
     return null;
@@ -44,6 +66,7 @@ export function listOf(name: ListName, row: Record<string, unknown>): Item[] {
       { id: "status", name: "Status", text: "" },
       { id: "timeline", name: "Timeline", text: "" },
     ];
+  if (name === "highlights") return [];
   const old = (key: string) => String(row[key] ?? "").trim();
   return headings.map(([id, standard]) => ({
     id,
@@ -52,6 +75,7 @@ export function listOf(name: ListName, row: Record<string, unknown>): Item[] {
         ? old(`${id}_title`) || standard
         : standard,
     text: old(id),
+    ...(tabs[id] ? { tab: tabs[id] } : {}),
   }));
 }
 
@@ -61,12 +85,14 @@ export function readList(data: FormData, name: string): string {
   const ids = all("id");
   const names = all("name");
   const texts = all("text");
+  const under = all("tab");
   return JSON.stringify(
     ids.map((id, i) => ({
       id,
       name: names[i] ?? "",
       // browsers send line ends as two characters
       text: (texts[i] ?? "").replace(/\r\n/g, "\n"),
+      ...(under[i]?.trim() ? { tab: under[i].trim() } : {}),
     })),
   );
 }
