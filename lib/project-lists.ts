@@ -6,6 +6,22 @@ export type Item = {
   text: string;
   // sections only: the tab it is also listed under, besides "Summary"
   tab?: string;
+  // sections only: the highlight behind the heading; blue when not said
+  color?: string;
+};
+// the highlights to pick from in the admin
+export const highlightColours = [
+  "blue",
+  "teal",
+  "purple",
+  "pink",
+  "green",
+  "orange",
+  "none",
+] as const;
+const colourOf = (value: unknown) => {
+  const color = highlightColours.find((c) => c === value);
+  return color && color !== "blue" ? { color } : {};
 };
 export type ListName = "facts" | "highlights" | "sections";
 
@@ -51,6 +67,7 @@ export function parseList(value: unknown): Item[] | null {
       name: String(x?.name ?? ""),
       text: String(x?.text ?? ""),
       ...(x?.tab ? { tab: String(x.tab).trim() } : {}),
+      ...colourOf(x?.color),
     }));
   } catch {
     return null;
@@ -93,6 +110,7 @@ export function readList(data: FormData, name: string): string {
       // browsers send line ends as two characters
       text: (texts[i] ?? "").replace(/\r\n/g, "\n"),
       ...(under[i]?.trim() ? { tab: under[i].trim() } : {}),
+      ...colourOf(data.get(`${name}__color_${id}`)),
     })),
   );
 }
