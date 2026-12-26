@@ -1347,3 +1347,16 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* any number of rows: the facts and sections of a project */
+.cms-list {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.cms-form .cms-list fieldset {
+  display: grid;
+  gap: 8px;
+  justify-self: stretch;
+  min-width: 0;
+}

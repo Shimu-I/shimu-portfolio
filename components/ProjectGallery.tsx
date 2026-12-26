@@ -1,6 +1,13 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- local artwork */
-import { useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import type { Buttons, Project } from "@/lib/projects";
 import GitHub from "./GitHub";
 import ProjectWindow from "./ProjectWindow";
@@ -14,6 +21,8 @@ const icons: Record<string, string> = {
   vision:
     "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   software: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+  thesis:
+    "M12 4 1.5 9 12 14l10.5-5zM6 11.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22.5 9v6",
   others:
     "M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM12 12l8.5-4.8M12 12v9.5M12 12L3.5 7.2",
 };
@@ -30,6 +39,15 @@ function rest(e: PointerEvent<HTMLElement>) {
   e.currentTarget.style.setProperty("--x", "0");
   e.currentTarget.style.setProperty("--y", "0");
 }
+
+const still = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = "cubic-bezier(.2,.8,.2,1)";
+
+// the move and scale that lay a box drawn at `at` over the box `over`
+const onto = (over: DOMRect, at: DOMRect, zoom = 1) =>
+  `translate(${(over.left - at.left) / zoom}px, ${(over.top - at.top) / zoom}px) ` +
+  `scale(${over.width / at.width}, ${over.height / at.height})`;
 
 export default function ProjectGallery({
   projects,
@@ -65,8 +83,163 @@ export default function ProjectGallery({
     ? projects.filter((p) => p.filters.includes(filter))
     : projects.filter((p) => p.tab === tab);
   const chosen = matches.findIndex((p) => p.id === open);
+  const shown = chosen >= 0 ? matches[chosen].id : null;
+
+  // The cards move into a column and the chosen one grows into the window.
+  const stage = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const before = useRef(new Map<string, DOMRect>());
+  const scrolled = useRef<number | null>(null);
+  const closing = useRef(false);
+  const cards = () =>
+    Array.from(grid.current!.querySelectorAll<HTMLElement>("article"));
+  const remember = () => {
+    before.current = new Map(
+      cards().map((c) => [c.dataset.id!, c.getBoundingClientRect()]),
+    );
+  };
+  const show = (id: string) => {
+    if (id === shown) return;
+    remember();
+    setOpen(id);
+  };
+  const close = async () => {
+    const box = stage.current!.querySelector<HTMLElement>(".pw");
+    const card = cards().find((c) => c.dataset.id === shown);
+    if (!box || closing.current) return;
+    closing.current = true;
+    if (card?.offsetParent && !still())
+      await box.animate(
+        [
+          { transform: "none", opacity: 1 },
+          {
+            transformOrigin: "0 0",
+            transform: onto(
+              card.getBoundingClientRect(),
+              box.getBoundingClientRect(),
+            ),
+            opacity: 0,
+          },
+        ],
+        { duration: 320, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" },
+      ).finished;
+    closing.current = false;
+    remember();
+    setOpen(null);
+  };
+
+  // the window fills the screen under the tabs, scrolling up only if it must
+  const fit = (move: boolean) => {
+    const el = stage.current!;
+    const nav =
+      parseFloat(getComputedStyle(el).getPropertyValue("--nav-h")) || 90;
+    const tabs = el.parentElement!.querySelector<HTMLElement>(".pj-tabs")!;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    // room for it with the tabs still showing under the menu bar
+    const above = top - (tabs.getBoundingClientRect().top + window.scrollY);
+    const most = window.innerHeight - nav - above - 20;
+    const height = Math.max(
+      360,
+      Math.min(760, most, Math.max(window.innerHeight - top - 12, 560)),
+    );
+    el.style.setProperty("--stage", `${height}px`);
+    // a resize never scrolls: phones resize as their address bar hides
+    if (!move) return;
+    const narrow = window.matchMedia("(max-width: 900px)").matches;
+    const y = narrow
+      ? tabs.getBoundingClientRect().top + window.scrollY - nav - 8
+      : Math.max(scrolled.current!, top + height + 12 - window.innerHeight);
+    window.scrollTo({ top: y, behavior: "instant" });
+  };
+
+  useLayoutEffect(() => {
+    if (shown) {
+      scrolled.current ??= window.scrollY;
+      fit(true);
+    } else if (scrolled.current !== null) {
+      window.scrollTo({ top: scrolled.current, behavior: "instant" });
+      scrolled.current = null;
+    }
+    const list = grid.current!;
+    const all = cards();
+    const card = all.find((c) => c.dataset.id === shown);
+    // the column stays where it was scrolled, unless the card is out of sight
+    if (!card) list.scrollTop = 0;
+    else {
+      const at = card.offsetTop - all[0].offsetTop;
+      const past = at + card.offsetHeight - list.clientHeight;
+      if (list.scrollTop > at || list.scrollTop < past) list.scrollTop = at;
+    }
+    const from = before.current;
+    before.current = new Map();
+    if (!from.size || still()) return;
+    const zoom = parseFloat(getComputedStyle(list).zoom) || 1;
+    for (const c of all) {
+      const a = from.get(c.dataset.id!);
+      const b = c.getBoundingClientRect();
+      if (!a || !b.width || (a.left === b.left && a.top === b.top)) continue;
+      c.animate(
+        [
+          { transformOrigin: "0 0", transform: onto(a, b, zoom) },
+          { transformOrigin: "0 0", transform: "none" },
+        ],
+        { duration: 520, easing: ease },
+      );
+    }
+    const box = stage.current!.querySelector<HTMLElement>(".pw");
+    const start = shown ? from.get(shown) : undefined;
+    if (box && start)
+      box.animate(
+        [
+          {
+            transformOrigin: "0 0",
+            transform: onto(start, box.getBoundingClientRect()),
+            opacity: 0,
+          },
+          { opacity: 1, offset: 0.4 },
+          { transformOrigin: "0 0", transform: "none", opacity: 1 },
+        ],
+        { duration: 560, easing: ease },
+      );
+  }, [shown]);
+
+  // Escape or a click on empty space brings the cards back.
+  const dismiss = useRef(close);
+  useEffect(() => {
+    dismiss.current = close;
+  });
+  useEffect(() => {
+    if (!shown) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && dismiss.current();
+    const click = (e: Event) => {
+      const at = e.target as Element;
+      if (
+        at.isConnected &&
+        !at.closest(".pw, .pj-card, .pj-tabs, a, button, input, label, header")
+      )
+        dismiss.current();
+    };
+    window.addEventListener("keydown", key);
+    window.addEventListener("click", click);
+    const resize = () => fit(false);
+    window.addEventListener("resize", resize);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("click", click);
+      window.removeEventListener("resize", resize);
+    };
+  }, [shown]);
+
+  // anywhere on a card opens it, as its Read More button does
+  const press = (e: MouseEvent<HTMLElement>) => {
+    if ((e.target as Element).closest("a, button")) return;
+    e.currentTarget
+      .querySelector<HTMLButtonElement>(".pj-links button")!
+      .click();
+  };
+
   return (
-    <div className="ct-body pj">
+    <div className={shown ? "ct-body pj pj-split" : "ct-body pj"}>
       <div className="pj-tabs" role="group" aria-label="Kind of project">
         {buttons.tabs.map((t, i) => (
           <button
@@ -76,6 +249,7 @@ export default function ProjectGallery({
             onClick={() => {
               setTab(t.id);
               setFilter("");
+              setOpen(null);
             }}
             data-drag={`tabs:${i}`}
           >
@@ -114,81 +288,87 @@ export default function ProjectGallery({
           <span className="pj-fline" aria-hidden="true" />
         </div>
       )}
-      <div className="pj-grid">
-        {matches.map((p, i) => (
-          <article
-            key={p.id}
-            className={p.photo ? "pj-card pj-photo" : "pj-card"}
-            onPointerMove={lean}
-            onPointerLeave={rest}
-            data-drag={`cards:${p.id}`}
-          >
-            <div className="pj-panel" aria-hidden="true">
-              <img src={p.image} alt="" />
-              <div className="pj-fade" />
-              <svg
-                className="pj-rim"
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-              >
-                <path d="M32 0 L0 100" />
-                <path d="M100 0 L68 100" />
-              </svg>
-            </div>
-            <div className="pj-body">
-              <span className="pj-num" aria-hidden="true">
-                {number(i)}
-              </span>
-              <h2 className="pj-title">
-                {p.title}
-                <span className="pj-arrow" aria-hidden="true">
-                  ↗
+      <div className="pj-stage" ref={stage}>
+        <div className="pj-grid" ref={grid}>
+          {matches.map((p, i) => (
+            <article
+              key={p.id}
+              data-id={p.id}
+              aria-current={p.id === shown || undefined}
+              onClick={press}
+              className={p.photo ? "pj-card pj-photo" : "pj-card"}
+              onPointerMove={lean}
+              onPointerLeave={rest}
+              data-drag={`cards:${p.id}`}
+            >
+              <div className="pj-panel" aria-hidden="true">
+                <img src={p.image} alt="" />
+                <div className="pj-fade" />
+                <svg
+                  className="pj-rim"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                >
+                  <path d="M32 0 L0 100" />
+                  <path d="M100 0 L68 100" />
+                </svg>
+              </div>
+              <div className="pj-body">
+                <span className="pj-num" aria-hidden="true">
+                  {number(i)}
                 </span>
-              </h2>
-              <p className="pj-desc">{p.subtitle}</p>
-              <ul className="pj-tags">
-                {p.tags.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-              <div className="pj-links">
-                {p.code && (
-                  <a
-                    href={p.code}
-                    target="_blank"
-                    rel="noopener"
+                <h2 className="pj-title">
+                  {p.title}
+                  <span className="pj-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </h2>
+                <p className="pj-desc">{p.subtitle}</p>
+                <ul className="pj-tags">
+                  {p.tags.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+                <div className="pj-links">
+                  {p.code && (
+                    <a
+                      href={p.code}
+                      target="_blank"
+                      rel="noopener"
+                      data-track="project"
+                      data-label={p.title}
+                    >
+                      <GitHub />
+                      View Code
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => show(p.id)}
                     data-track="project"
                     data-label={p.title}
                   >
-                    <GitHub />
-                    View Code
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setOpen(p.id)}
-                  data-track="project"
-                  data-label={p.title}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M7 4.5v15l12-7.5z" strokeLinejoin="round" />
-                  </svg>
-                  Read More
-                </button>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M7 4.5v15l12-7.5z" strokeLinejoin="round" />
+                    </svg>
+                    Read More
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          ))}
+        </div>
+        {chosen >= 0 && (
+          <ProjectWindow
+            key={matches[chosen].id}
+            project={matches[chosen]}
+            number={number(chosen)}
+            onClose={close}
+            section={reading?.id === open ? reading?.section : undefined}
+          />
+        )}
       </div>
       {matches.length === 0 && <p className="ct-empty">Nothing here yet.</p>}
-      {chosen >= 0 && (
-        <ProjectWindow
-          project={matches[chosen]}
-          number={number(chosen)}
-          onClose={() => setOpen(null)}
-          section={reading?.id === open ? reading?.section : undefined}
-        />
-      )}
     </div>
   );
 }

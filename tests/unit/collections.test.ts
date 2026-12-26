@@ -8,7 +8,15 @@ test("refuses unsafe links and missing titles", () => {
   expect(check("projects", { ...base, title: " " }).error).toBeTruthy();
   expect(
     check("projects", { ...base, url: "https://example.com" }).row,
-  ).toMatchObject({ title: "A", summary: "", image: null });
+  ).toMatchObject({ title: "A", sections: null, image: null });
+});
+
+test("a project keeps at least one section, each with a heading", () => {
+  const save = (sections: string) =>
+    check("projects", { title: "A", category: "software", sections });
+  expect(save("[]").error).toContain("at least one section");
+  expect(save('[{"id":"x","name":" ","text":""}]').error).toContain("heading");
+  expect(save('[{"id":"x","name":"Demo","text":""}]').row).toBeTruthy();
 });
 
 test("reads the file type from its contents", () => {

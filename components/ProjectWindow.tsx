@@ -1,11 +1,64 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- local artwork */
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { blocks, type Project } from "@/lib/projects";
+import { blocks, type Project, type Section } from "@/lib/projects";
+import { sampleFacts, sampleText, sampleTiles } from "@/lib/sample-project";
 import GitHub from "./GitHub";
 
-// The "Read More" window: a contents menu beside the project's sections.
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+const Sample = () => <small className="pw-sample">Sample</small>;
+
+// the colours of the "Frontend: ..." rows, in turn
+const colours = 5;
+
+function Card({ id, name, text, title }: Section & { title: string }) {
+  // an empty section shows dummy text for now
+  const shown = text || sampleText(title, id);
+  const lines = blocks(shown);
+  return (
+    <section data-column={id}>
+      <h3>{name}</h3>
+      {!text && shown && <Sample />}
+      {!shown && <p className="pw-soon">Coming soon.</p>}
+      {lines.map((b, i) => {
+        if ("items" in b)
+          return (
+            <ul key={i}>
+              {b.items.map((item, j) => (
+                <li key={j}>{item}</li>
+              ))}
+            </ul>
+          );
+        const row =
+          id === "tech_stack" && /^([^:]{2,24}):\s*(.+)$/.exec(b.text);
+        return row ? (
+          <p key={i} className="pw-row" data-colour={i % colours}>
+            <b>{row[1]}</b>
+            <span>{row[2]}</span>
+          </p>
+        ) : (
+          <p key={i}>{b.text}</p>
+        );
+      })}
+    </section>
+  );
+}
+
+// The "Read More" window, beside the cards: the project at the top, then its sections as tabs.
 export default function ProjectWindow({
   project,
   number,
@@ -19,103 +72,78 @@ export default function ProjectWindow({
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
-  const { title, label, code, more, tags, image, sections } = project;
-  const shade = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState("");
+  const { title, label, code, more, image, sections } = project;
+  // while a section is typed in the admin, it is the one brought into view
+  const typing = section === undefined ? undefined : sections[section];
 
-  // Escape closes it, and the page behind stays still.
-  const close = useRef(onClose);
   useEffect(() => {
-    close.current = onClose;
-  });
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && close.current();
-    const page = document.documentElement;
-    // Back to the top of the page, so the menu bar, the heading and the tabs
-    // stay clear above the window. The place is restored on closing.
-    const was = window.scrollY;
-    window.scrollTo({ top: 0, behavior: "instant" });
-    const place = () => {
-      const box = shade.current!;
-      const tabs = document.querySelector(".pj-tabs");
-      const top = box.getBoundingClientRect().top;
-      const below = tabs ? tabs.getBoundingClientRect().bottom + 12 - top : 0;
-      // a short screen keeps enough room for the window
-      const most = window.innerHeight - top - 520;
-      box.style.setProperty(
-        "--pw-head",
-        `${Math.max(12, Math.min(below, most))}px`,
-      );
-    };
-    place();
-    page.style.overflow = "hidden";
-    window.addEventListener("keydown", key);
-    window.addEventListener("resize", place);
     // not while typing in the editor beside a preview
-    if (window.parent === window) dialog.current!.focus();
-    return () => {
-      page.style.overflow = "";
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("resize", place);
-      before?.focus({ preventScroll: true });
-      window.scrollTo({ top: was, behavior: "instant" });
-    };
+    if (window.parent === window)
+      dialog.current!.focus({ preventScroll: true });
   }, []);
-
-  const parts = () => Array.from(body.current!.querySelectorAll("section"));
-  // Marks the section being read; at the very end that is the last one.
-  const follow = () => {
-    const box = body.current!;
-    const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
-    const line = box.getBoundingClientRect().top + 60;
-    const all = parts();
-    setCurrent(
-      end
-        ? all.length - 1
-        : Math.max(
-            0,
-            all.filter((s) => s.getBoundingClientRect().top <= line).length - 1,
-          ),
-    );
-  };
 
   useEffect(() => {
     if (section === undefined) return;
-    const box = body.current!;
-    const part = box.querySelectorAll("section")[section];
-    if (part) box.scrollTop = part.offsetTop - box.offsetTop;
+    dialog
+      .current!.querySelectorAll("section")
+      [section]?.scrollIntoView({ block: "nearest" });
   }, [section]);
 
   const github = /(^|\/\/|\.)github\.com\//.test(code);
-  return createPortal(
+  // the last word of the title is blue, as in the page headings
+  const cut = title.lastIndexOf(" ") + 1;
+  const facts = project.facts
+    .map((f) => {
+      const sample = sampleFacts[f.id] ?? "";
+      return { ...f, value: f.text || sample, sample: !f.text && !!sample };
+    })
+    .filter((f) => f.value);
+  const tiles = project.highlights.length
+    ? project.highlights.map((h) => [h.name, h.text])
+    : (sampleTiles[title] ?? []);
+  const tabs = [...new Set(sections.flatMap((s) => s.tab ?? []))];
+  // the Summary tab, "", lists everything
+  const at = typing || !tabs.includes(tab) ? "" : tab;
+  // tags listed for an empty Tech Stack are drawn grouped, where we can
+  const asTags = project.tags.map((t) => `- ${t}`).join("\n");
+  const shown = sections
+    .filter((s) => !at || s.tab === at)
+    .map((s) =>
+      s.id === "tech_stack" && s.text === asTags
+        ? { ...s, text: sampleText(title, s.id) || s.text }
+        : s,
+    );
+  return (
     <div
-      ref={shade}
-      className="pw-shade"
-      // A click on the dimmed page around the window closes it.
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      ref={dialog}
+      className={project.wholeScroll ? "pw" : "pw pw-inner"}
+      role="dialog"
+      aria-labelledby="pw-title"
+      tabIndex={-1}
     >
-      <div
-        ref={dialog}
-        className="pw"
-        role="dialog"
-        aria-labelledby="pw-title"
-        tabIndex={-1}
+      <button
+        type="button"
+        className="pw-close"
+        aria-label="Close"
+        onClick={onClose}
       >
+        <Icon d="M5 5l14 14M19 5L5 19" />
+      </button>
+      <div className="pw-scroll">
         <header className="pw-head">
-          <span className="pw-num" aria-hidden="true">
-            {number}
-          </span>
-          <div className="pw-name">
-            <p>{label}</p>
-            <h2 id="pw-title">{title}</h2>
-            <ul>
-              {tags.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
+          <div className={project.photo ? "pw-art" : "pw-art pw-drawn"}>
+            <img src={image} alt="" />
           </div>
+          <p className="pw-kind">
+            <b aria-hidden="true">{number}</b>
+            {label}
+          </p>
+          <h2 id="pw-title">
+            {title.slice(0, cut)}
+            {cut ? <em>{title.slice(cut)}</em> : title}
+          </h2>
+          <p className="pw-sub">{project.subtitle}</p>
           <div className="pw-actions">
             {code && (
               <a
@@ -127,7 +155,7 @@ export default function ProjectWindow({
                 data-label={title}
               >
                 {github && <GitHub />}
-                {github ? "View on GitHub" : "View Code"}
+                {project.codeText || (github ? "View on GitHub" : "View Code")}
               </a>
             )}
             {more && (
@@ -138,60 +166,51 @@ export default function ProjectWindow({
                 data-track="project"
                 data-label={title}
               >
-                Learn More
+                {project.moreText || "Learn More"}
               </a>
             )}
+            <ul>
+              {facts.map((f) => (
+                <li key={f.id} data-fact={f.id} title={f.name}>
+                  <span className="pw-hidden">{f.name}: </span>
+                  {f.value}
+                  {f.sample && <Sample />}
+                </li>
+              ))}
+            </ul>
           </div>
-          <button
-            type="button"
-            className="pw-close"
-            aria-label="Close"
-            onClick={onClose}
-          >
-            ✕
-          </button>
         </header>
-        <nav className="pw-menu" aria-label="Contents">
-          <p>Contents</p>
-          {sections.map((s, i) => (
+        {tiles.length > 0 && (
+          <ul className="pw-tiles">
+            {tiles.map(([value, text], i) => (
+              <li key={i}>
+                <b>{value}</b>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="pw-tabs" role="group" aria-label="Contents">
+          {["", ...tabs].map((t) => (
             <button
-              key={s.name}
+              key={t}
               type="button"
-              aria-current={i === current || undefined}
-              onClick={() => {
-                setCurrent(i);
-                parts()[i].scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                });
-              }}
+              aria-pressed={t === at}
+              onClick={() => setTab(t)}
             >
-              {s.name}
+              {t || "Summary"}
             </button>
           ))}
-        </nav>
-        <div className="pw-body" ref={body} onScroll={follow}>
-          {sections.map((s, n) => (
-            <section key={s.name}>
-              {n === 0 && <img className="pw-photo" src={image} alt="" />}
-              <h3>{s.name}</h3>
-              {!s.text && <p className="pw-soon">Coming soon.</p>}
-              {blocks(s.text).map((b, i) =>
-                "items" in b ? (
-                  <ul key={i}>
-                    {b.items.map((item, j) => (
-                      <li key={j}>{item}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p key={i}>{b.text}</p>
-                ),
-              )}
-            </section>
-          ))}
+        </div>
+        {/* a new one for each tab, so it starts at the top */}
+        <div className="pw-body" key={at} tabIndex={0}>
+          <div className="pw-cols">
+            {shown.map((s) => (
+              <Card key={s.id} {...s} title={title} />
+            ))}
+          </div>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }

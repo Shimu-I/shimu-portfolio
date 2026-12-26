@@ -1,4 +1,5 @@
 import { commas } from "./home";
+import { headings, listOf, type Item } from "./project-lists";
 
 // The tab and filter buttons over the projects. Edited at /admin/buttons.
 export type Button = { id: string; name: string };
@@ -61,22 +62,10 @@ export function cleanButtons(input: unknown): {
   return { value: { tabs, open, filters: clean(from.filters, 12) }, error };
 }
 
-// The headings of the "Read More" window, and the column each one reads.
-export const headings = [
-  ["summary", "Overview"],
-  ["tech_stack", "Tech Stack"],
-  ["problem", "Problem Statement"],
-  ["solution", "Solution"],
-  ["features", "Key Features"],
-  ["limitations", "Limitations"],
-  ["future_work", "Future Work"],
-  ["outcome", "Outcome"],
-  // two more, whose headings can be changed for each project
-  ["extra1", "Challenges"],
-  ["extra2", "What I Learned"],
-] as const;
+export type Section = Item;
 
-export type Section = { column: string; name: string; text: string };
+export const SCROLL_UNDER = "Scroll under the tabs";
+export const WHOLE_SCROLL = "Scroll the whole window";
 export type Project = {
   id: string;
   tab: string;
@@ -90,6 +79,15 @@ export type Project = {
   photo: boolean;
   code: string;
   more: string;
+  // the words on the two links; empty for the usual ones
+  codeText: string;
+  moreText: string;
+  // long section text scrolls the whole window, not just the part under the tabs
+  wholeScroll: boolean;
+  // shown at the top of the window, such as Status and Timeline
+  facts: Item[];
+  // the tiles under the banner
+  highlights: Item[];
   sections: Section[];
 };
 
@@ -104,6 +102,13 @@ export type ProjectRow = {
   subtitle?: string | null;
   label?: string | null;
   demo_url?: string | null;
+  code_text?: string | null;
+  more_text?: string | null;
+  text_scroll?: string | null;
+  // JSON lists, see project-lists.ts
+  facts?: string | null;
+  sections?: string | null;
+  highlights?: string | null;
   extra1_title?: string | null;
   extra2_title?: string | null;
   tags?: string | null;
@@ -122,28 +127,30 @@ export function fromRow(row: ProjectRow, buttons = defaultButtons): Project {
     buttons.tabs.find((t) => t.id === row.category) ?? buttons.tabs[0];
   const kind = fallbackLabel[tab] ?? name;
   const tags = commas(row.tags ?? "");
-  const sections = headings.map(([column, standard]) => {
-    let text = (row[column] ?? "").trim();
-    if (column === "tech_stack" && !text)
-      text = tags.map((t) => `- ${t}`).join("\n");
-    const name =
-      column === "extra1" || column === "extra2"
-        ? row[`${column}_title`]?.trim() || standard
-        : standard;
-    return { column, name, text };
-  });
+  const sections = listOf("sections", row).map((s, i) => ({
+    ...s,
+    name: s.name.trim() || `Section ${i + 1}`,
+    text:
+      s.text.trim() ||
+      (s.id === "tech_stack" ? tags.map((t) => `- ${t}`).join("\n") : ""),
+  }));
   return {
     id: row.id,
     tab,
     filters: commas(row.filters ?? ""),
     title: row.title,
     label: row.label || kind,
-    subtitle: row.subtitle || row.summary || kind,
+    subtitle: row.subtitle || sections[0]?.text || kind,
     tags,
     image: row.image || "/projects/analyst.svg",
     photo: !!row.image && !row.image.startsWith("/projects/"),
     code: row.url ?? "",
     more: row.demo_url ?? "",
+    codeText: row.code_text?.trim() ?? "",
+    moreText: row.more_text?.trim() ?? "",
+    wholeScroll: row.text_scroll === WHOLE_SCROLL,
+    facts: listOf("facts", row),
+    highlights: listOf("highlights", row),
     sections,
   };
 }

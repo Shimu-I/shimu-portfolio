@@ -23,8 +23,8 @@ test("turns a row into a card and its Read More window", () => {
   expect(card.tags).toEqual(["x", "y"]);
   expect(card.subtitle).toBe("About it");
   expect(card.photo).toBe(false);
-  // all ten sections are there, and the tags stand in for the tech stack
-  expect(card.sections).toHaveLength(10);
+  // all eleven sections are there, and the tags stand in for the tech stack
+  expect(card.sections).toHaveLength(11);
   expect(card.sections.find((s) => s.name === "Tech Stack")?.text).toBe(
     "- x\n- y",
   );

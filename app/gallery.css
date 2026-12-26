@@ -731,325 +731,523 @@
   font-size: 13px;
 }
 /* The "Read More" window of a project. */
-.pw-shade {
-  position: fixed;
-  /* under the menu bar; --pw-head also keeps the heading and tabs clear */
-  inset: var(--nav-h) 0 0;
-  z-index: 180;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  place-items: start center;
-  padding: var(--pw-head, 12px) 12px 12px;
+/* A project is open: the cards are a column, the window sits beside them,
+   both under the tabs. */
+.pj-card {
+  cursor: pointer;
 }
-/* a light blur over what is behind the window, fading in from the top */
-.pw-shade::before {
-  content: "";
-  position: absolute;
-  inset: max(0px, calc(var(--pw-head, 40px) - 40px)) 0 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--bg) 25%, transparent);
-  backdrop-filter: blur(3px);
-  mask-image: linear-gradient(transparent, #000 40px);
+.pj-split .pj-filters {
+  display: none;
+}
+.pj-split .pj-tabs {
+  margin-bottom: 0;
+}
+.pj-split .pj-stage {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  grid-template-rows: var(--stage, 560px);
+  gap: 18px;
+}
+/* the same card, drawn smaller */
+.pj-split .pj-grid {
+  zoom: 0.62;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pj-accent) transparent;
+}
+.pj-split .pj-card {
+  flex: none;
+  border-radius: 10px;
+}
+.pj-split .pj-card[aria-current] {
+  outline: 2px solid var(--pj-accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--pj-accent) 12%, transparent);
 }
 .pw {
-  --pw-blue: #2f6bff;
-  --pw-line: color-mix(in srgb, var(--pw-blue) 35%, transparent);
-  display: grid;
-  grid-template: auto minmax(0, 1fr) / 205px minmax(0, 1fr);
-  width: min(1040px, 100%);
-  height: min(720px, 100%);
-  border: 1px solid var(--pw-line);
-  border-radius: 18px;
-  background:
-    radial-gradient(
-      70% 55% at 50% 0%,
-      rgba(15, 82, 186, 0.28),
-      transparent 70%
-    ),
-    var(--bg);
+  --pw-blue: #5b8cff;
+  --pw-soft: #8fb0ff;
+  --pw-line: rgba(140, 170, 255, 0.22);
+  --pw-card: rgba(47, 107, 255, 0.11);
+  --pw-back: #04091e;
+  --pw-mute: #a9b8e6;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  /* glass: a light see-through rim with a shine along the top */
+  padding: 5px;
+  border: 1px solid rgba(190, 212, 255, 0.34);
+  border-radius: 10px;
+  background: linear-gradient(
+    150deg,
+    rgba(200, 220, 255, 0.26),
+    rgba(140, 170, 255, 0.07) 40%,
+    rgba(160, 140, 255, 0.18)
+  );
+  backdrop-filter: blur(18px) saturate(150%);
   color: var(--text);
   font-family: var(--font-body);
-  overflow: hidden;
-  box-shadow: 0 12px 44px rgba(47, 107, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 28px 70px rgba(0, 0, 0, 0.5),
+    0 0 60px rgba(47, 107, 255, 0.25);
+}
+[data-theme="light"] .pw {
+  --pw-blue: #2f6bff;
+  --pw-soft: #1d4ed8;
+  --pw-line: rgba(47, 90, 220, 0.22);
+  --pw-card: rgba(47, 107, 255, 0.08);
+  --pw-back: #f4f8ff;
+  --pw-mute: #45557f;
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 28px 70px rgba(30, 60, 140, 0.25),
+    0 0 0 1px rgba(47, 107, 255, 0.2);
 }
 .pw:focus {
   outline: none;
 }
-.pw-head {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px 10px 18px;
-  border-bottom: 1px solid var(--pw-line);
-}
-/* the outlined number of the project cards */
-.pw-num {
-  flex: none;
-  font: italic 400 28px/1 var(--font-head);
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--text) 45%, transparent);
-}
-.pw-name {
-  flex: 1;
-  min-width: 0;
-}
-.pw-name p {
-  color: var(--pw-blue);
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-:root .pw .pw-name h2 {
+.pw ul {
   margin: 0;
-  color: var(--text);
-  font: 400 1.05rem/1.25 var(--font-head);
-}
-.pw-name ul {
-  display: flex;
-  flex-wrap: wrap;
-  max-height: 20px;
-  overflow: hidden;
-  gap: 6px;
-  margin-top: 4px;
   padding: 0;
   list-style: none;
 }
-.pw-name li {
-  padding: 1px 8px;
+.pw-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--pw-line);
-  border-radius: 5px;
-  font-size: 0.6rem;
-  line-height: 16px;
+  border-radius: var(--radius-btn);
+  background: color-mix(in srgb, var(--pw-back) 80%, transparent);
+  color: inherit;
+  cursor: pointer;
 }
-.pw-actions {
+.pw-close svg {
+  width: 16px;
+  height: 16px;
+}
+.pw-close:hover {
+  border-color: var(--pw-soft);
+}
+.pw-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 6px;
+  background: var(--pw-back);
+}
+.pw-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 22px 36px 20px;
+  border-bottom: 1px solid var(--pw-line);
+  background:
+    radial-gradient(
+      40% 90% at 8% 0%,
+      rgba(124, 92, 255, 0.26),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 120% at 80% 40%,
+      rgba(47, 107, 255, 0.34),
+      transparent 65%
+    );
+}
+.pw-head > :not(.pw-art) {
+  max-width: 54%;
+}
+/* the project's picture fills the right half, fading into the words */
+.pw-art {
+  position: absolute;
+  inset: 0 0 0 50%;
+  z-index: -1;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+.pw-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the drawn artwork is tall: keep the whole drawing in view */
+.pw-drawn {
+  mask-image: none;
+}
+.pw-drawn img {
+  position: absolute;
+  top: calc(50% - 165px);
+  left: calc(50% - 198px);
+  width: 330px;
+  height: 385px;
+  mask-image: radial-gradient(
+    closest-side at 60% 43%,
+    #000 55%,
+    transparent 100%
+  );
+}
+.pw-kind {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--pw-soft);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.pw-kind b {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 38px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #2f6bff, #6a4dff);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+}
+:root .pw .pw-head h2 {
+  margin: 8px 0 4px;
+  color: var(--text);
+  font: 400 40px/1.12 var(--font-head);
+}
+.pw-head h2 em {
+  background: linear-gradient(95deg, #5b8cff, #46cdf5);
+  background-clip: text;
+  color: transparent;
+  font-style: normal;
+}
+/* the light theme's own word colour is too dark for the banner */
+[data-theme="light"] .pw .pw-head {
+  --grad-em: linear-gradient(95deg, #7aa2ff, #46cdf5);
+}
+/* the banner stays night-blue in the light theme, so the artwork glows */
+[data-theme="light"] .pw .pw-head {
+  --text: #f2f6ff;
+  --pw-mute: #b9c6ee;
+  --pw-soft: #9db7ff;
+  --pw-line: rgba(140, 170, 255, 0.28);
+  --pw-back: #06103a;
+  background-color: #06103a;
+  color: var(--text);
+}
+.pw-sub {
+  color: var(--pw-mute);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.pw-actions,
+.pw-actions ul {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 }
-.pw-actions a {
+.pw-actions {
+  margin-top: 16px;
+}
+.pw-actions a,
+.pw-actions li {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 34px;
+  min-height: 38px;
   padding: 0 14px;
   border: 1px solid var(--pw-line);
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
+  background: color-mix(in srgb, var(--pw-back) 70%, transparent);
   color: var(--text);
-  font-size: 0.7rem;
+  font-size: 13.5px;
+}
+.pw-actions a {
   font-weight: 600;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
 }
 .pw-actions a:hover {
-  border-color: var(--pw-blue);
+  border-color: var(--pw-soft);
 }
 .pw-actions a.pw-main {
-  border-color: rgba(255, 255, 255, 0.3);
-  background: #24292f;
+  border-color: transparent;
+  background: linear-gradient(100deg, #2f6bff, #6a4dff);
   color: #fff;
-}
-.pw-actions a.pw-main:hover {
-  border-color: #fff;
-  background: #32383f;
+  box-shadow: 0 8px 22px rgba(63, 93, 255, 0.4);
 }
 .pw-actions svg {
   width: 17px;
   height: 17px;
 }
-.pw-close {
-  flex: none;
-  align-self: flex-start;
-  width: 32px;
-  height: 32px;
+.pw-actions [data-fact="status"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c985;
+  box-shadow: 0 0 9px #22c985;
+}
+.pw-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pw .pw-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  padding: 12px 36px 0;
+}
+.pw-tiles li {
+  padding: 8px 14px 8px 16px;
   border: 1px solid var(--pw-line);
-  border-radius: var(--radius-btn);
+  border-left: 3px solid var(--pw-blue);
+  border-radius: 7px;
+  background: var(--pw-card);
+}
+.pw-tiles b {
+  display: block;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.pw-tiles span {
+  display: block;
+  color: var(--pw-mute);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.pw-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 26px;
+  overflow-x: auto;
+  padding: 10px 36px 0;
+  border-bottom: 1px solid var(--pw-line);
+  background: var(--pw-back);
+  scrollbar-width: none;
+}
+.pw-tabs button {
+  flex: none;
+  padding: 0 0 9px;
+  border: 0;
   background: none;
-  color: inherit;
+  color: var(--pw-mute);
+  font: 500 14px var(--font-body);
   cursor: pointer;
 }
-.pw-close:hover {
-  border-color: var(--pw-blue);
+.pw-tabs button[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: inset 0 -2px var(--pw-blue);
 }
-.pw-menu {
-  /* The site styles every nav as its fixed top bar. */
+/* the sections flow down three columns, or fewer when there is less room */
+.pw-body {
+  padding: 14px 36px 6px;
+}
+.pw-cols {
+  columns: 3 200px;
+  column-gap: 28px;
+}
+/* not the site's page sections: no box and no space around them */
+.pw-body section {
   position: static;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 2px;
-  height: auto;
-  margin: 0;
-  padding: 14px 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  break-inside: avoid;
+  min-height: 0;
+  margin: 0 0 14px;
+  padding: 0;
   border: 0;
-  border-right: 1px solid var(--pw-line);
-  border-radius: 0;
   background: none;
-  box-shadow: none;
-  backdrop-filter: none;
-  overflow-y: auto;
 }
-.pw-menu p {
-  padding-inline: 10px;
-  margin-bottom: 4px;
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pw-blue);
+.pw-body section > :is(p, ul) {
+  flex-basis: 100%;
 }
-/* numbered, with a line between, so each section stands on its own */
-.pw-menu {
-  counter-reset: part;
-}
-.pw-menu button {
-  counter-increment: part;
-  flex: none;
+:root .pw .pw-body h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 6px;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  border-radius: 0;
-  background: none;
-  color: var(--text);
-  font: 500 0.66rem/1.3 var(--font-body);
-  text-align: left;
-  cursor: pointer;
+  margin: 0 0 4px;
+  color: var(--pw-soft);
+  font: 700 14.5px/1.35 var(--font-body);
 }
-.pw-menu button::before {
-  content: counter(part);
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--pw-blue) 22%, transparent);
-  font-size: 0.54rem;
-  font-weight: 700;
-}
-.pw-menu button:hover {
-  background: color-mix(in srgb, var(--pw-blue) 12%, transparent);
-}
-.pw-menu button[aria-current] {
-  border-radius: 7px;
-  border-bottom-color: transparent;
-  background: rgba(37, 90, 220, 0.4);
-  font-weight: 700;
-}
-.pw-menu button[aria-current]::before {
-  background: var(--pw-blue);
-  color: #fff;
-}
-.pw-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px 14px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-/* each section is a card like those on the Home page */
-.pw-body section {
-  flex: none;
-  padding: 12px 16px;
-  border: 1px solid var(--pw-line);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--pw-blue) 7%, transparent);
-}
-/* the project's picture, beside the overview */
-.pw-body section:first-child {
-  display: flow-root;
-}
-.pw-photo {
-  float: right;
-  width: min(44%, 260px);
-  max-height: 190px;
-  margin: 0 0 8px 18px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-:root .pw .pw-body h3 {
-  margin-bottom: 4px;
-  color: var(--text);
-  font: 700 0.76rem/1.35 var(--font-body);
+.pw-body h3::before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(#46cdf5, var(--pw-blue));
 }
 .pw-body p,
 .pw-body li {
-  max-width: 80ch;
-  font-size: 0.68rem;
-  line-height: 1.65;
+  font-size: 13.5px;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 .pw-body p + p {
-  margin-top: 10px;
-}
-.pw-body ul {
-  list-style: none;
-  padding: 0;
+  margin-top: 6px;
 }
 .pw-body li {
   position: relative;
-  padding-left: 18px;
+  padding-left: 20px;
 }
 .pw-body li::before {
-  content: "";
+  content: "✓";
   position: absolute;
   left: 0;
-  top: 0.7em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--pw-blue);
+  color: var(--pw-soft);
+  font-weight: 700;
+}
+/* "Frontend: React" and the like, each name in its own colour */
+.pw-body .pw-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+.pw-row b {
+  color: var(--c, #2ec5e6);
+}
+.pw-row[data-colour="1"] {
+  --c: #6f93ff;
+}
+.pw-row[data-colour="2"] {
+  --c: #a87bff;
+}
+.pw-row[data-colour="3"] {
+  --c: #2fc98a;
+}
+.pw-row[data-colour="4"] {
+  --c: #e79a2f;
+}
+[data-theme="light"] .pw-row b {
+  filter: brightness(0.68);
 }
 .pw-soon {
-  opacity: 0.55;
+  opacity: 0.65;
+}
+.pw-sample {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--pw-line);
+  border-radius: 4px;
+  color: var(--pw-mute);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.pw-body .pw-sample {
+  margin-bottom: 4px;
+}
+/* the words under the tabs scroll by themselves; banner and tabs stay */
+.pw-inner .pw-scroll {
+  display: flex;
+  flex-direction: column;
+}
+.pw-inner .pw-scroll > * {
+  flex: none;
+}
+.pw-inner .pw-body {
+  flex: 1;
+  min-height: 150px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pw-blue) transparent;
+}
+/* a short banner leaves room for the words */
+.pw-head {
+  padding-block: 12px;
+}
+.pw-drawn img {
+  top: calc(50% - 135px);
+  left: calc(50% - 162px);
+  width: 270px;
+  height: 315px;
+}
+:root .pw .pw-head h2 {
+  margin: 4px 0 0;
+  font-size: 30px;
+}
+.pw-kind b {
+  height: 30px;
+  font-size: 16px;
+}
+.pw-actions {
+  margin-top: 8px;
+}
+.pw-actions a,
+.pw-actions li {
+  min-height: 32px;
+}
+.pw .pw-tiles {
+  padding-top: 8px;
+}
+.pw-tiles li {
+  padding-block: 4px;
+}
+.pw-tiles b {
+  font-size: 16px;
+}
+/* no room for two columns: the window takes the place of the cards */
+@media (max-width: 900px) {
+  .pj-split .pj-stage {
+    display: block;
+  }
+  .pj-split .pj-grid {
+    display: none;
+  }
+  /* too short for a second scroller: the page scrolls */
+  .pw-inner .pw-scroll {
+    display: block;
+  }
+  .pw-inner .pw-body {
+    overflow: visible;
+  }
 }
 @media (max-width: 720px) {
-  .pw {
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
-    height: 100%;
-  }
   .pw-head {
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px;
+    padding: 16px 16px 14px;
   }
-  .pw-num {
-    display: none;
+  .pw-head > :not(.pw-art) {
+    max-width: none;
   }
-  .pw-actions {
-    order: 1;
-    width: 100%;
-  }
-  .pw-menu {
-    flex-direction: row;
-    padding: 8px;
-    border-right: 0;
-    border-bottom: 1px solid var(--pw-line);
-    overflow-x: auto;
-  }
-  .pw-menu p {
-    display: none;
-  }
-  .pw-menu button {
-    white-space: nowrap;
-    border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-    border-radius: 7px;
-  }
-  .pw-photo {
-    float: none;
-    display: block;
-    width: 100%;
-    max-height: 120px;
+  .pw-art {
+    position: relative;
+    inset: auto;
+    height: 150px;
     margin: 0 0 12px;
+    border-radius: 7px;
+    mask-image: none;
+  }
+  :root .pw .pw-head h2 {
+    font-size: 30px;
+  }
+  .pw .pw-tiles {
+    grid-template-columns: 1fr 1fr;
+    padding-inline: 16px;
+  }
+  .pw-tabs {
+    gap: 20px;
+    padding-inline: 16px;
   }
   .pw-body {
-    padding: 12px 12px 24px;
+    padding-inline: 16px;
   }
 }
