@@ -1,8 +1,18 @@
 // What can be edited in /admin, and what each form asks for.
+import { listOf, MAX_ITEMS, parseList, type ListName } from "./project-lists";
 export type Field = {
   name: string;
   label: string;
-  kind: "text" | "long" | "link" | "choice" | "checks" | "picture" | "document";
+  kind:
+    | "text"
+    | "long"
+    | "link"
+    | "choice"
+    | "checks"
+    | "picture"
+    | "document"
+    // any number of rows, each with a heading and its words
+    | "list";
   // choices that are edited in the admin: the project buttons
   from?: "tabs" | "filters";
   required?: boolean;
@@ -60,37 +70,29 @@ export const collections = {
         kind: "link",
       },
       {
-        name: "summary",
-        label: "Overview",
-        kind: "long",
-        hint: "A section left empty says Coming soon. Start a line with - for a bullet point.",
-      },
-      {
-        name: "tech_stack",
-        label: "Tech Stack",
-        kind: "long",
-        hint: "Left empty, the tags are listed",
-      },
-      { name: "problem", label: "Problem Statement", kind: "long" },
-      { name: "solution", label: "Solution", kind: "long" },
-      { name: "features", label: "Key Features", kind: "long" },
-      { name: "limitations", label: "Limitations", kind: "long" },
-      { name: "future_work", label: "Future Work", kind: "long" },
-      { name: "outcome", label: "Outcome", kind: "long" },
-      {
-        name: "extra1_title",
-        label: "Heading of section 9",
+        name: "code_text",
+        label: "Words on the code button in the Read More window",
         kind: "text",
-        hint: "Left empty: Challenges",
+        hint: "Left empty: View on GitHub",
       },
-      { name: "extra1", label: "Section 9 text", kind: "long" },
       {
-        name: "extra2_title",
-        label: "Heading of section 10",
+        name: "more_text",
+        label: "Words on the second button in the Read More window",
         kind: "text",
-        hint: "Left empty: What I Learned",
+        hint: "Left empty: Learn More",
       },
-      { name: "extra2", label: "Section 10 text", kind: "long" },
+      {
+        name: "facts",
+        label: "Facts under the title in the Read More window",
+        kind: "list",
+        hint: "Such as Status and Timeline. A fact left empty shows a sample; remove it to hide it.",
+      },
+      {
+        name: "sections",
+        label: "Sections of the Read More window",
+        kind: "list",
+        hint: "Add, remove, rename and reorder them. Start a line with - for a bullet point. A section left empty shows sample text.",
+      },
     ],
   },
   certificates: {
@@ -143,7 +145,12 @@ export const toValues = (
   row: Record<string, unknown>,
 ): Values =>
   Object.fromEntries(
-    collections[key].fields.map((f) => [f.name, String(row[f.name] ?? "")]),
+    (collections[key].fields as Field[]).map((f) => [
+      f.name,
+      f.kind === "list"
+        ? JSON.stringify(listOf(f.name as ListName, row))
+        : String(row[f.name] ?? ""),
+    ]),
   );
 
 // Returns what to store, or a message about what is wrong.
@@ -156,6 +163,18 @@ export function check(
     const value = (values[field.name] ?? "").trim();
     const error = (what: string) => ({ error: `${field.label} ${what}.` });
     if (field.required && !value) return error("is needed");
+    if (field.kind === "list" && value) {
+      const list = parseList(value) ?? [];
+      if (field.name === "sections" && !list.length)
+        return error("need at least one section");
+      if (list.length > MAX_ITEMS) return error("have too many rows");
+      if (list.some((x) => !x.name.trim()))
+        return error("have a row without a heading");
+      if (list.some((x) => x.name.length > 60 || x.text.length > 5000))
+        return error("have a row that is too long");
+      row[field.name] = JSON.stringify(list);
+      continue;
+    }
     if (value.length > (field.kind === "long" ? 5000 : 500))
       return error("is too long");
     if (value && field.options && !field.options.includes(value))

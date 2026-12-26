@@ -14,6 +14,8 @@ const icons: Record<string, string> = {
   vision:
     "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   software: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+  thesis:
+    "M12 4 1.5 9 12 14l10.5-5zM6 11.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22.5 9v6",
   others:
     "M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM12 12l8.5-4.8M12 12v9.5M12 12L3.5 7.2",
 };
@@ -185,6 +187,7 @@ export default function ProjectGallery({
         <ProjectWindow
           project={matches[chosen]}
           number={number(chosen)}
+          icon={icons[matches[chosen].tab] ?? icons.others}
           onClose={() => setOpen(null)}
           section={reading?.id === open ? reading?.section : undefined}
         />

@@ -8,7 +8,9 @@ import {
   type Values,
 } from "@/lib/collections";
 import type { Buttons } from "@/lib/projects";
+import { readList } from "@/lib/project-lists";
 import { save } from "../actions";
+import ListField from "./ListField";
 import LivePreview from "../../LivePreview";
 import { useLive } from "../../useLive";
 import ViewSwitch from "../../ViewSwitch";
@@ -47,7 +49,11 @@ export default function EditForm({
           f.kind === "picture" && file instanceof File && file.size > 0;
         return [
           f.name,
-          local ? URL.createObjectURL(file) : data.getAll(f.name).join(","),
+          f.kind === "list"
+            ? readList(data, f.name)
+            : local
+              ? URL.createObjectURL(file)
+              : data.getAll(f.name).join(","),
         ];
       }),
     );
@@ -69,6 +75,8 @@ export default function EditForm({
       defaultValue: value,
       required: field.required,
     };
+    if (field.kind === "list")
+      return <ListField name={field.name} value={value} />;
     if (field.kind === "long") return <textarea {...props} rows={4} />;
     if (field.kind === "checks")
       return (
@@ -122,7 +130,7 @@ export default function EditForm({
             className="cms-form cms-panel"
             onChange={(e) => checkSize(e.currentTarget)}
             onFocus={(e) =>
-              setFocus((e.target as Element as HTMLInputElement).name ?? "")
+              setFocus((e.target as Element as HTMLElement).dataset.row ?? "")
             }
           >
             {(collections[collection].fields as Field[]).map((f) => (

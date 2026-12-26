@@ -193,10 +193,32 @@ test("edits a project and drags it to another place", async ({ page }) => {
   await page.getByRole("button", { name: "Live preview" }).click();
   const site = page.frameLocator('iframe[title="Live preview of your site"]');
   // typing in a section opens that window by itself
-  await page.getByLabel("Problem Statement").fill("Typed problem");
+  await page.getByLabel("Text of section 3").fill("Typed problem");
   await expect(site.getByRole("dialog")).toContainText("Typed problem");
   await page.getByLabel("Title *").click();
   await expect(site.getByRole("dialog")).toHaveCount(0);
+
+  // sections can be added, renamed, moved and removed
+  await page.getByRole("button", { name: "Add a section" }).click();
+  await page.getByLabel("Heading of section 11").fill("Demo Notes");
+  await page.getByLabel("Text of section 11").fill("Typed notes");
+  const tabs = site
+    .getByRole("group", { name: "Contents" })
+    .getByRole("button");
+  await expect(tabs).toHaveCount(11);
+  await expect(site.getByRole("dialog")).toContainText("Typed notes");
+  await page.getByRole("button", { name: "Move up section 11" }).click();
+  await page
+    .getByRole("button", { name: "Remove section 1", exact: true })
+    .click();
+  await page.getByLabel("Text of section 1", { exact: true }).click();
+  await expect(tabs).toHaveCount(10);
+  await expect(tabs.nth(8)).toHaveText("09Demo Notes");
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("status")).toContainText("Published");
+  await expect(page.getByLabel("Heading of section 9")).toHaveValue(
+    "Demo Notes",
+  );
 });
 
 test("renames and adds the project buttons", async ({ page }) => {

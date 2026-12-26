@@ -103,18 +103,24 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
 
   await cards.first().getByRole("button", { name: "Read More" }).click();
   const window = page.getByRole("dialog", { name: "Beyond Popularity" });
-  await expect(window.getByRole("heading", { level: 3 })).toHaveText([
-    "Overview",
-    "Tech Stack",
-    "Problem Statement",
-    "Solution",
-    "Key Features",
-    "Limitations",
-    "Future Work",
-    "Outcome",
-    "Challenges",
-    "What I Learned",
+  const headings = window.getByRole("heading", { level: 3 });
+  await expect(headings).toHaveText(["Overview"]);
+  const contents = window.getByRole("group", { name: "Contents" });
+  await expect(contents.getByRole("button")).toHaveText([
+    "01Overview",
+    "02Tech Stack",
+    "03Problem Statement",
+    "04Solution",
+    "05Key Features",
+    "06Limitations",
+    "07Future Work",
+    "08Outcome",
+    "09Challenges",
+    "10What I Learned",
   ]);
+  await contents.getByRole("button", { name: "Tech Stack" }).click();
+  await expect(headings).toHaveText(["Tech Stack"]);
+  await expect(window.getByRole("listitem").first()).toHaveText("Python");
   // the menu bar stays above the blurred page
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),

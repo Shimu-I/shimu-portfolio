@@ -7,8 +7,10 @@ import {
   fileType,
   MAX_FILE,
   toValues,
+  type Field,
   type Values,
 } from "@/lib/collections";
+import { readList } from "@/lib/project-lists";
 import {
   fail,
   listDrafts,
@@ -83,7 +85,12 @@ export async function save(
   const { db } = admin;
   const fields = collections[admin.key].fields;
   const values: Values = Object.fromEntries(
-    fields.map((f) => [f.name, form.getAll(f.name).join(",")]),
+    (fields as Field[]).map((f) => [
+      f.name,
+      f.kind === "list"
+        ? readList(form, f.name)
+        : form.getAll(f.name).join(","),
+    ]),
   );
   const back = (error: string) => ({
     error,

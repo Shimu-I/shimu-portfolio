@@ -732,6 +732,8 @@
 }
 /* The "Read More" window of a project. */
 .pw-shade {
+  /* grows with the screen: 1px on a laptop, up to 1.35px on a large one */
+  --u: clamp(1px, min(100vw / 1370, 100vh / 634), 1.35px);
   position: fixed;
   /* under the menu bar; --pw-head also keeps the heading and tabs clear */
   inset: var(--nav-h) 0 0;
@@ -753,237 +755,286 @@
 }
 .pw {
   --pw-blue: #2f6bff;
-  --pw-line: color-mix(in srgb, var(--pw-blue) 35%, transparent);
-  display: grid;
-  grid-template: auto minmax(0, 1fr) / 205px minmax(0, 1fr);
-  width: min(1040px, 100%);
-  height: min(720px, 100%);
-  border: 1px solid var(--pw-line);
-  border-radius: 18px;
+  --pw-soft: #7f9dff;
+  --pw-line: color-mix(in srgb, var(--pw-blue) 34%, transparent);
+  --pw-card: rgba(8, 18, 56, 0.55);
+  --pw-back: #02071c;
+  display: flex;
+  flex-direction: column;
+  width: min(calc(980 * var(--u)), 100%);
+  height: min(calc(548 * var(--u)), 100%);
+  border: 1px solid color-mix(in srgb, var(--pw-blue) 70%, transparent);
+  border-radius: 10px;
   background:
     radial-gradient(
-      70% 55% at 50% 0%,
-      rgba(15, 82, 186, 0.28),
-      transparent 70%
+      45% 40% at 100% 100%,
+      rgba(37, 71, 230, 0.4),
+      transparent 75%
     ),
-    var(--bg);
+    radial-gradient(
+      40% 30% at 0% 100%,
+      rgba(37, 71, 230, 0.25),
+      transparent 75%
+    ),
+    radial-gradient(60% 50% at 60% 0%, rgba(20, 50, 160, 0.3), transparent 75%),
+    var(--pw-back);
   color: var(--text);
   font-family: var(--font-body);
   overflow: hidden;
   box-shadow: 0 12px 44px rgba(47, 107, 255, 0.28);
 }
+[data-theme="light"] .pw {
+  --pw-soft: #1d4ed8;
+  --pw-card: rgba(255, 255, 255, 0.6);
+  --pw-back: #eaf2ff;
+}
 .pw:focus {
   outline: none;
 }
+.pw svg {
+  flex: none;
+}
 .pw-head {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 14px 10px 18px;
-  border-bottom: 1px solid var(--pw-line);
+  gap: calc(12 * var(--u));
+  padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(8 * var(--u));
 }
-/* the outlined number of the project cards */
 .pw-num {
-  flex: none;
-  font: italic 400 28px/1 var(--font-head);
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--text) 45%, transparent);
-}
-.pw-name {
-  flex: 1;
-  min-width: 0;
-}
-.pw-name p {
-  color: var(--pw-blue);
-  font-size: 0.56rem;
+  color: var(--pw-soft);
+  font-size: calc(24 * var(--u));
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  line-height: 1;
 }
-:root .pw .pw-name h2 {
-  margin: 0;
-  color: var(--text);
-  font: 400 1.05rem/1.25 var(--font-head);
-}
-.pw-name ul {
-  display: flex;
-  flex-wrap: wrap;
-  max-height: 20px;
-  overflow: hidden;
-  gap: 6px;
-  margin-top: 4px;
-  padding: 0;
-  list-style: none;
-}
-.pw-name li {
-  padding: 1px 8px;
+.pw-kind,
+.pw-actions a,
+.pw-close {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  height: calc(36 * var(--u));
+  padding: 0 calc(14 * var(--u));
   border: 1px solid var(--pw-line);
-  border-radius: 5px;
-  font-size: 0.6rem;
-  line-height: 16px;
+  border-radius: var(--radius-btn);
+  color: var(--text);
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pw-kind {
+  background: color-mix(in srgb, var(--pw-blue) 20%, transparent);
+  text-transform: capitalize;
+}
+.pw-kind svg {
+  width: calc(20 * var(--u));
+  color: var(--pw-soft);
 }
 .pw-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  gap: calc(10 * var(--u));
+  margin-left: auto;
 }
-.pw-actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--pw-line);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 0.7rem;
-  font-weight: 600;
+.pw-actions a,
+.pw-close {
+  border-color: color-mix(in srgb, var(--pw-blue) 60%, transparent);
+  background: var(--pw-card);
   transition:
     background 0.2s,
     border-color 0.2s;
 }
-.pw-actions a:hover {
-  border-color: var(--pw-blue);
+.pw-actions a:hover,
+.pw-close:hover {
+  border-color: var(--pw-soft);
+  background: color-mix(in srgb, var(--pw-blue) 25%, transparent);
 }
-.pw-actions a.pw-main {
-  border-color: rgba(255, 255, 255, 0.3);
-  background: #24292f;
-  color: #fff;
+.pw-actions svg:first-child {
+  width: calc(19 * var(--u));
 }
-.pw-actions a.pw-main:hover {
-  border-color: #fff;
-  background: #32383f;
-}
-.pw-actions svg {
-  width: 17px;
-  height: 17px;
+.pw-actions svg:last-child {
+  width: calc(15 * var(--u));
 }
 .pw-close {
   flex: none;
-  align-self: flex-start;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--pw-line);
-  border-radius: var(--radius-btn);
-  background: none;
-  color: inherit;
+  justify-content: center;
+  width: calc(36 * var(--u));
+  padding: 0;
   cursor: pointer;
 }
-.pw-close:hover {
-  border-color: var(--pw-blue);
+.pw-close svg {
+  width: calc(18 * var(--u));
 }
-.pw-menu {
-  /* The site styles every nav as its fixed top bar. */
-  position: static;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 2px;
-  height: auto;
-  margin: 0;
-  padding: 14px 10px;
-  border: 0;
-  border-right: 1px solid var(--pw-line);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  backdrop-filter: none;
-  overflow-y: auto;
-}
-.pw-menu p {
-  padding-inline: 10px;
-  margin-bottom: 4px;
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pw-blue);
-}
-/* numbered, with a line between, so each section stands on its own */
-.pw-menu {
-  counter-reset: part;
-}
-.pw-menu button {
-  counter-increment: part;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 6px;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  border-radius: 0;
-  background: none;
-  color: var(--text);
-  font: 500 0.66rem/1.3 var(--font-body);
-  text-align: left;
-  cursor: pointer;
-}
-.pw-menu button::before {
-  content: counter(part);
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--pw-blue) 22%, transparent);
-  font-size: 0.54rem;
-  font-weight: 700;
-}
-.pw-menu button:hover {
-  background: color-mix(in srgb, var(--pw-blue) 12%, transparent);
-}
-.pw-menu button[aria-current] {
-  border-radius: 7px;
-  border-bottom-color: transparent;
-  background: rgba(37, 90, 220, 0.4);
-  font-weight: 700;
-}
-.pw-menu button[aria-current]::before {
-  background: var(--pw-blue);
-  color: #fff;
-}
-.pw-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px 14px;
+/* everything under the buttons scrolls, and the section tabs stay on top */
+.pw-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 calc(18 * var(--u)) calc(18 * var(--u));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* each section is a card like those on the Home page */
-.pw-body section {
-  flex: none;
-  padding: 12px 16px;
-  border: 1px solid var(--pw-line);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--pw-blue) 7%, transparent);
+.pw-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 41%;
+  gap: calc(24 * var(--u));
+  align-items: center;
 }
-/* the project's picture, beside the overview */
-.pw-body section:first-child {
-  display: flow-root;
+.pw-name {
+  padding-left: calc(14 * var(--u));
+}
+:root .pw .pw-name h2 {
+  margin: 0;
+  color: var(--text);
+  font: 400 calc(40 * var(--u)) / 1.15 var(--font-head);
+}
+.pw-name em {
+  background: linear-gradient(100deg, #6f8dff, #a9bcff);
+  background-clip: text;
+  color: transparent;
+  font-style: normal;
+}
+[data-theme="light"] .pw-name em {
+  background-image: linear-gradient(100deg, #1d4ed8, #3f6df0);
+}
+.pw-name > p {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(16 * var(--u));
+  line-height: 1.5;
+  opacity: 0.88;
+}
+.pw-name dl {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: calc(10 * var(--u));
+  margin: calc(14 * var(--u)) 0 0;
+}
+.pw-name dl div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: calc(12 * var(--u));
+  padding-inline: calc(18 * var(--u));
+  border-left: 1px solid var(--pw-line);
+  font-size: calc(13.5 * var(--u));
+  line-height: 1.45;
+}
+.pw-name dl div:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.pw-name dl svg {
+  grid-row: span 2;
+  align-self: center;
+  width: calc(30 * var(--u));
+  color: var(--pw-soft);
+}
+.pw-name dt {
+  opacity: 0.85;
+}
+.pw-name dd {
+  margin: 0;
+  font-weight: 500;
+}
+.pw-name [data-fact="status"] svg,
+.pw-name [data-fact="status"] dd {
+  color: #2fd58a;
+}
+[data-theme="light"] .pw-name [data-fact="status"] svg,
+[data-theme="light"] .pw-name [data-fact="status"] dd {
+  color: #08784a;
 }
 .pw-photo {
-  float: right;
-  width: min(44%, 260px);
-  max-height: 190px;
-  margin: 0 0 8px 18px;
-  border-radius: 10px;
+  width: 100%;
+  height: calc(166 * var(--u));
+  border: 1px solid var(--pw-line);
+  border-radius: 8px;
   object-fit: cover;
 }
-:root .pw .pw-body h3 {
-  margin-bottom: 4px;
+.pw-menu {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  /* any number of tabs; they scroll sideways once they no longer fit */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(calc(88 * var(--u)), 1fr);
+  margin-block: calc(16 * var(--u));
+  border: 1px solid var(--pw-line);
+  border-radius: 8px;
+  background: var(--pw-back);
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+.pw-menu button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  min-height: calc(70 * var(--u));
+  padding: calc(11 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u));
+  border: 0;
+  background: none;
   color: var(--text);
-  font: 700 0.76rem/1.35 var(--font-body);
+  font: 500 calc(12 * var(--u)) / 1.3 var(--font-body);
+  text-align: center;
+  cursor: pointer;
+}
+/* a short line between two tabs */
+.pw-menu button + button::before {
+  content: "";
+  position: absolute;
+  inset: 18% auto 18% 0;
+  width: 1px;
+  background: var(--pw-line);
+}
+.pw-menu span {
+  color: var(--pw-soft);
+  font-size: calc(12.5 * var(--u));
+  font-weight: 600;
+}
+.pw-menu button:hover {
+  background: color-mix(in srgb, var(--pw-blue) 14%, transparent);
+}
+.pw-menu button[aria-pressed="true"] {
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--pw-blue) 55%, transparent)
+  );
+  box-shadow: inset 0 -3px var(--pw-soft);
+  font-weight: 700;
+}
+.pw-body section {
+  min-height: calc(154 * var(--u));
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--pw-line);
+  border-radius: 8px;
+  background: var(--pw-card);
+}
+:root .pw .pw-body h3 {
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--u));
+  margin-bottom: calc(8 * var(--u));
+  color: var(--text);
+  font: 700 calc(18 * var(--u)) / 1.35 var(--font-body);
+}
+.pw-body h3 svg {
+  width: calc(24 * var(--u));
+  color: var(--pw-soft);
+}
+/* the overview has a bar in place of an icon */
+.pw-body [data-column="summary"] h3::before {
+  content: "";
+  width: calc(5 * var(--u));
+  height: calc(24 * var(--u));
+  border-radius: 2px;
+  background: linear-gradient(#8aa4ff, var(--pw-blue));
 }
 .pw-body p,
 .pw-body li {
-  max-width: 80ch;
-  font-size: 0.68rem;
-  line-height: 1.65;
+  max-width: 90ch;
+  font-size: calc(15 * var(--u));
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 .pw-body p + p {
@@ -995,61 +1046,79 @@
 }
 .pw-body li {
   position: relative;
-  padding-left: 18px;
+  padding-left: calc(28 * var(--u));
 }
+/* a tick */
 .pw-body li::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 0.7em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--pw-blue);
+  left: calc(5 * var(--u));
+  top: 0.32em;
+  width: 0.38em;
+  height: 0.7em;
+  border: solid var(--pw-soft);
+  border-width: 0 2px 2px 0;
+  rotate: 42deg;
+}
+.pw-sample {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--pw-line);
+  border-radius: 4px;
+  color: var(--pw-soft);
+  font-size: calc(11 * var(--u));
+  font-weight: 500;
+  line-height: 1.5;
+}
+.pw-body .pw-sample {
+  margin-bottom: calc(8 * var(--u));
 }
 .pw-soon {
-  opacity: 0.55;
+  opacity: 0.65;
 }
 @media (max-width: 720px) {
   .pw {
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
     height: 100%;
   }
   .pw-head {
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px;
-  }
-  .pw-num {
-    display: none;
+    padding: 12px 12px 10px;
   }
   .pw-actions {
     order: 1;
     width: 100%;
   }
-  .pw-menu {
-    flex-direction: row;
-    padding: 8px;
-    border-right: 0;
-    border-bottom: 1px solid var(--pw-line);
-    overflow-x: auto;
+  .pw-close {
+    margin-left: auto;
   }
-  .pw-menu p {
-    display: none;
+  .pw-scroll {
+    padding: 0 12px 16px;
   }
-  .pw-menu button {
-    white-space: nowrap;
-    border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-    border-radius: 7px;
+  .pw-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .pw-name {
+    padding-left: 0;
+  }
+  :root .pw .pw-name h2 {
+    font-size: 30px;
+  }
+  .pw-name dl {
+    gap: 12px 24px;
+  }
+  .pw-name dl div {
+    padding: 0;
+    border: 0;
   }
   .pw-photo {
-    float: none;
-    display: block;
-    width: 100%;
-    max-height: 120px;
-    margin: 0 0 12px;
+    height: 130px;
   }
-  .pw-body {
-    padding: 12px 12px 24px;
+  .pw-menu {
+    grid-auto-columns: 92px;
+    margin-block: 14px;
+  }
+  .pw-body section {
+    min-height: 0;
   }
 }
