@@ -757,7 +757,8 @@
   margin: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pj-accent) transparent;
 }
 .pj-split .pj-card {
   flex: none;

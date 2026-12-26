@@ -163,7 +163,13 @@ export default function ProjectGallery({
     const list = grid.current!;
     const all = cards();
     const card = all.find((c) => c.dataset.id === shown);
-    list.scrollTop = card ? card.offsetTop - all[0].offsetTop : 0;
+    // the column stays where it was scrolled, unless the card is out of sight
+    if (!card) list.scrollTop = 0;
+    else {
+      const at = card.offsetTop - all[0].offsetTop;
+      const past = at + card.offsetHeight - list.clientHeight;
+      if (list.scrollTop > at || list.scrollTop < past) list.scrollTop = at;
+    }
     const from = before.current;
     before.current = new Map();
     if (!from.size || still()) return;
