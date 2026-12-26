@@ -70,7 +70,7 @@ export const defaultHero: Hero = {
   chips: [
     { name: "Machine Learning", icon: "brain" },
     { name: "Deep Learning", icon: "neural net" },
-    { name: "NLP & LLMs", icon: "language" },
+    { name: "LLMs & Agents", icon: "language" },
   ],
   buttons: [
     { text: "View Projects ↗", link: "/projects", style: "filled" },
