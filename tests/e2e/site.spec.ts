@@ -128,10 +128,16 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
   // long text scrolls under the tabs, which stay put
   await page.setViewportSize({ width: 1370, height: 634 });
   const text = window.locator(".pw-body");
-  const top = (await contents.boundingBox())!.y;
+  // once it has grown out of its card
+  await window.evaluate((w) =>
+    Promise.all(w.getAnimations().map((a) => a.finished)),
+  );
+  const under = async () =>
+    (await contents.boundingBox())!.y - (await window.boundingBox())!.y;
+  const top = await under();
   await text.evaluate((e) => (e.scrollTop = e.scrollHeight));
   expect(await text.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
-  expect((await contents.boundingBox())!.y).toBe(top);
+  expect(await under()).toBeCloseTo(top, 0);
   await contents.getByRole("button", { name: "Learnings" }).click();
   await expect(headings).toHaveText(["Challenges", "What I Learned"]);
   // the menu bar stays above the blurred page
@@ -142,6 +148,21 @@ test("shows projects by tab, and opens one to read more", async ({ page }) => {
     window.getByRole("link", { name: "View on GitHub" }),
   ).toBeVisible();
   await expect(window.getByRole("link", { name: "Learn More" })).toBeVisible();
+  // the cards are a column beside it; another card takes its place
+  await page.setViewportSize({ width: 1370, height: 820 });
+  await expect(filters).toBeHidden();
+  const beside = (await window.boundingBox())!;
+  const first = (await cards.first().boundingBox())!;
+  expect(first.x + first.width).toBeLessThanOrEqual(beside.x);
+  await cards.nth(1).click({ position: { x: 100, y: 60 } });
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await expect(window).toHaveCount(0);
+  await expect(cards.nth(1)).toHaveAttribute("aria-current", "true");
+  // a click on empty space brings the grid back
+  await page.mouse.click(10, 500);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(filters).toBeVisible();
+  await cards.first().getByRole("button", { name: "Read More" }).click();
   await page.keyboard.press("Escape");
   await expect(window).toHaveCount(0);
 
