@@ -1,4 +1,5 @@
 [![Portfolio views](https://img.shields.io/endpoint?url=https%3A%2F%2Fshimu-portfolio-beta.vercel.app%2Fapi%2Fviews)](https://shimu-portfolio-beta.vercel.app)
+[![Portfolio visits](https://img.shields.io/endpoint?url=https%3A%2F%2Fshimu-portfolio-beta.vercel.app%2Fapi%2Fvisits)](https://shimu-portfolio-beta.vercel.app)
 [![Last commit](https://img.shields.io/github/last-commit/Shimu-I/shimu-portfolio?color=2563eb)](https://github.com/Shimu-I/shimu-portfolio/commits/master)
 [![Tests](https://img.shields.io/github/actions/workflow/status/Shimu-I/shimu-portfolio/ci.yml?branch=master&label=tests)](https://github.com/Shimu-I/shimu-portfolio/actions/workflows/ci.yml)
 [![License: All rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-2563eb)](LICENSE)
