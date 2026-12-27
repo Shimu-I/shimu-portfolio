@@ -74,12 +74,11 @@ test("a ball rolled against another one stays beside it", () => {
   ]);
 });
 
-test("the snow is one thick layer with round ends, under the footer's text", () => {
+test("the snow is one thick layer from side to side, under the footer's text", () => {
   const icons = { left: 1180, right: 1250, bottom: 42 };
   const snow = freshSnow(1370, [icons]);
   const at = (x: number) => snowHeight(snow, x, 1370);
-  for (const x of [0, 1370]) expect(at(x)).toBeLessThan(4);
-  for (let x = 80; x < 1290; x += 10) {
+  for (let x = 0; x <= 1370; x += 10) {
     expect(at(x)).toBeGreaterThan(20);
     expect(at(x)).toBeLessThan(41);
   }
