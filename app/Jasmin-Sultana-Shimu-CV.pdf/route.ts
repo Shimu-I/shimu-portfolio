@@ -4,7 +4,7 @@ import { fetchSetting } from "@/lib/supabase";
 // Published changes show at once.
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export async function GET() {
   const { file } = cleanCv(await fetchSetting("cv").catch(() => null)).value;
   if (file) {
     const stored = await fetch(file, { cache: "no-store" }).catch(() => null);
@@ -19,5 +19,7 @@ export async function GET(request: Request) {
       });
     return new Response("The CV is not available just now.", { status: 502 });
   }
-  return Response.redirect(new URL(CV_DEMO, request.url), 307);
+  // Without the site's name: on Render the request says "localhost", and the
+  // visitor's browser would be sent there.
+  return new Response(null, { status: 307, headers: { Location: CV_DEMO } });
 }

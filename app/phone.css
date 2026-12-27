@@ -1,0 +1,257 @@
+/* Phones. Everything here is for narrow screens or fingers, so nothing changes
+   on a computer. "body" in front makes these rules win over the page styles,
+   which load later. */
+
+/* ===== Fingers: answer at once, and no hover look that stays behind ===== */
+@media (hover: none) {
+  a,
+  button,
+  input,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body
+    :is(
+      .hm-button,
+      .hm-card,
+      .pj-chip,
+      .ce-card,
+      .btn,
+      .tk-logos li > span
+    ):not(#x):hover {
+    transform: none;
+  }
+  body
+    :is(.hm-button, .pj-chip, .ce-chip, .btn, .tk-tabs button):not(#x):active {
+    transform: scale(0.96);
+    transition-duration: 0.05s;
+  }
+}
+
+@media (max-width: 680px) {
+  /* ===== Speed: no blur over moving snow, no glow that is redrawn ===== */
+  body nav[aria-label="Main navigation"] .nav-inner,
+  body main *,
+  body .mobile-nav {
+    backdrop-filter: none;
+  }
+  /* without the blur the bar needs a solid ground */
+  [data-theme="dark"] body nav[aria-label="Main navigation"] .nav-inner {
+    background: linear-gradient(
+      90deg,
+      #232b6b,
+      #0b1030 30%,
+      #0b1030 70%,
+      #222a68
+    );
+  }
+  [data-theme="light"] body nav[aria-label="Main navigation"] .nav-inner {
+    background: linear-gradient(90deg, #c4d6ff, #fff 30%, #fff 70%, #cedcff);
+  }
+  .orbs-layer {
+    display: none;
+  }
+  body .nav-crystal g {
+    animation: none;
+  }
+  /* the page change, shorter: no tap is answered while it runs
+     (PHONE_LENGTH in components/Stardust.tsx) */
+  ::view-transition-old(.page) {
+    animation-duration: 0.5s;
+  }
+  ::view-transition-new(.page) {
+    animation-duration: 0.24s;
+    animation-delay: 0.26s;
+  }
+  body .home .hm-section {
+    transition-duration: 0.35s;
+  }
+
+  /* ===== Tap areas: 44px, the size of a fingertip ===== */
+  body nav[aria-label="Main navigation"] :is(.btn-theme, .hamburger) {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-btn);
+  }
+  body nav[aria-label="Main navigation"] .nav-actions {
+    gap: 6px;
+    padding-left: 0;
+  }
+  body nav[aria-label="Main navigation"] .nav-inner {
+    padding-right: 8px;
+  }
+  body :is(.tk-tabs button, .pj-chip, .ce-chip, .ct-page .ct-chip) {
+    height: auto;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  body .ce-view {
+    height: 40px;
+    font-size: 15px;
+  }
+  body .pj-links > * {
+    min-height: 44px;
+  }
+  body .jn-stop::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+  /* under 16px an iPhone zooms the page in when a box is tapped */
+  body :is(input, textarea, select):not(#x) {
+    font-size: 16px;
+  }
+
+  /* ===== Filters: one row to swipe, instead of up to five rows ===== */
+  body :is(.tk-tabs, .pj-filters, .ce-chips) {
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: auto;
+    max-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 6px var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  body :is(.tk-tabs, .pj-filters, .ce-chips)::-webkit-scrollbar {
+    display: none;
+  }
+  body :is(.tk-tabs, .pj-filters, .ce-chips) > button {
+    flex: none;
+    white-space: nowrap;
+  }
+  body .pj-fline {
+    display: none;
+  }
+  body .tk-bar > .tk-tabs {
+    min-width: calc(100% + 2 * var(--gutter));
+  }
+  /* Certificates keep 24px at each side */
+  body .ce-chips {
+    max-width: calc(100% + 48px);
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+
+  /* ===== Home: who she is and the two buttons on the first screen ===== */
+  body .hm-hero {
+    --hs-text: 15px;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-block: 16px 24px;
+  }
+  body .hm-badge {
+    padding: 5px 12px;
+    text-align: left;
+  }
+  body .hm-line,
+  body .hm-intro {
+    text-wrap: balance;
+  }
+  body .hm-intro {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  body .hm-actions {
+    order: 1;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-top: 4px;
+  }
+  body .hm-actions .hm-button {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 48px;
+    padding: 8px 10px;
+  }
+  body .hm-focus {
+    order: 2;
+    gap: 10px;
+    margin-block: 14px 6px;
+  }
+  body .hm-focus li {
+    padding: 6px 12px;
+  }
+  body .hm-stats {
+    order: 3;
+  }
+
+  /* ===== Projects: the three kinds side by side ===== */
+  body .pj-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  body .pj-tabs button {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  /* ===== CV: thumbnails only when asked for, inside the viewer ===== */
+  body #cv-viewer .cv-main {
+    position: relative;
+  }
+  body #cv-side {
+    top: 0;
+  }
+  body #cv-side:empty,
+  body #cv-open2 {
+    display: none;
+  }
+  body #cv-viewer button {
+    width: 40px;
+    height: 40px;
+  }
+  body #cv-viewer #cv-side .th {
+    width: auto;
+    height: auto;
+  }
+  body #cv-viewer #cv-zv {
+    width: 62px;
+  }
+  body .cv-wait {
+    max-width: calc(100vw - 80px);
+    text-align: center;
+  }
+  body .ct-page .ct-actions {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  body .ct-page .ct-actions .btn {
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: 15px;
+  }
+
+  /* ===== Contact ===== */
+  body .ct-page .ct-cp {
+    padding: 8px 14px;
+  }
+
+  /* ===== Footer: text to read and links to hit ===== */
+  body
+    footer[role="contentinfo"]
+    :is(p, .footer-col ul li, .footer-col ul li a) {
+    font-size: 15px;
+  }
+  body footer[role="contentinfo"] .footer-bottom p {
+    font-size: 14px;
+  }
+  body footer[role="contentinfo"] .footer-col h5 {
+    font-size: 13px;
+  }
+  body footer[role="contentinfo"] .footer-col ul li a {
+    display: block;
+    padding-block: 7px;
+  }
+  body footer[role="contentinfo"] .footer-socials a:not(#x) {
+    width: 44px;
+    height: 44px;
+  }
+}

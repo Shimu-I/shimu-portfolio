@@ -25,7 +25,10 @@ export default function FooterView({
           </div>
           {columns.map((c, i) => (
             <div key={i} className="footer-col" data-drag={`columns:${i}`}>
-              <h5>{c.title}</h5>
+              {/* small like an h5, but second in the page's order */}
+              <h5 role="heading" aria-level={2}>
+                {c.title}
+              </h5>
               <ul>
                 {links(c.links).map((l, n) => (
                   <li key={n}>

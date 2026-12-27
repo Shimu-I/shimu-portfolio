@@ -1,6 +1,8 @@
 "use client";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { pageOf } from "@/lib/footer";
+import { restOffScreen } from "@/lib/off-screen";
 import Snowballs from "./Snowballs";
 
 // where each speck falls (% from the left), how long it takes and when it
@@ -26,10 +28,15 @@ const specks = [
 // and adds no height. The admin chooses the pages without it.
 export default function FooterSnow({ noSnow }: { noSnow: string[] }) {
   const path = usePathname();
-  if (noSnow.includes(pageOf(path))) return null;
+  const ref = useRef<HTMLDivElement>(null);
+  const none = noSnow.includes(pageOf(path));
+  useEffect(() => {
+    if (!none) return restOffScreen(ref.current!);
+  }, [none]);
+  if (none) return null;
   return (
     <>
-      <div className="footer-snow" aria-hidden="true">
+      <div ref={ref} className="footer-snow" aria-hidden="true">
         {specks.map(([left, time, start]) => (
           <i
             key={left}

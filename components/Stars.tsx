@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { everyFrame, sameScreen } from "@/lib/pace";
 
 // Slowly drifting stars behind the whole Home page; lines reach for the pointer.
 export default function Stars() {
@@ -11,7 +12,7 @@ export default function Stars() {
     const mouse = { x: -999, y: -999 };
     let w = 0;
     let h = 0;
-    let frame = 0;
+    let stop = () => {};
     let stars: { x: number; y: number; vx: number; vy: number; r: number }[] =
       [];
 
@@ -40,15 +41,15 @@ export default function Stars() {
       ctx.lineTo(bx, by);
       ctx.stroke();
     };
-    const draw = () => {
+    const draw = (steps = 1) => {
       const light = document.documentElement.dataset.theme === "light";
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = light ? "#0f52ba" : "#9cc2ff";
       ctx.strokeStyle = light ? "#2f6bff" : "#6c9cff";
       stars.forEach((s) => {
         if (!still) {
-          s.x = (s.x + s.vx + w) % w;
-          s.y = (s.y + s.vy + h) % h;
+          s.x = (s.x + s.vx * steps + w) % w;
+          s.y = (s.y + s.vy * steps + h) % h;
         }
         const near = Math.hypot(s.x - mouse.x, s.y - mouse.y);
         if (near < 170)
@@ -58,26 +59,27 @@ export default function Stars() {
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       });
-      if (!still) frame = requestAnimationFrame(draw);
     };
     const move = (e: PointerEvent) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
     };
     const resize = () => {
-      cancelAnimationFrame(frame);
+      if (sameScreen(w, h, canvas)) return;
       size();
       draw();
     };
-    const theme = new MutationObserver(resize);
+    // when standing still, the new colours need one more drawing
+    const theme = new MutationObserver(() => draw(0));
     theme.observe(document.documentElement, {
       attributeFilter: ["data-theme"],
     });
     resize();
+    if (!still) stop = everyFrame(draw);
     addEventListener("resize", resize);
     addEventListener("pointermove", move);
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       theme.disconnect();
       removeEventListener("resize", resize);
       removeEventListener("pointermove", move);

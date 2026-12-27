@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { drawFlakes } from "@/lib/flakes";
 import type { Hero } from "@/lib/hero";
+import { everyFrame, onPhone, sameScreen } from "@/lib/pace";
 
 type Flake = {
   x: number;
@@ -31,7 +32,7 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
     const mouse = { x: -999, y: -999 };
     let w = 0;
     let h = 0;
-    let frame = 0;
+    let stop = () => {};
     let flakes: Flake[] = [];
     let popped = 0;
 
@@ -53,12 +54,13 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
         pop: 0,
       };
     };
-    const draw = () => {
+    const draw = (steps = 1) => {
       ctx.clearRect(0, 0, w, h);
       flakes.forEach((f, i) => {
         if (f.gone) {
           if (f.pop) {
-            const t = 1 - f.pop-- / 24;
+            const t = 1 - f.pop / 24;
+            f.pop = Math.max(0, f.pop - steps);
             ctx.globalAlpha = 1 - t;
             ctx.fillStyle = "#9cc8ff";
             for (let k = 0; k < 6; k++) {
@@ -75,10 +77,11 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
               ctx.fill();
             }
           }
-          if (!--f.gone) flakes[i] = make(true);
+          f.gone = Math.max(0, f.gone - steps);
+          if (!f.gone) flakes[i] = make(true);
           return;
         }
-        if (!still) {
+        for (let step = 0; step < steps && !still; step++) {
           const dx = f.x - mouse.x;
           const dy = f.y - mouse.y;
           const d = Math.hypot(dx, dy);
@@ -111,15 +114,13 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
         ctx.restore();
       });
     };
-    const loop = () => {
-      draw();
-      frame = requestAnimationFrame(loop);
-    };
     const size = () => {
+      if (sameScreen(w, h, canvas)) return;
       w = canvas.width = canvas.clientWidth;
       h = canvas.height = canvas.clientHeight;
       // fewer on small screens
-      const count = Math.min(amount, Math.round((amount * w * h) / 1200000));
+      const share = (w * h) / (onPhone() ? 2000000 : 1200000);
+      const count = Math.round(amount * Math.min(1, share));
       flakes = Array.from({ length: count }, () => make(false));
       draw();
     };
@@ -148,13 +149,17 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
     };
 
     size();
-    if (!still) frame = requestAnimationFrame(loop);
+    if (!still)
+      stop = everyFrame((steps) => {
+        // switched off with the button: nothing to draw
+        if (document.documentElement.dataset.snow !== "off") draw(steps);
+      });
     addEventListener("resize", size);
     addEventListener("pointermove", move);
     addEventListener("click", click, true);
     document.addEventListener("pointerleave", leave);
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       removeEventListener("resize", size);
       removeEventListener("pointermove", move);
       removeEventListener("click", click, true);
