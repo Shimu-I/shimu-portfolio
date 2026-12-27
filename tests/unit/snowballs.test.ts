@@ -9,6 +9,7 @@ import {
   snowAgain,
   snowHeight,
   topple,
+  wait,
   type Ball,
   type Stack,
 } from "../../lib/snowballs";
@@ -73,12 +74,11 @@ test("a ball rolled against another one stays beside it", () => {
   ]);
 });
 
-test("the snow is one thick layer with round ends, under the footer's text", () => {
+test("the snow is one thick layer from side to side, under the footer's text", () => {
   const icons = { left: 1180, right: 1250, bottom: 42 };
   const snow = freshSnow(1370, [icons]);
   const at = (x: number) => snowHeight(snow, x, 1370);
-  for (const x of [0, 1370]) expect(at(x)).toBeLessThan(4);
-  for (let x = 80; x < 1290; x += 10) {
+  for (let x = 0; x <= 1370; x += 10) {
     expect(at(x)).toBeGreaterThan(20);
     expect(at(x)).toBeLessThan(41);
   }
@@ -100,4 +100,22 @@ test("brushing takes only the top, and snow covers the foot of a snowman", () =>
   expect(footing(stack, 7)).toBe(2); // covered
   expect(footing(stack, 40)).toBe(34); // comes up, 6 px in the snow
   expect(footing(stack, 10)).toBe(10); // cleared: he comes down
+});
+
+test("a ball left alone melts after ten seconds, a snowman stays", () => {
+  let stacks: Stack[] = [[ball(1, 100)], [ball(2, 300), ball(3, 300)]];
+  expect(wait(stacks, 9)).toBe(false);
+  expect(wait(stacks, 2)).toBe(true);
+  expect(stacks.map((s) => !!s[0].melting)).toEqual([true, false]);
+  // a ball put on it in time saves it
+  stacks = drop(stacks, ball(4, 100), 800);
+  expect(ids(stacks)).toEqual([
+    [1, 4],
+    [2, 3],
+  ]);
+  expect(wait(stacks, 20)).toBe(false);
+  expect(stacks[0][0].melting).toBe(false);
+  // once alone again, it has the full time
+  stacks = lift(stacks, 4);
+  expect(wait(stacks, 9)).toBe(false);
 });

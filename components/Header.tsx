@@ -62,6 +62,9 @@ export default function Header({
   };
   const active = (href: string) =>
     href === "/" ? path === "/" : path.startsWith(href);
+  // Loading the pages ahead from an admin preview can rebuild one while it is
+  // being published, and keep the old version for a minute.
+  const ahead = path.startsWith("/admin") ? false : null;
 
   return (
     <>
@@ -74,7 +77,7 @@ export default function Header({
       <nav role="navigation" aria-label="Main navigation">
         <div className="nav-inner">
           <NavArt />
-          <Link href="/" className="nav-logo">
+          <Link href="/" prefetch={ahead} className="nav-logo">
             {menu.logo}
             <span>.</span>
           </Link>
@@ -83,6 +86,7 @@ export default function Header({
               <Link
                 key={i}
                 href={l.url}
+                prefetch={ahead}
                 data-drag={`links:${i}`}
                 className={"nav-link" + (active(l.url) ? " active" : "")}
                 aria-current={active(l.url) ? "page" : undefined}
@@ -132,6 +136,7 @@ export default function Header({
           <Link
             key={i}
             href={l.url}
+            prefetch={ahead}
             className={"mobile-nav-link" + (active(l.url) ? " active" : "")}
             onClick={() => setOpen(false)}
           >
