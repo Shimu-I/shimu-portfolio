@@ -546,7 +546,7 @@ a.cms-button {
   }
 }
 
-.cms-still :is(nav, .mobile-nav) {
+.cms-still :is(nav, .mobile-nav, footer a) {
   pointer-events: none;
 }
 /* the menu opens in a preview, but leads nowhere */
@@ -1044,7 +1044,7 @@ html[data-text-edit] body :hover:not(:has(:hover)) {
 html[data-design-edit] body * {
   cursor: pointer !important;
 }
-html[data-design-edit] .cms-still :is(nav, .mobile-nav) {
+html[data-design-edit] .cms-still :is(nav, .mobile-nav, footer a) {
   pointer-events: auto;
 }
 .cms-picked {

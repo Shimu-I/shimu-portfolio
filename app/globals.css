@@ -7872,11 +7872,8 @@ body footer[role="contentinfo"]:has(.footer-snow) .footer-socials a {
 .off-screen ~ .footer-balls * {
   animation-play-state: paused !important;
 }
-[data-snow="off"] :is(.footer-snow, .footer-balls) {
-  display: none;
-}
-
-[data-snow="off"] .hm-snow {
+/* the button stops what falls; the snow on the ground and the snowman stay */
+[data-snow="off"] :is(.hm-snow, .footer-snow) {
   visibility: hidden;
 }
 /* no button when there is no snow at all, falling or in the footer */

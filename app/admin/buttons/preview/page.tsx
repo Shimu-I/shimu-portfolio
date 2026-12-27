@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import { requireAdmin } from "@/lib/auth";
 import { listDrafts, listRows, withDrafts } from "@/lib/content-db";
@@ -42,6 +43,9 @@ export default async function Preview({
         rows={shown as unknown as ProjectRow[]}
         buttons={cleanButtons(draft ?? row?.value).value}
       />
+      <div className="cms-still">
+        <Footer page="/projects" />
+      </div>
     </>
   );
 }

@@ -80,6 +80,22 @@ test("the browser itself moves the snow on a phone", async ({ page }) => {
   await expect(flakes.first()).toBeHidden();
 });
 
+test("the snow in the footer shows on a phone, also when none falls", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const ground = page.locator("path.footer-snow-ground");
+  const snowman = page.locator(".snowman-eyes");
+  await expect(ground).toBeVisible();
+  expect((await ground.boundingBox())!.height).toBeGreaterThan(15);
+  await page.getByRole("button", { name: "Falling snow" }).tap();
+  await expect(page.locator(".footer-snow")).toBeHidden();
+  await page.reload();
+  await expect(page.locator(".footer-snow")).toBeHidden();
+  await expect(ground).toBeVisible();
+  await expect(snowman).toBeVisible();
+});
+
 test("a tapped snowflake melts into ice dust", async ({ page }) => {
   await page.goto("/");
   const flakes = page.locator(".hm-snow img");

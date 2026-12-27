@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import { requireAdmin } from "@/lib/auth";
 import { cleanHero } from "@/lib/hero";
@@ -34,6 +35,9 @@ export default async function Preview({
         hero={cleanHero(draft ?? row?.value).hero}
         home={cleanHome(home.row?.value).value}
       />
+      <div className="cms-still">
+        <Footer page="/" />
+      </div>
     </>
   );
 }

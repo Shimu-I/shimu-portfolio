@@ -5,9 +5,12 @@ import { links, socialIcons, type Footer } from "@/lib/footer";
 // The footer itself, shared by the live site and the admin preview.
 export default function FooterView({
   footer,
+  still = false,
   children,
 }: {
   footer: Footer;
+  // in the admin, where public pages are not loaded ahead (see Header)
+  still?: boolean;
   children?: ReactNode;
 }) {
   const { brand, text, columns, note, socials } = footer;
@@ -33,7 +36,9 @@ export default function FooterView({
                 {links(c.links).map((l, n) => (
                   <li key={n}>
                     {l.url.startsWith("/") ? (
-                      <Link href={l.url}>{l.name}</Link>
+                      <Link href={l.url} prefetch={still ? false : null}>
+                        {l.name}
+                      </Link>
                     ) : (
                       <a href={l.url} target="_blank" rel="noopener">
                         {l.name}
