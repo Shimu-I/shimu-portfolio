@@ -40,6 +40,12 @@ export const areas: Area[] = [
     href: "/admin/menu",
   },
   {
+    icon: "phone",
+    name: "Phone View",
+    what: "See every page on a phone and change it there only.",
+    href: "/admin/phone",
+  },
+  {
     icon: "own",
     name: "Your Own Sections",
     what: "Create new sections and pages from blocks.",

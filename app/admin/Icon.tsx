@@ -7,6 +7,7 @@ const paths = {
   sections: "M4 4h16v5H4zM4 13h7v7H4zM15 13h5v7h-5z",
   settings:
     "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
+  phone: "M7 2h10v20H7zM11 18.500h2",
   own: "M4 4h16v16H4zM12 8v8M8 12h8",
   messages: "M3 5h18v14H3zM3 7l9 7 9-7",
   analytics: "M5 20v-6M12 20V9M19 20V4",

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import TextPanel from "./TextPanel";
+import { useStyles } from "./useStyles";
 
 const sizes = { Desktop: 1280, Tablet: 820, Phone: 390 };
 
@@ -10,15 +11,23 @@ export default function LivePreview({
   values,
   onMove,
   onShape,
+  phone = false,
 }: {
   src: string;
-  values: () => object;
+  // what the editor beside it holds; without one, the saved page shows
+  values?: () => object;
   // something was dragged onto something else inside the preview
   onMove?: (list: string, from: string, to: string) => void;
   // something was resized or reshaped inside the preview
   onShape?: (list: string, key: string, shape: string) => void;
+  // the phone and its controls only
+  phone?: boolean;
 }) {
-  const [size, setSize] = useState<keyof typeof sizes>("Desktop");
+  const [size, setSize] = useState<keyof typeof sizes>(
+    phone ? "Phone" : "Desktop",
+  );
+  // kept here so every size of preview works on the same changes
+  const work = useStyles();
   const [box, setBox] = useState({ width: 0, height: 0 });
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -30,6 +39,7 @@ export default function LivePreview({
   }, []);
 
   useEffect(() => {
+    if (!values) return;
     const send = () =>
       frame.current?.contentWindow?.postMessage(
         { type: "cms-values", values: values() },
@@ -69,36 +79,23 @@ export default function LivePreview({
   const scale = Math.min(1, box.width / width) || 1;
   return (
     <div className="cms-live">
-      <div className="cms-stage" ref={stage}>
-        <iframe
-          ref={frame}
-          src={src}
-          title="Live preview of your site"
-          style={{
-            width,
-            height: box.height / scale,
-            transform: `scale(${scale})`,
-            left: Math.max(0, (box.width - width * scale) / 2),
-          }}
-        />
-      </div>
-      <TextPanel frame={frame} />
       <div className="cms-actions">
-        {onShape && (
-          <small>Click a button or card above to resize or reshape it.</small>
+        {!phone && (
+          <>
+            <span>Preview size</span>
+            {(Object.keys(sizes) as (keyof typeof sizes)[]).map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="cms-button cms-quiet"
+                aria-pressed={name === size}
+                onClick={() => setSize(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </>
         )}
-        <span>Preview size</span>
-        {(Object.keys(sizes) as (keyof typeof sizes)[]).map((name) => (
-          <button
-            key={name}
-            type="button"
-            className="cms-button cms-quiet"
-            aria-pressed={name === size}
-            onClick={() => setSize(name)}
-          >
-            {name}
-          </button>
-        ))}
         <a
           href={src
             .replace(/([?&])(embed|drag)=1&?/g, "$1")
@@ -109,6 +106,31 @@ export default function LivePreview({
           Open in new tab
         </a>
       </div>
+      <div className={size === "Phone" ? "cms-screen cms-phone" : "cms-screen"}>
+        <div className="cms-stage" ref={stage}>
+          <iframe
+            ref={frame}
+            src={src}
+            title="Live preview of your site"
+            style={{
+              width,
+              height: box.height / scale,
+              transform: `scale(${scale})`,
+              left: Math.max(0, (box.width - width * scale) / 2),
+            }}
+          />
+        </div>
+        <TextPanel
+          key={size === "Phone" ? "phone" : "all"}
+          frame={frame}
+          phone={size === "Phone"}
+          open={phone}
+          work={work}
+        />
+      </div>
+      {onShape && size !== "Phone" && (
+        <small>Click a button or card above to resize or reshape it.</small>
+      )}
     </div>
   );
 }
