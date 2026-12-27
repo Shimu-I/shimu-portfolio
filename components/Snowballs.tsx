@@ -16,6 +16,7 @@ import {
   snowHeight,
   snowPath,
   topple,
+  wait,
   type Ball,
   type Stack,
 } from "@/lib/snowballs";
@@ -115,7 +116,7 @@ function Snowball({ ball }: { ball: Ball }) {
 // snows back slowly. Pressing and moving along rolls a snowball. A click picks
 // a ball up and the next click puts it down; dragging works too. Two or three
 // on top of each other make a snowman; a fourth makes it fall apart and melt
-// into the snow.
+// into the snow, and so does a ball that is left alone for ten seconds.
 export default function Snowballs() {
   const ref = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(() => ({
@@ -344,7 +345,7 @@ export default function Snowballs() {
       target = at;
       if (found) {
         held = { ...found, fall: 0, squash: 0 };
-        held.to = held.melting = held.foot = undefined;
+        held.to = held.melting = held.foot = held.alone = undefined;
         stacks = lift(stacks, found.id);
         pressed = target;
         target = { x: held.x, y: held.y + 12 }; // it comes up a little
@@ -426,7 +427,8 @@ export default function Snowballs() {
     resized.observe(box);
     const snowing = setInterval(() => {
       if (document.hidden || held || !width) return;
-      if (snowAgain(snow, full, 0.35)) run();
+      const melts = wait(stacks, 0.2);
+      if (snowAgain(snow, full, 0.35) || melts) run();
     }, 200);
     box.addEventListener("pointerdown", down);
     box.addEventListener("touchstart", touch, { passive: false });

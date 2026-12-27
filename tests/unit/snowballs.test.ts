@@ -9,6 +9,7 @@ import {
   snowAgain,
   snowHeight,
   topple,
+  wait,
   type Ball,
   type Stack,
 } from "../../lib/snowballs";
@@ -100,4 +101,22 @@ test("brushing takes only the top, and snow covers the foot of a snowman", () =>
   expect(footing(stack, 7)).toBe(2); // covered
   expect(footing(stack, 40)).toBe(34); // comes up, 6 px in the snow
   expect(footing(stack, 10)).toBe(10); // cleared: he comes down
+});
+
+test("a ball left alone melts after ten seconds, a snowman stays", () => {
+  let stacks: Stack[] = [[ball(1, 100)], [ball(2, 300), ball(3, 300)]];
+  expect(wait(stacks, 9)).toBe(false);
+  expect(wait(stacks, 2)).toBe(true);
+  expect(stacks.map((s) => !!s[0].melting)).toEqual([true, false]);
+  // a ball put on it in time saves it
+  stacks = drop(stacks, ball(4, 100), 800);
+  expect(ids(stacks)).toEqual([
+    [1, 4],
+    [2, 3],
+  ]);
+  expect(wait(stacks, 20)).toBe(false);
+  expect(stacks[0][0].melting).toBe(false);
+  // once alone again, it has the full time
+  stacks = lift(stacks, 4);
+  expect(wait(stacks, 9)).toBe(false);
 });

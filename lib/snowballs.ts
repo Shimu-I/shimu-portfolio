@@ -11,6 +11,7 @@ export type Ball = {
   squash: number; // 1 right after landing, then back to 0
   to?: number; // where it is tumbling to
   foot?: number; // how high the lowest ball of a stack stands
+  alone?: number; // for how many seconds it has been lying by itself
   melting?: boolean; // it blends into the snow once it lies still
 };
 // Balls standing on each other, the lowest first.
@@ -196,7 +197,12 @@ export function drop(stacks: Stack[], ball: Ball, width: number): Stack[] {
     (s) => s.length <= maxStack && ball.y > s[0].y + s[0].r * 0.6,
   );
   if (open)
-    return stacks.map((s) => (s === open ? [...s, { ...ball, x: s[0].x }] : s));
+    return stacks.map((s) =>
+      s === open
+        ? // what was melting is part of a snowman now, and stays
+          [{ ...s[0], melting: false }, ...s.slice(1), { ...ball, x: s[0].x }]
+        : s,
+    );
   let x = ball.x;
   if (near[0]) {
     const base = near[0][0];
@@ -211,6 +217,20 @@ export function drop(stacks: Stack[], ball: Ball, width: number): Stack[] {
   return next.flat().length > maxBalls && loose < next.length - 1
     ? next.filter((_, i) => i !== loose)
     : next;
+}
+
+// Counts how long each ball has been lying by itself. After ten seconds it
+// starts to melt into the snow; a snowman stays. Says whether any starts now.
+export function wait(stacks: Stack[], seconds: number) {
+  let starts = false;
+  for (const [first, ...others] of stacks) {
+    if (others.length || first.to !== undefined) first.alone = 0;
+    else if (!first.melting) {
+      first.alone = (first.alone ?? 0) + seconds;
+      if (first.alone >= 10) starts = first.melting = true;
+    }
+  }
+  return starts;
 }
 
 // The stack falls apart: every ball gets a place of its own on the snow, to

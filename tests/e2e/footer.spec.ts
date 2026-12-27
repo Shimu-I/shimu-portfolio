@@ -271,3 +271,23 @@ test("the snow that flies up stays inside the footer", async ({ page }) => {
   }
   expect(seen).toBeGreaterThan(5);
 });
+
+test("a snowball left alone melts into the snow", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  await expect(page.locator(".snowman-eyes")).toBeVisible();
+  const y = page.viewportSize()!.height - 5;
+  await page.mouse.move(200, y);
+  await page.mouse.down();
+  await page.mouse.move(400, y, { steps: 15 });
+  await page.mouse.up();
+  await expect(page.locator(".footer-balls.holding")).toHaveCount(0);
+  await expect(page.locator(rolled)).toHaveCount(1);
+  await page.waitForTimeout(7000);
+  await expect(page.locator(rolled)).toHaveCount(1);
+  await expect(page.locator(rolled)).toHaveCount(0, { timeout: 12000 });
+  // the snowman is still there
+  await expect(page.locator(".snowman-eyes")).toHaveCount(1);
+});
