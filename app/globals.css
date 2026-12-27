@@ -7731,6 +7731,23 @@ body footer[role="contentinfo"] .footer-socials a {
   }
 }
 
+/* With snow, everything moves up a little to make room for it. The footer
+   stays as high as it is without. */
+body footer[role="contentinfo"]:has(.footer-snow) {
+  padding: 16px 0 42px;
+}
+body footer[role="contentinfo"]:has(.footer-snow) .footer-grid {
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+}
+body footer[role="contentinfo"]:has(.footer-snow) .footer-col ul li {
+  line-height: 1.65;
+}
+body footer[role="contentinfo"]:has(.footer-snow) .footer-socials a {
+  width: 28px;
+  height: 28px;
+}
+
 /* falling snow, on every page */
 .hm-snow {
   position: fixed;

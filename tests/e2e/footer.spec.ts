@@ -183,11 +183,17 @@ test("the mouse sweeps the snow away; a click picks a ball up", async ({
     await page.mouse.move(to + 10, y - 80);
   };
 
-  // passing through without pressing clears the snow and makes no ball
-  expect(await height(700)).toBeGreaterThan(10);
+  // passing through without pressing brushes the top off, leaves most of the
+  // pile and makes no ball
+  const before = await height(700);
+  expect(before).toBeGreaterThan(20);
   await page.mouse.move(640, y - 60);
   await sweep(640, 760);
-  await expect.poll(() => height(700)).toBeLessThan(5);
+  const after = await height(700);
+  expect(after).toBeLessThan(before * 0.85);
+  expect(after).toBeGreaterThan(before * 0.5);
+  // and it is soon back
+  await expect.poll(() => height(700)).toBeGreaterThan(before - 1);
   await expect(ball).toHaveCount(0);
 
   // pressing and moving along does make one
@@ -209,4 +215,59 @@ test("the mouse sweeps the snow away; a click picks a ball up", async ({
   await page.mouse.down();
   await page.mouse.up();
   await expect(page.locator('[data-stack="3"] .snowman-eyes')).toHaveCount(1);
+});
+
+test("a snowball keeps growing while it is rolled", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  await expect(page.locator(".snowman-eyes")).toBeVisible();
+  const y = page.viewportSize()!.height - 5;
+  const ball = page.locator(rolled).locator("circle").first();
+  const roll = async (to: number) => {
+    await page.mouse.move(to, y, { steps: 15 });
+    await page.waitForTimeout(400);
+    return (await ball.boundingBox())!.width;
+  };
+  await page.mouse.move(150, y);
+  await page.mouse.down();
+  const small = await roll(250);
+  const larger = await roll(450);
+  expect(larger).toBeGreaterThan(small * 1.4);
+  expect(await roll(850)).toBeGreaterThan(62);
+
+  // lifted far above the footer, it stays inside
+  const top = (await page.getByRole("contentinfo").boundingBox())!.y;
+  await page.mouse.move(700, 20, { steps: 10 });
+  await page.waitForTimeout(500);
+  expect((await ball.boundingBox())!.y).toBeGreaterThanOrEqual(top);
+  await page.mouse.up();
+});
+
+test("the snow that flies up stays inside the footer", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  await expect(page.locator(".snowman-eyes")).toBeVisible();
+  const footer = (await page.getByRole("contentinfo").boundingBox())!;
+  const y = page.viewportSize()!.height - 10;
+  let seen = 0;
+  for (let x = 200; x < 700; x += 20) {
+    await page.mouse.move(x, y);
+    // found and measured in one go: a moment later some have landed and are
+    // gone, and would measure as 0
+    const tops = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll(".footer-crumbs path"),
+        (c) => c.getBoundingClientRect().top,
+      ),
+    );
+    seen = Math.max(seen, tops.length);
+    // they come out of the snow, in the lower half
+    for (const top of tops)
+      expect(top).toBeGreaterThan(footer.y + footer.height / 3);
+  }
+  expect(seen).toBeGreaterThan(5);
 });

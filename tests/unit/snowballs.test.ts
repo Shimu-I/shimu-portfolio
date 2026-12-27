@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   clearSnow,
   drop,
+  footing,
   freshSnow,
   heapSnow,
   lift,
@@ -54,13 +55,13 @@ test("taken snow leaves a gap that fills up again", () => {
   expect(snowHeight(snow, 400, 800)).toBeLessThan(3);
   expect(snowHeight(snow, 460, 800)).toBeGreaterThan(10);
   expect(clearSnow(snow, full, 380, 420, 800)).toBe(0);
-  for (let i = 0; i < 100; i++) snowAgain(snow, full, [], 0.2, 800);
+  for (let i = 0; i < 100; i++) snowAgain(snow, full, 0.2);
   expect(snowHeight(snow, 400, 800)).toBe(before);
-  expect(snowAgain(snow, full, [], 0.2, 800)).toBe(false);
+  expect(snowAgain(snow, full, 0.2)).toBe(false);
   // a melted ball leaves a low heap, which settles
   heapSnow(snow, full, 400, 200, 800);
   expect(snowHeight(snow, 400, 800)).toBeGreaterThan(before + 2);
-  for (let i = 0; i < 100; i++) snowAgain(snow, full, [], 0.2, 800);
+  for (let i = 0; i < 100; i++) snowAgain(snow, full, 0.2);
   expect(snowHeight(snow, 400, 800)).toBe(before);
 });
 
@@ -72,13 +73,31 @@ test("a ball rolled against another one stays beside it", () => {
   ]);
 });
 
-test("the snow lies high in the corners but never over the footer's text", () => {
-  const icons = { left: 1180, right: 1250, bottom: 16 };
-  const open = freshSnow(1370, []);
+test("the snow is one thick layer with round ends, under the footer's text", () => {
+  const icons = { left: 1180, right: 1250, bottom: 42 };
   const snow = freshSnow(1370, [icons]);
-  expect(snowHeight(open, 2, 1370)).toBeGreaterThan(60);
-  expect(snowHeight(open, 1215, 1370)).toBeGreaterThan(35);
-  for (let x = icons.left; x <= icons.right; x += 5)
-    expect(snowHeight(snow, x, 1370)).toBeLessThan(16);
-  expect(snowHeight(snow, 1360, 1370)).toBeGreaterThan(50);
+  const at = (x: number) => snowHeight(snow, x, 1370);
+  for (const x of [0, 1370]) expect(at(x)).toBeLessThan(4);
+  for (let x = 80; x < 1290; x += 10) {
+    expect(at(x)).toBeGreaterThan(20);
+    expect(at(x)).toBeLessThan(41);
+  }
+  // where there is less room, all of it is thinner
+  const low = freshSnow(1370, [{ ...icons, bottom: 20 }]);
+  expect(Math.max(...low)).toBeLessThan(20);
+  expect(snowHeight(low, 1100, 1370)).toBeGreaterThan(12);
+});
+
+test("brushing takes only the top, and snow covers the foot of a snowman", () => {
+  const full = freshSnow(800, []);
+  const snow = [...full];
+  clearSnow(snow, full, 380, 420, 800, 0.6);
+  expect(snowHeight(snow, 400, 800)).toBeCloseTo(
+    snowHeight(full, 400, 800) * 0.6,
+  );
+  const stack = [ball(1, 400), ball(2, 400)];
+  expect(footing(stack, 2)).toBe(2);
+  expect(footing(stack, 7)).toBe(2); // covered
+  expect(footing(stack, 40)).toBe(34); // comes up, 6 px in the snow
+  expect(footing(stack, 10)).toBe(10); // cleared: he comes down
 });

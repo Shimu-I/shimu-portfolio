@@ -10,54 +10,61 @@ export type Ball = {
   angle: number;
   squash: number; // 1 right after landing, then back to 0
   to?: number; // where it is tumbling to
+  foot?: number; // how high the lowest ball of a stack stands
   melting?: boolean; // it blends into the snow once it lies still
 };
 // Balls standing on each other, the lowest first.
 export type Stack = Ball[];
 
 export const maxStack = 3;
-export const maxRadius = 13;
+export const maxRadius = 36; // three of these still fit in the footer
 const maxBalls = 15;
 
 // The snow is a row of columns, spread over the width of the footer.
 export const columns = 320;
 const thin = 2; // what stays behind where snow was taken away
-const packed = 5; // no deeper than this around a ball
 
 export const boxHeight = 100; // of the drawing
 
-// The snow nobody has touched, measured at even steps from the left edge to
-// the right: a hill in each corner and a shallow, uneven middle.
+// The snow nobody has touched, measured from left to right: one thick layer
+// with a gently waving top. 1 is its highest point.
 const outline = [
-  82, 60, 52, 45, 41, 42, 42, 40, 38, 35, 31, 27, 24, 22, 21, 20, 18, 16, 17,
-  19, 19, 18, 18, 19, 21, 23, 24, 24, 23, 21, 18, 17, 17, 19, 18, 15, 15, 16,
-  15, 14, 13, 13, 13, 14, 14, 15, 14, 14, 14, 13, 14, 14, 15, 15, 16, 19, 23,
-  24, 25, 30, 30, 32, 34, 36, 38, 39, 37, 33, 32, 36, 41, 40, 41, 46, 51, 54,
-  55, 57, 58, 59, 59,
+  0.76, 0.78, 0.76, 0.71, 0.66, 0.65, 0.65, 0.66, 0.7, 0.74, 0.79, 0.84, 0.87,
+  0.9, 0.92, 0.94, 0.92, 0.9, 0.87, 0.84, 0.81, 0.78, 0.76, 0.78, 0.79, 0.82,
+  0.86, 0.89, 0.92, 0.95, 0.98, 1.0, 1.0, 1.0, 0.98,
 ];
+const deepest = 44;
 
 // Something in the footer that the snow must not cover: from where to where,
 // and how far above the bottom.
 export type Obstacle = { left: number; right: number; bottom: number };
 
 export function freshSnow(width: number, obstacles: Obstacle[]) {
-  const heights = Array.from({ length: columns }, (_, i) => {
-    const at = (i / (columns - 1)) * (outline.length - 1);
-    const step = Math.min(outline.length - 2, Math.floor(at));
-    const wanted =
-      outline[step] + (outline[step + 1] - outline[step]) * (at - step);
-    const x = (i / (columns - 1)) * width;
-    return obstacles.reduce((height, o) => {
-      // it slopes down towards what it has to keep clear of
-      const away = Math.max(0, o.left - 8 - x, x - o.right - 8);
-      return Math.min(height, Math.max(thin, o.bottom - 3 + away * 0.8));
-    }, wanted);
-  });
-  // no sharp corners
-  return heights.map((_, i) => {
-    const near = heights.slice(Math.max(0, i - 2), i + 3);
-    const mean = near.reduce((a, b) => a + b) / near.length;
-    return Math.min(mean, heights[i] + 1);
+  const places = Array.from({ length: columns }, (_, i) => i / (columns - 1));
+  const wave = (at: number) => {
+    const step = Math.min(
+      outline.length - 2,
+      Math.floor(at * (outline.length - 1)),
+    );
+    const part = at * (outline.length - 1) - step;
+    return outline[step] + (outline[step + 1] - outline[step]) * part;
+  };
+  // the whole layer is as thick as fits under everything, so that it keeps
+  // its shape
+  const depth = Math.max(
+    10,
+    places.reduce((least, at) => {
+      const over = obstacles.filter(
+        (o) => at * width > o.left - 8 && at * width < o.right + 8,
+      );
+      return Math.min(least, ...over.map((o) => (o.bottom - 3) / wave(at)));
+    }, deepest),
+  );
+  // both ends are round
+  const round = depth * 1.3;
+  return places.map((at) => {
+    const inside = Math.min(1, Math.min(at, 1 - at) * (width / round));
+    return Math.max(thin, depth * wave(at) * Math.sqrt(1 - (1 - inside) ** 2));
   });
 }
 
@@ -69,13 +76,15 @@ export function snowHeight(snow: number[], x: number, width: number) {
 }
 
 // Takes the snow between two places away and returns how much it was, in
-// square px. What is left has soft edges.
+// square px. What is left has soft edges. `keep` is the part of the full
+// height that stays, 0 to 1.
 export function clearSnow(
   snow: number[],
   full: number[],
   from: number,
   to: number,
   width: number,
+  keep = 0,
 ) {
   const px = width / (columns - 1);
   const widest = 50;
@@ -86,7 +95,8 @@ export function clearSnow(
     // deep snow leaves a longer slope
     const edge = Math.min(widest, Math.max(9, full[i] * 0.7));
     const out = Math.max(0, from - i * px, i * px - to) / edge;
-    const left = Math.max(thin, full[i] * Math.min(1, out) ** 2);
+    const part = keep + (1 - keep) * Math.min(1, out) ** 2;
+    const left = Math.max(thin, full[i] * part);
     if (snow[i] > left) {
       taken += (snow[i] - left) * px;
       snow[i] = left;
@@ -117,23 +127,14 @@ export function heapSnow(
 }
 
 // New snow slowly covers what was cleared. Says whether anything changed.
-export function snowAgain(
-  snow: number[],
-  full: number[],
-  stacks: Stack[],
-  amount: number,
-  width: number,
-) {
+export function snowAgain(snow: number[], full: number[], amount: number) {
   let changed = false;
   for (let i = 0; i < columns; i++) {
-    const x = (i / (columns - 1)) * width;
-    const near = stacks.some((s) => Math.abs(s[0].x - x) < s[0].r + 2);
-    const most = near ? Math.min(packed, full[i]) : full[i];
     // the hills grow faster, so that they are not behind for long
     const more = amount * Math.max(1, full[i] / 15);
     // a heap left by melted balls settles in the same way
     if (snow[i] > full[i]) snow[i] = Math.max(full[i], snow[i] - amount);
-    else if (snow[i] < most) snow[i] = Math.min(most, snow[i] + more);
+    else if (snow[i] < full[i]) snow[i] = Math.min(full[i], snow[i] + more);
     else continue;
     changed = true;
   }
@@ -162,6 +163,15 @@ export function lump(id: number) {
     return `${(r * Math.cos(a)).toFixed(3)} ${(r * Math.sin(a)).toFixed(3)}`;
   });
   return `M${points.join("L")}z`;
+}
+
+// Snow that comes back covers the foot of a stack. When it gets deeper than
+// that, the stack comes up with it, so that a snowman is never buried.
+export function footing(stack: Stack, ground: number) {
+  const [first] = stack;
+  const foot = first.foot ?? ground;
+  first.foot = Math.max(ground - first.r * 0.6, Math.min(ground, foot));
+  return first.foot;
 }
 
 // Where each ball of a stack comes to rest. They sink into each other a bit.

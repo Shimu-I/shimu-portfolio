@@ -4,6 +4,7 @@ import {
   boxHeight,
   clearSnow,
   drop,
+  footing,
   freshSnow,
   heapSnow,
   lift,
@@ -41,6 +42,7 @@ function Arms({ r }: { r: number }) {
   return (
     <g
       className="snowman-part"
+      transform={`scale(${Math.max(1, r / 13)})`}
       fill="none"
       stroke="#b48d6f"
       strokeWidth="1.700"
@@ -50,7 +52,7 @@ function Arms({ r }: { r: number }) {
       {[-1, 1].map((side) => (
         <path
           key={side}
-          transform={`scale(${side} 1) translate(${r * 0.85} -1)`}
+          transform={`scale(${side} 1) translate(${Math.min(r, 13) * 0.85} -1)`}
           d="M0 0c3 0 4.500-2 6-4.500M6-4.500l-.3-3.500M6-4.500l3-2"
         />
       ))}
@@ -119,7 +121,7 @@ export default function Snowballs() {
   const [view, setView] = useState<View>(() => ({
     // low snow, until it is known where the footer's text is
     width: 0,
-    snow: freshSnow(1200, [{ left: 0, right: 1200, bottom: 16 }]),
+    snow: freshSnow(1200, [{ left: 0, right: 1200, bottom: 30 }]),
     stacks: [],
     held: null,
     crumbs: [],
@@ -174,6 +176,7 @@ export default function Snowballs() {
       reach: number,
       every = 180,
       force = 1,
+      keep = 0,
     ) => {
       const deep = ground(to);
       const got = clearSnow(
@@ -182,6 +185,7 @@ export default function Snowballs() {
         Math.min(from, to) - reach,
         Math.max(from, to) + reach,
         width,
+        keep,
       );
       owed += got;
       while (owed > every) {
@@ -206,7 +210,9 @@ export default function Snowballs() {
         // it grows by the snow it picks up; a full-grown ball rolls on top
         if (b.r < maxRadius) {
           const got = take(b.x, x, b.r * 0.6);
-          b.r = Math.min(maxRadius, Math.sqrt(b.r ** 2 + got * 0.13));
+          // a little sticks to it even where the snow is gone
+          const more = got * 0.06 + Math.abs(dx) * 0.4;
+          b.r = Math.min(maxRadius, Math.sqrt(b.r ** 2 + more));
         }
         b.angle += (dx / b.r) * 57.3;
         const y = ground(x) - 2 + b.r;
@@ -242,14 +248,15 @@ export default function Snowballs() {
           busy = true;
         } else if (first.melting && first.fall < 1) {
           // it sinks in, and the snow around it rises
-          const r = still ? 0 : first.r - 0.22;
+          const r = still ? 0 : first.r * 0.985 - 0.15;
           heapSnow(snow, full, first.x, (first.r ** 2 - r ** 2) * 1.2, width);
           first.r = r;
           first.y = ground(first.x) - 3 + r * 0.8;
           busy = true;
           continue;
         }
-        restingHeights(stack, ground(stack[0].x)).forEach((rest, i) => {
+        const foot = footing(stack, ground(first.x));
+        restingHeights(stack, foot).forEach((rest, i) => {
           const b = stack[i];
           if (b.squash > 0.02) {
             b.squash *= 0.85;
@@ -337,7 +344,7 @@ export default function Snowballs() {
       target = at;
       if (found) {
         held = { ...found, fall: 0, squash: 0 };
-        held.to = held.melting = undefined;
+        held.to = held.melting = held.foot = undefined;
         stacks = lift(stacks, found.id);
         pressed = target;
         target = { x: held.x, y: held.y + 12 }; // it comes up a little
@@ -352,7 +359,9 @@ export default function Snowballs() {
       if (held) {
         if (e.pointerId !== pointer || released) return;
         target = place(e);
+        // all of the ball stays inside the footer
         target.x = Math.min(width - held.r, Math.max(held.r, target.x));
+        target.y = Math.min(box.clientHeight - held.r - 2, target.y);
         run();
         return;
       }
@@ -366,7 +375,8 @@ export default function Snowballs() {
       const from =
         passed && passed.y < ground(passed.x) + 16 ? passed.x : now.x;
       const inSnow = now.y >= 0 && now.y < ground(now.x);
-      if (inSnow && take(from, now.x, 5, 35, 1.7)) run();
+      // it only brushes the top off; most of the pile stays
+      if (inSnow && take(from, now.x, 3, 45, 1.3, 0.6)) run();
       passed = target = now;
       if (stacks.some((s) => s.length > 1)) run();
     };
@@ -405,17 +415,19 @@ export default function Snowballs() {
         snow = [...full];
       }
       // every visit starts with one small snowman, on the right
-      if (!width || !lastId)
-        stacks = [[make(now * 0.75, 11.5), make(now * 0.75, 9.5)]];
-      else for (const b of stacks.flat()) b.x *= now / width;
+      if (!width || !lastId) {
+        const first = make(now * 0.75, 11.5);
+        first.foot = 0; // his foot is in the snow
+        stacks = [[first, make(first.x, 9.5)]];
+      } else for (const b of stacks.flat()) b.x *= now / width;
       width = now;
       run();
     });
     resized.observe(box);
     const snowing = setInterval(() => {
       if (document.hidden || held || !width) return;
-      if (snowAgain(snow, full, stacks, 0.3, width)) run();
-    }, 500);
+      if (snowAgain(snow, full, 0.35)) run();
+    }, 200);
     box.addEventListener("pointerdown", down);
     box.addEventListener("touchstart", touch, { passive: false });
     addEventListener("pointermove", move);
@@ -471,9 +483,14 @@ export default function Snowballs() {
             ))}
           </g>
         ))}
-        <g fill="#f3f7fc">
+        <g className="footer-crumbs">
           {crumbs.map((c, i) => (
-            <circle key={i} cx={c.x} cy={-c.y} r={c.r} />
+            <path
+              key={i}
+              d="M-1-.6L.2-1 1.100.1.5 1-.7.7z"
+              fill={i % 3 ? "#e6effb" : "#b5cdec"}
+              transform={`translate(${c.x} ${-c.y}) rotate(${c.x * 9}) scale(${c.r * 1.2})`}
+            />
           ))}
         </g>
       </svg>
@@ -483,29 +500,43 @@ export default function Snowballs() {
         preserveAspectRatio="none"
       >
         <defs>
+          {/* patches of white and pale blue, leaning a little */}
           <linearGradient
             id="drift"
             gradientUnits="userSpaceOnUse"
-            y1={boxHeight - 60}
-            x2="0"
-            y2={boxHeight}
+            x2={width}
+            gradientTransform="skewX(-35)"
           >
-            <stop offset="0.3" stopColor="#f5f8fc" />
-            <stop offset="1" stopColor="#d3deed" />
+            <stop offset="0" stopColor="#f5fafd" />
+            <stop offset="0.16" stopColor="#f3f8fd" />
+            <stop offset="0.24" stopColor="#eff3fe" />
+            <stop offset="0.42" stopColor="#f2f6ff" />
+            <stop offset="0.45" stopColor="#d3e4f7" />
+            <stop offset="0.55" stopColor="#d8e7f8" />
+            <stop offset="0.66" stopColor="#eef4fe" />
+            <stop offset="0.82" stopColor="#f1f5fe" />
+            <stop offset="0.85" stopColor="#d0e2f6" />
+            <stop offset="0.96" stopColor="#d7e6f8" />
+            <stop offset="1" stopColor="#eaf2fd" />
           </linearGradient>
           <pattern
             id="grain"
-            width="67"
-            height="20"
+            width="138"
+            height="50"
             patternUnits="userSpaceOnUse"
           >
-            <path
-              d="M4 9v2M9 14v1M13 11v2M19 16v2M22 9v1M27 13v2M33 10v1M36 17v1M41 12v2M46 15v1M50 9v2M54 14v2M59 11v1M63 16v2"
-              stroke="#b4c3da"
-              strokeWidth="1"
-              strokeLinecap="round"
-              opacity="0.6"
-            />
+            <g fill="none" strokeWidth="1" strokeLinecap="round">
+              <path
+                d="M64 18l1 1M118 1l2 2M12 26l-1 2M52 33l2 2M58 9l-1 1M19 41l-1 2M53 35l-1 1M29 11l2 1M105 43l2 1M47 3l-1 1M8 18l2 1M4 21l-1 2M2 36l1 1M46 42l1 2M125 24l2 2M125 20l2 1M87 5l1 1M128 34l-1 1M37 32l1 2M37 47l-1 1M118 20l1 1M84 3l0 2M71 27l-1 1M16 42l0 1M29 10l-1 1M109 16l2 1M30 21l0 1M42 14l-1 1M52 27l2 1M48 37l-1 1M88 5l2 2M51 41l0 1M91 9l0 1M8 46l1 1M129 46l1 1M8 22l2 1M84 45l0 1M20 27l1 1M102 15l-1 1M58 8l2 2M121 9l0 2M120 24l-1 1M38 7l-1 1M106 11l-1 1M25 22l2 1M24 23l0 2M10 31l2 2M43 25l-1 2M78 45l-1 2M31 7l-1 2M67 4l-1 2M82 18l2 1M51 45l2 1M6 28l-1 2M56 28l-1 1M6 36l-1 1M5 30l2 1M96 4l-1 1M2 45l1 1M134 39l-1 1M92 22l1 1M132 6l-1 1M11 31l-1 1M15 2l1 1M119 5l-1 1M104 32l-1 1M35 29l-1 2M109 4l0 1M116 29l1 2M9 14l0 1M109 46l2 1M119 43l-1 1M44 12l0 1M77 42l2 1M29 14l2 1M83 27l2 1M26 19l0 1M24 26l1 1M97 31l1 2M13 46l2 1M95 36l-1 1M91 20l1 2M45 39l-1 1M98 14l1 1M31 46l0 1M13 16l-1 2M112 47l2 1M121 24l1 2M94 18l0 1M44 19l1 2M106 9l1 1M42 42l0 1M72 36l2 1M38 8l2 1M93 12l0 1M102 17l-1 2M39 17l1 2M106 32l-1 1M19 11l1 1M30 10l2 1M115 47l0 1M51 18l2 1M60 34l1 2M14 9l-1 1M36 12l2 2M26 25l0 2M31 47l-1 1M98 28l1 2M113 14l1 1M41 3l2 1M62 45l-1 1M24 8l1 2M91 25l2 2M22 18l2 1M40 23l1 2M87 5l2 2M36 18l0 2M3 10l-1 2M72 15l-1 1M117 10l-1 1"
+                stroke="#c3d5ec"
+                opacity="0.6"
+              />
+              <path
+                d="M43 11l1 2M87 44l0 2M48 27l1 2M93 7l1 1M7 2l2 1M49 37l-1 1M96 34l1 1M34 8l2 1M96 10l0 2M71 42l-1 1M132 15l2 1M40 38l2 2M104 4l0 2M93 11l0 1M62 4l2 2M130 9l-1 2M88 20l-1 1M60 19l1 2M130 46l1 2M5 14l-1 2M17 28l1 1M83 19l0 2M132 10l-1 2M72 15l2 1M28 23l2 2M88 15l2 1M81 30l2 1M12 36l0 1M108 8l1 2M67 20l2 1M79 2l0 1M96 5l0 2M24 1l0 2M100 42l0 1M105 8l0 2M97 16l-1 1M127 14l-1 2M36 38l2 1M10 20l2 1M111 22l-1 1M23 33l-1 2M10 5l0 1M66 14l-1 1M100 8l-1 1M124 5l1 1M86 13l1 2M95 32l1 1M77 10l0 1M34 33l0 1M134 34l1 1M83 19l2 1M18 6l2 1M75 38l1 1M46 38l0 2M127 5l-1 1M50 22l0 2M31 22l-1 2M62 33l0 1M51 14l1 1M84 20l-1 1M33 8l-1 2M94 29l2 1M58 34l0 2M89 4l1 1M16 24l1 1M73 1l-1 2M79 14l-1 1M32 23l1 2M90 17l0 1M23 17l-1 2M33 5l-1 1M97 34l-1 2M93 35l1 1M110 31l-1 1M75 38l1 1M14 11l-1 1M113 10l0 2M49 37l0 2M36 4l0 2M12 8l0 2M3 13l1 1M4 3l-1 2M88 33l1 1M135 31l2 2M63 47l2 2M68 10l0 1M9 27l1 1M22 6l0 2M26 22l-1 2M6 4l0 1M132 25l0 1M69 21l1 1M30 30l0 1M22 4l-1 1M46 42l-1 1M134 20l0 2M119 32l0 1M104 44l0 1M131 37l2 1M5 46l2 1M29 6l-1 2M56 20l-1 2M41 12l2 1M57 3l0 1M55 14l-1 2M97 44l2 1M89 23l0 1M33 45l0 2M54 30l0 1M66 32l1 1"
+                stroke="#fff"
+                opacity="0.8"
+              />
+            </g>
           </pattern>
         </defs>
         <path
