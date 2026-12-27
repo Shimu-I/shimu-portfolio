@@ -2,20 +2,21 @@
 import { useEffect, useState, type RefObject } from "react";
 import {
   largest,
-  phoneLargest,
-  phoneSmallest,
   smallest,
+  type Amount,
   type PhoneLook,
   type Rule,
 } from "@/lib/styles";
 import PhoneControls from "./PhoneControls";
+import PhoneSite from "./PhoneSite";
+import type { StyleWork } from "./useStyles";
 import { publishStyles } from "./styles-actions";
 
 export type Picked = {
   at: string;
   words: string;
   kind: string;
-  top: number;
+  now?: Partial<Record<Amount, number>>;
   up: boolean;
 };
 type Box = HTMLInputElement | HTMLTextAreaElement;
@@ -55,20 +56,19 @@ export default function TextPanel({
   frame,
   phone,
   open,
-  rules,
-  changed,
-  onRules,
+  work,
 }: {
   frame: RefObject<HTMLIFrameElement | null>;
   phone: boolean;
   // start with editing on
   open: boolean;
-  rules: Rule[] | null;
-  // whether some of them wait to be published
-  changed: boolean;
-  onRules: (rules: Rule[], waiting?: boolean) => void;
+  work: StyleWork;
 }) {
+  const { styles, changed, change } = work;
+  const rules = styles?.rules;
   const [on, setOn] = useState(open);
+  // the whole phone, or the part that was picked
+  const [whole, setWhole] = useState(true);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [words, setWords] = useState("");
   const [note, setNote] = useState("");
@@ -76,6 +76,18 @@ export default function TextPanel({
 
   const tell = (message: object) =>
     frame.current?.contentWindow?.postMessage(message, location.origin);
+
+  const rule = rules?.find((r) => r.at === picked?.at);
+  const style = (part: Partial<Rule>) => {
+    if (!picked || !styles) return;
+    const next = { at: picked.at, size: 100, color: "", ...rule, ...part };
+    change({
+      ...styles,
+      rules: [...styles.rules.filter((r) => r.at !== picked.at), next],
+    });
+  };
+  const look = rule?.phone ?? {};
+  const onPhone = (part: PhoneLook) => style({ phone: { ...look, ...part } });
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the form is only there once drawn
@@ -87,11 +99,12 @@ export default function TextPanel({
       if (e.data?.type === "cms-text-ready") {
         setPicked(null);
         tell({ type: "cms-text-mode", on, phone });
-        if (rules) tell({ type: "cms-styles", rules });
+        if (styles) tell({ type: "cms-styles", styles });
       }
       if (e.data?.type === "cms-text") {
         const box = holding(e.data.words);
         setPicked(e.data);
+        setWhole(false);
         setNote("");
         // show the stars of accented words when the box is just this text
         setWords(
@@ -100,6 +113,7 @@ export default function TextPanel({
             : e.data.words,
         );
       }
+      if (e.data?.type === "cms-phone-look") onPhone(e.data.part);
     };
     window.addEventListener("message", hear);
     return () => window.removeEventListener("message", hear);
@@ -109,24 +123,14 @@ export default function TextPanel({
     tell({ type: "cms-text-mode", on, phone });
   });
   useEffect(() => {
-    if (rules) tell({ type: "cms-styles", rules });
+    if (styles) tell({ type: "cms-styles", styles });
   });
 
-  const rule = rules?.find((r) => r.at === picked?.at);
-  const style = (part: Partial<Rule>) => {
-    if (!picked || !rules) return;
-    const next = { at: picked.at, size: 100, color: "", ...rule, ...part };
-    onRules([...rules.filter((r) => r.at !== picked.at), next]);
-  };
-  const look = rule?.phone ?? {};
-  const onPhone = (part: PhoneLook) => style({ phone: { ...look, ...part } });
-  const size = (phone && look.size) || (rule?.size ?? 100);
-  const resize = (by: number) =>
-    phone ? onPhone({ size: size + by }) : style({ size: size + by });
-  const colour = (phone && look.color) || rule?.color || "#4d8dff";
-  const phoneChanges = rules?.filter((r) => r.phone).length ?? 0;
+  const size = rule?.size ?? 100;
+  const phoneChanges =
+    (rules?.filter((r) => r.phone).length ?? 0) +
+    Object.keys(styles?.phone ?? {}).length;
 
-  const step = phone ? 5 : 10;
   // a whole card or section has too many words to edit in one box
   const writable =
     !!picked?.words &&
@@ -147,14 +151,25 @@ export default function TextPanel({
     setNote("Changed in the form. Publish to put it on your site.");
   };
 
+  const step = (name: string, go?: () => void) => (
+    <button
+      type="button"
+      className="cms-button cms-quiet"
+      disabled={!go}
+      onClick={go}
+    >
+      {name}
+    </button>
+  );
+
   return (
     <div className="cms-text">
-      {changed && rules && (
+      {changed && styles && (
         <input
           type="hidden"
           name="styles"
           form="cms-edit"
-          value={JSON.stringify({ rules })}
+          value={JSON.stringify(styles)}
         />
       )}
       <div className="cms-actions">
@@ -165,24 +180,27 @@ export default function TextPanel({
           onClick={() => {
             setOn(!on);
             setPicked(null);
+            setWhole(true);
           }}
         >
           {phone ? "Edit phone view" : "Edit text"}
         </button>
-        {on && !picked && (
-          <small>
-            {phone
-              ? "Click anything on the phone: text, a picture, a button or a card. Changes show on phones only. Turn this off to open menus and project windows."
-              : "Click any text in the preview."}
-          </small>
+        {phone && (
+          <>
+            {step("Undo", work.undo)}
+            {step("Redo", work.redo)}
+          </>
         )}
-        {!hasForm && changed && rules && (
+        {on && !phone && !picked && (
+          <small>Click any text in the preview.</small>
+        )}
+        {!hasForm && changed && styles && (
           <button
             type="button"
             className="cms-button"
             onClick={async () => {
-              await publishStyles(rules);
-              onRules(rules, false);
+              await publishStyles(styles);
+              work.published();
               setNote("Published. It is on your site now.");
             }}
           >
@@ -190,7 +208,38 @@ export default function TextPanel({
           </button>
         )}
       </div>
-      {on && picked && (
+      {phone && (
+        <div className="cms-menus" role="group" aria-label="What to change">
+          {[true, false].map((w) => (
+            <button
+              key={String(w)}
+              type="button"
+              className="cms-button cms-quiet"
+              aria-pressed={whole === w}
+              onClick={() => {
+                setWhole(w);
+                if (!w) setOn(true);
+              }}
+            >
+              {w ? "Whole phone" : "Picked part"}
+            </button>
+          ))}
+        </div>
+      )}
+      {phone && whole && styles && (
+        <PhoneSite
+          options={styles.phone ?? {}}
+          onChange={(options) => change({ ...styles, phone: options })}
+        />
+      )}
+      {on && phone && !whole && !picked && (
+        <small>
+          Click anything on the phone: text, a picture, a button or a card.
+          Changes show on phones only. Turn off “Edit phone view” to open menus
+          and project windows.
+        </small>
+      )}
+      {on && picked && !(phone && whole) && (
         <div className="cms-textbox">
           {phone && (
             <p>
@@ -214,69 +263,67 @@ export default function TextPanel({
               )}
             </>
           )}
-          <div className="cms-actions">
-            <button
-              type="button"
-              className="cms-button cms-quiet"
-              aria-label={phone ? "Smaller" : "Smaller text"}
-              disabled={size <= (phone ? phoneSmallest : smallest)}
-              onClick={() => resize(-step)}
-            >
-              A−
-            </button>
-            <span>{size}%</span>
-            <button
-              type="button"
-              className="cms-button cms-quiet"
-              aria-label={phone ? "Bigger" : "Bigger text"}
-              disabled={size >= (phone ? phoneLargest : largest)}
-              onClick={() => resize(step)}
-            >
-              A+
-            </button>
-            <label className="cms-colour">
-              Colour
-              <input
-                type="color"
-                value={colour}
-                onChange={(e) =>
-                  phone
-                    ? onPhone({ color: e.target.value })
-                    : style({ color: e.target.value })
-                }
-              />
-            </label>
-            <button
-              type="button"
-              className="cms-button cms-quiet"
-              onClick={() =>
-                style(phone ? { phone: undefined } : { size: 100, color: "" })
-              }
-            >
-              {phone ? "Same as computer" : "Usual style"}
-            </button>
-          </div>
-          {phone && (
+          {phone ? (
             <PhoneControls
               picked={picked}
-              look={look}
+              look={{ size: rule?.size, ...look }}
               onLook={onPhone}
               onUp={() => tell({ type: "cms-text-up" })}
+              onReset={() => style({ phone: undefined })}
             />
+          ) : (
+            <div className="cms-actions">
+              <button
+                type="button"
+                className="cms-button cms-quiet"
+                aria-label="Smaller text"
+                disabled={size <= smallest}
+                onClick={() => style({ size: size - 10 })}
+              >
+                A−
+              </button>
+              <span>{size}%</span>
+              <button
+                type="button"
+                className="cms-button cms-quiet"
+                aria-label="Bigger text"
+                disabled={size >= largest}
+                onClick={() => style({ size: size + 10 })}
+              >
+                A+
+              </button>
+              <label className="cms-colour">
+                Colour
+                <input
+                  type="color"
+                  value={rule?.color || "#4d8dff"}
+                  onChange={(e) => style({ color: e.target.value })}
+                />
+              </label>
+              <button
+                type="button"
+                className="cms-button cms-quiet"
+                onClick={() => style({ size: 100, color: "" })}
+              >
+                Usual style
+              </button>
+            </div>
           )}
         </div>
       )}
-      {phone && on && phoneChanges > 0 && rules && (
+      {phone && phoneChanges > 0 && styles && (
         <div className="cms-actions">
           <small>Changed on phones: {phoneChanges}</small>
           <button
             type="button"
             className="cms-button cms-quiet"
             onClick={() =>
-              onRules(rules.map((r) => ({ ...r, phone: undefined })))
+              change({
+                rules: styles.rules.map((r) => ({ ...r, phone: undefined })),
+              })
             }
           >
-            Undo all phone changes
+            Reset all phone changes
           </button>
         </div>
       )}

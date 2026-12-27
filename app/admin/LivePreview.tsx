@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Rule } from "@/lib/styles";
-import { loadStyles } from "./styles-actions";
 import TextPanel from "./TextPanel";
+import { useStyles } from "./useStyles";
 
 const sizes = { Desktop: 1280, Tablet: 820, Phone: 390 };
 
@@ -27,16 +26,11 @@ export default function LivePreview({
   const [size, setSize] = useState<keyof typeof sizes>(
     phone ? "Phone" : "Desktop",
   );
-  // sizes and colours, kept here so both sizes of preview edit the same list
-  const [rules, setRules] = useState<Rule[] | null>(null);
-  const [changed, setChanged] = useState(false);
+  // kept here so every size of preview works on the same changes
+  const work = useStyles();
   const [box, setBox] = useState({ width: 0, height: 0 });
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-
-  useEffect(() => {
-    loadStyles().then(setRules);
-  }, []);
 
   useEffect(() => {
     const watch = new ResizeObserver(([entry]) => setBox(entry.contentRect));
@@ -131,12 +125,7 @@ export default function LivePreview({
           frame={frame}
           phone={size === "Phone"}
           open={phone}
-          rules={rules}
-          changed={changed}
-          onRules={(next, waiting = true) => {
-            setRules(next);
-            setChanged(waiting);
-          }}
+          work={work}
         />
       </div>
       {onShape && size !== "Phone" && (

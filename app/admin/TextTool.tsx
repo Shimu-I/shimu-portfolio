@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
-import { styleSheet, type Rule } from "@/lib/styles";
+import { styleSheet, type Styles } from "@/lib/styles";
+import { makeGrips } from "./grips";
 
 // Names the spot an element sits in, from the nearest fixed landmark.
 function pathTo(el: Element) {
@@ -55,40 +56,59 @@ export default function TextTool() {
     if (window.parent === window) return;
     let on = false;
     let phone = false;
-    let rules: Rule[] | null = null;
+    let styles: Styles | null = null;
     let chosen: Element | null = null;
+    const send = (message: object) =>
+      window.parent.postMessage(message, location.origin);
+    const grips = makeGrips((part) => send({ type: "cms-phone-look", part }));
     const mark = (el: Element | null) => {
       chosen?.classList.remove("cms-picked");
       chosen = el;
       el?.classList.add("cms-picked");
+      if (el && phone) {
+        const at = pathTo(el);
+        grips.show(
+          el,
+          () => styles?.rules.find((r) => r.at === at)?.phone ?? {},
+        );
+      } else grips.hide();
     };
     const paint = () => {
-      if (!rules) return;
+      if (!styles) return;
       let sheet = document.getElementById("cms-styles");
       if (!sheet) {
         sheet = document.createElement("style");
         sheet.id = "cms-styles";
         document.head.append(sheet);
       }
-      sheet.textContent = styleSheet({ rules }, on && phone);
+      sheet.textContent = styleSheet(styles, on && phone);
     };
     const pick = (el: Element) => {
       const words = wordsOf(el).trim();
       const at = pathTo(el);
       if (!at || (!phone && (!words || words.length > 600))) return mark(null);
       mark(el);
-      window.parent.postMessage(
-        {
-          type: "cms-text",
-          at,
-          words,
-          kind: kindOf(el),
-          top: Math.round(parseFloat(getComputedStyle(el).marginTop) || 0),
-          // whether there is a box around it to pick instead
-          up: !!el.parentElement && !!pathTo(el.parentElement),
+      const css = getComputedStyle(el);
+      const px = (v: string) => Math.round(parseFloat(v) || 0);
+      const room = el.parentElement?.getBoundingClientRect().width || 1;
+      send({
+        type: "cms-text",
+        at,
+        words,
+        kind: kindOf(el),
+        // how it is now, where the sliders start
+        now: {
+          size: 100,
+          width: Math.round((el.getBoundingClientRect().width / room) * 100),
+          top: px(css.marginTop),
+          below: px(css.marginBottom),
+          pad: px(css.paddingTop),
+          round: px(css.borderTopLeftRadius),
+          solid: 100,
         },
-        location.origin,
-      );
+        // whether there is a box around it to pick instead
+        up: !!el.parentElement && !!pathTo(el.parentElement),
+      });
     };
     const listen = (e: MessageEvent) => {
       if (e.origin !== location.origin) return;
@@ -105,7 +125,7 @@ export default function TextTool() {
       if (e.data?.type === "cms-text-up" && chosen?.parentElement)
         pick(chosen.parentElement);
       if (e.data?.type === "cms-styles") {
-        rules = e.data.rules;
+        styles = e.data.styles;
         paint();
       }
     };
@@ -114,6 +134,7 @@ export default function TextTool() {
       e.preventDefault();
       e.stopPropagation();
       let el = e.target as Element;
+      if (grips.frame.contains(el)) return;
       if (phone) el = el.closest("svg") ?? el;
       // a word in a heading or a line of a paragraph: take the whole of it
       while (
@@ -133,8 +154,9 @@ export default function TextTool() {
     };
     window.addEventListener("message", listen);
     window.addEventListener("click", click, true);
-    window.parent.postMessage({ type: "cms-text-ready" }, location.origin);
+    send({ type: "cms-text-ready" });
     return () => {
+      grips.hide();
       window.removeEventListener("message", listen);
       window.removeEventListener("click", click, true);
     };
