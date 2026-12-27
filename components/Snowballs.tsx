@@ -107,14 +107,15 @@ function Snowball({ ball }: { ball: Ball }) {
       </g>
       <circle r={ball.r * 0.97} fill="url(#snowball)" />
       {/* easier to take hold of with a finger */}
-      <circle r={ball.r + 4} fill="transparent" />
+      <circle className="ball-reach" r={ball.r + 4} fill="transparent" />
     </>
   );
 }
 
 // Snow that can be played with. The mouse sweeps it away in passing, and it
 // snows back slowly. Pressing and moving along rolls a snowball. A click picks
-// a ball up and the next click puts it down; dragging works too. Two or three
+// a ball up and the next click puts it down; dragging works too, and a finger
+// can do the same with taps. Two or three
 // on top of each other make a snowman; a fourth makes it fall apart and melt
 // into the snow, and so does a ball that is left alone for ten seconds.
 export default function Snowballs() {
@@ -138,9 +139,12 @@ export default function Snowballs() {
     let stacks: Stack[] = [];
     let crumbs: Crumb[] = [];
     let held: Ball | null = null;
-    let pressed: Point | null = null; // where a ball was taken hold of
+    let pressed: Point | null = null; // where a ball was taken hold of, on screen
+    let strayed = false; // a finger has moved since
     let released = false; // let go, but still catching up with the pointer
     let pointer = 0; // the finger or mouse that holds the ball
+    let finger = false; // it is a finger
+    let carried = false; // the held ball was picked up, not rolled just now
     let target: Point = { x: 0, y: 0 };
     let gaze: Point = { x: 0, y: 0 };
     let passed: Point | null = null; // where the mouse last was
@@ -227,7 +231,7 @@ export default function Snowballs() {
       released = false;
       // too little snow for a ball: it falls apart
       if (b.r < 5) for (let i = 0; i < 4; i++) crumble(b.x, b.y, 0);
-      else stacks = drop(stacks, b, width);
+      else stacks = drop(stacks, b, width, finger && carried);
     };
 
     // moves everything one step; says whether anything is still moving
@@ -317,7 +321,11 @@ export default function Snowballs() {
     const place = (e: PointerEvent): Point => {
       const area = box.getBoundingClientRect();
       const x = Math.min(width, Math.max(0, e.clientX - area.left));
-      return { x, y: Math.min(area.height - 10, area.bottom - e.clientY) };
+      let y = area.bottom - e.clientY;
+      // a ball in the air is carried above the finger, which would hide it
+      if (finger && held && carried && y > ground(x) + held.r * 0.8 + 6)
+        y += held.r + 14;
+      return { x, y: Math.min(area.height - 10, y) };
     };
     const make = (x: number, r: number): Ball => ({
       id: ++lastId,
@@ -332,33 +340,62 @@ export default function Snowballs() {
       if (e.button || released) return;
       if (held) {
         e.preventDefault();
-        return; // the click that puts a carried ball down
+        // the click that puts a carried ball down; a finger was not there yet
+        if (finger) {
+          pointer = e.pointerId;
+          box.setPointerCapture(pointer);
+          target = place(e);
+          run();
+        }
+        return;
       }
       if (!(e.target as Element).closest(playable)) return;
+      finger = e.pointerType === "touch";
       const at = place(e);
       // the snow is drawn over the foot of a ball, so look where it is
+      const reach = finger ? 14 : 4;
+      const away = (b: Ball) => Math.hypot(b.x - at.x, b.y - at.y) - b.r;
       const found = stacks
         .flat()
-        .find((b) => Math.hypot(b.x - at.x, b.y - at.y) < b.r + 4);
+        .filter((b) => away(b) < reach)
+        .sort((a, b) => away(a) - away(b))[0];
       e.preventDefault(); // no text selection while dragging
       pointer = e.pointerId;
+      carried = !!found;
+      // the touched ball is drawn anew when it is lifted, and some phones send
+      // nothing more to what is gone
+      if (finger) box.setPointerCapture(pointer);
       target = at;
       if (found) {
         held = { ...found, fall: 0, squash: 0 };
         held.to = held.melting = held.foot = held.alone = undefined;
         stacks = lift(stacks, found.id);
-        pressed = target;
-        target = { x: held.x, y: held.y + 12 }; // it comes up a little
+        pressed = { x: e.clientX, y: e.clientY };
+        strayed = false;
+        // it comes up a little, and out from under a finger
+        target = { x: held.x, y: held.y + (finger ? 30 : 12) };
       } else held = make(target.x, 4);
+      run();
+    };
+    // a touch outside the footer puts a carried ball down
+    const outside = (e: PointerEvent) => {
+      if (!held || !finger || box.contains(e.target as Node)) return;
+      released = true;
       run();
     };
     // a finger on the snow or a ball must not scroll the page
     const touch = (e: TouchEvent) => {
-      if ((e.target as Element).closest(playable)) e.preventDefault();
+      if (held || (e.target as Element).closest(playable)) e.preventDefault();
+    };
+    const moved = (e: PointerEvent) => {
+      const far = Math.hypot(e.clientX - pressed!.x, e.clientY - pressed!.y);
+      return finger ? (strayed ||= far >= 10) : far >= 4;
     };
     const move = (e: PointerEvent) => {
       if (held) {
         if (e.pointerId !== pointer || released) return;
+        // a finger trembles: it is a tap until it really moves
+        if (finger && pressed && !moved(e)) return;
         target = place(e);
         // all of the ball stays inside the footer
         target.x = Math.min(width - held.r, Math.max(held.r, target.x));
@@ -384,11 +421,9 @@ export default function Snowballs() {
     const up = (e: PointerEvent) => {
       if (!held || e.pointerId !== pointer || released) return;
       // a click on a ball, not a drag: it stays with the mouse until the next
-      const now = place(e);
-      const click =
-        pressed && Math.hypot(now.x - pressed.x, now.y - pressed.y) < 4;
+      const click = pressed && !moved(e);
       pressed = null;
-      if (click && e.type === "pointerup" && e.pointerType === "mouse") return;
+      if (click && e.type === "pointerup") return;
       released = true;
       passed = null;
       run();
@@ -432,6 +467,7 @@ export default function Snowballs() {
     }, 200);
     box.addEventListener("pointerdown", down);
     box.addEventListener("touchstart", touch, { passive: false });
+    addEventListener("pointerdown", outside);
     addEventListener("pointermove", move);
     addEventListener("pointerup", up);
     addEventListener("pointercancel", up);
@@ -441,6 +477,7 @@ export default function Snowballs() {
       resized.disconnect();
       box.removeEventListener("pointerdown", down);
       box.removeEventListener("touchstart", touch);
+      removeEventListener("pointerdown", outside);
       removeEventListener("pointermove", move);
       removeEventListener("pointerup", up);
       removeEventListener("pointercancel", up);

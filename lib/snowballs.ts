@@ -183,14 +183,20 @@ export function restingHeights(stack: Stack, ground: number) {
 
 // Puts a ball down: on the nearest stack under it, or else on the snow, next
 // to anything in the way. One ball too many is allowed: it brings the stack
-// down (see topple).
-export function drop(stacks: Stack[], ball: Ball, width: number): Stack[] {
+// down (see topple). With `onto` it need not be above the stack: a finger is
+// less exact than a mouse.
+export function drop(
+  stacks: Stack[],
+  ball: Ball,
+  width: number,
+  onto = false,
+): Stack[] {
   const gap = (s: Stack) => Math.abs(s[0].x - ball.x);
   const near = stacks
     .filter((s) => gap(s) < s[0].r + ball.r)
     .sort((a, b) => gap(a) - gap(b));
   const open = near.find(
-    (s) => s.length <= maxStack && ball.y > s[0].y + s[0].r * 0.6,
+    (s) => s.length <= maxStack && (onto || ball.y > s[0].y + s[0].r * 0.6),
   );
   if (open)
     return stacks.map((s) =>

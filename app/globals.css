@@ -7794,9 +7794,17 @@ body footer[role="contentinfo"]:has(.footer-snow) .footer-socials a {
   touch-action: none;
   cursor: grab;
 }
+/* fingers get more room around a ball */
+@media (pointer: coarse) {
+  .ball-reach {
+    stroke: transparent;
+    stroke-width: 20px;
+  }
+}
 /* while a ball is held, nothing under it reacts */
 .footer-balls.holding {
   pointer-events: auto;
+  touch-action: none;
   cursor: grabbing;
 }
 .footer-balls.holding * {
