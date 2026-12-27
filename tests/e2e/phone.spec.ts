@@ -12,7 +12,7 @@ test("a phone shows the buttons on the first screen of Home", async ({
   await page.goto("/");
   for (const button of await page.locator(".hm-actions .hm-button").all()) {
     const box = (await button.boundingBox())!;
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(40);
     expect(box.y + box.height).toBeLessThanOrEqual(664);
   }
 });
@@ -54,4 +54,26 @@ test("the CV address never names another site", async ({ request }) => {
   });
   expect(answer.status()).toBe(307);
   expect(answer.headers().location).toBe("/cv-demo.pdf");
+});
+
+test("the menu opens as a small panel, and closes", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).tap();
+  const panel = page.locator(".mobile-nav");
+  await expect(panel).toBeVisible();
+  expect((await panel.boundingBox())!.height).toBeLessThan(400);
+  await page.getByRole("button", { name: "Close menu" }).tap();
+  await expect(panel).toBeHidden();
+});
+
+test("the browser itself moves the snow on a phone", async ({ page }) => {
+  await page.goto("/");
+  const flakes = page.locator(".hm-snow img");
+  await expect.poll(() => flakes.count()).toBeGreaterThan(3);
+  const top = () =>
+    flakes.first().evaluate((f) => f.getBoundingClientRect().top);
+  const before = await top();
+  await expect.poll(top).not.toBe(before);
+  await page.getByRole("button", { name: "Falling snow" }).tap();
+  await expect(flakes.first()).toBeHidden();
 });

@@ -117,7 +117,7 @@ export default function Header({
               className="hamburger"
               id="hamburger"
               aria-expanded={open}
-              aria-label="Open menu"
+              aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => setOpen(!open)}
             >
               <span />

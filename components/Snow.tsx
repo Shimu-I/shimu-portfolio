@@ -2,7 +2,8 @@
 import { useEffect, useRef } from "react";
 import { drawFlakes } from "@/lib/flakes";
 import type { Hero } from "@/lib/hero";
-import { everyFrame, onPhone, sameScreen } from "@/lib/pace";
+import { onPhone } from "@/lib/pace";
+import { phoneSnow } from "@/lib/phone-snow";
 
 type Flake = {
   x: number;
@@ -27,12 +28,20 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (onPhone() && !still) {
+      canvas.hidden = true;
+      const clear = phoneSnow(canvas, settings);
+      return () => {
+        clear();
+        canvas.hidden = false;
+      };
+    }
     const { amount, smallest, largest, color, shapes } = settings;
     const sprites = drawFlakes(color);
     const mouse = { x: -999, y: -999 };
     let w = 0;
     let h = 0;
-    let stop = () => {};
+    let frame = 0;
     let flakes: Flake[] = [];
     let popped = 0;
 
@@ -54,13 +63,12 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
         pop: 0,
       };
     };
-    const draw = (steps = 1) => {
+    const draw = () => {
       ctx.clearRect(0, 0, w, h);
       flakes.forEach((f, i) => {
         if (f.gone) {
           if (f.pop) {
-            const t = 1 - f.pop / 24;
-            f.pop = Math.max(0, f.pop - steps);
+            const t = 1 - f.pop-- / 24;
             ctx.globalAlpha = 1 - t;
             ctx.fillStyle = "#9cc8ff";
             for (let k = 0; k < 6; k++) {
@@ -77,11 +85,10 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
               ctx.fill();
             }
           }
-          f.gone = Math.max(0, f.gone - steps);
-          if (!f.gone) flakes[i] = make(true);
+          if (!--f.gone) flakes[i] = make(true);
           return;
         }
-        for (let step = 0; step < steps && !still; step++) {
+        if (!still) {
           const dx = f.x - mouse.x;
           const dy = f.y - mouse.y;
           const d = Math.hypot(dx, dy);
@@ -114,13 +121,15 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
         ctx.restore();
       });
     };
+    const loop = () => {
+      draw();
+      frame = requestAnimationFrame(loop);
+    };
     const size = () => {
-      if (sameScreen(w, h, canvas)) return;
       w = canvas.width = canvas.clientWidth;
       h = canvas.height = canvas.clientHeight;
       // fewer on small screens
-      const share = (w * h) / (onPhone() ? 2000000 : 1200000);
-      const count = Math.round(amount * Math.min(1, share));
+      const count = Math.min(amount, Math.round((amount * w * h) / 1200000));
       flakes = Array.from({ length: count }, () => make(false));
       draw();
     };
@@ -149,17 +158,13 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
     };
 
     size();
-    if (!still)
-      stop = everyFrame((steps) => {
-        // switched off with the button: nothing to draw
-        if (document.documentElement.dataset.snow !== "off") draw(steps);
-      });
+    if (!still) frame = requestAnimationFrame(loop);
     addEventListener("resize", size);
     addEventListener("pointermove", move);
     addEventListener("click", click, true);
     document.addEventListener("pointerleave", leave);
     return () => {
-      stop();
+      cancelAnimationFrame(frame);
       removeEventListener("resize", size);
       removeEventListener("pointermove", move);
       removeEventListener("click", click, true);
