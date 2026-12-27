@@ -256,9 +256,14 @@ test("the snow that flies up stays inside the footer", async ({ page }) => {
   let seen = 0;
   for (let x = 200; x < 700; x += 20) {
     await page.mouse.move(x, y);
-    const tops = await page
-      .locator(".footer-crumbs path")
-      .evaluateAll((all) => all.map((c) => c.getBoundingClientRect().top));
+    // found and measured in one go: a moment later some have landed and are
+    // gone, and would measure as 0
+    const tops = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll(".footer-crumbs path"),
+        (c) => c.getBoundingClientRect().top,
+      ),
+    );
     seen = Math.max(seen, tops.length);
     // they come out of the snow, in the lower half
     for (const top of tops)
