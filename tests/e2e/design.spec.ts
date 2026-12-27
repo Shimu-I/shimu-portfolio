@@ -110,3 +110,24 @@ test("designs phones and computers apart, from the admin", async ({ page }) => {
   await expect(visitor.locator(".ct-status")).toBeVisible();
   await expect(visitor.locator(".nav-inner")).toHaveCSS("height", "48px");
 });
+
+test("every page in the phone design ends with the footer and its snow", async ({
+  page,
+}) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("admin@example.com");
+  await page.getByLabel("Password").fill("correct-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/design");
+  await page.getByRole("button", { name: "Phone", exact: true }).click();
+  const site = page.frameLocator('iframe[title="Live preview of your site"]');
+  for (const name of ["Home", "Projects", "Certificates", "CV", "Contact"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.locator("iframe")).toHaveAttribute(
+      "src",
+      new RegExp(`/${name.toLowerCase()}/preview`),
+    );
+    await expect(site.locator("path.footer-snow-ground")).toBeVisible();
+  }
+});

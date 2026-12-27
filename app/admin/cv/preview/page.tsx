@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import { requireAdmin } from "@/lib/auth";
 import { cleanCv } from "@/lib/cv";
@@ -32,6 +33,9 @@ export default async function Preview({
         head={head(pages, "cv")}
         file={cleanCv(draft ?? row?.value).value.file}
       />
+      <div className="cms-still">
+        <Footer page="/cv" />
+      </div>
     </>
   );
 }

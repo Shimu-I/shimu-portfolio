@@ -29,7 +29,7 @@ export default function LiveFooter({
   // one footer stands for all pages, so it has snow if any of them has
   const snow = pages.some((p) => !footer.noSnow.includes(p));
   return (
-    <FooterView footer={footer}>
+    <FooterView footer={footer} still>
       {snow && <FooterSnow noSnow={[]} />}
     </FooterView>
   );

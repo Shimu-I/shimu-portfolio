@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import { requireAdmin } from "@/lib/auth";
 import { cleanContact } from "@/lib/site";
@@ -25,6 +26,9 @@ export default async function Preview({
         contact={cleanContact(draft ?? row?.value).value}
         head={head(pages, "contact")}
       />
+      <div className="cms-still">
+        <Footer page="/contact" />
+      </div>
     </>
   );
 }

@@ -26,10 +26,17 @@ const specks = [
 // Snow along the bottom edge of the footer, to make snowmen with, and a
 // few specks falling behind the text. It lies over the footer's own padding
 // and adds no height. The admin chooses the pages without it.
-export default function FooterSnow({ noSnow }: { noSnow: string[] }) {
+export default function FooterSnow({
+  noSnow,
+  page,
+}: {
+  noSnow: string[];
+  // the page an admin preview stands for
+  page?: string;
+}) {
   const path = usePathname();
   const ref = useRef<HTMLDivElement>(null);
-  const none = noSnow.includes(pageOf(path));
+  const none = noSnow.includes(page ?? pageOf(path));
   useEffect(() => {
     if (!none) return restOffScreen(ref.current!);
   }, [none]);

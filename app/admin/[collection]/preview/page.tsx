@@ -1,5 +1,7 @@
 import Link from "next/link";
+import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
+import { collections } from "@/lib/collections";
 import { listDrafts, listRows, open, withDrafts } from "@/lib/content-db";
 import { publishAll } from "../actions";
 import { cleanButtons } from "@/lib/projects";
@@ -58,6 +60,9 @@ export default async function Preview({
         editing={id ?? null}
         buttons={cleanButtons(buttons.draft ?? buttons.row?.value).value}
       />
+      <div className="cms-still">
+        <Footer page={collections[key].path} />
+      </div>
     </>
   );
 }
