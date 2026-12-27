@@ -4,6 +4,7 @@ import {
   boxHeight,
   clearSnow,
   drop,
+  footing,
   freshSnow,
   heapSnow,
   lift,
@@ -175,6 +176,7 @@ export default function Snowballs() {
       reach: number,
       every = 180,
       force = 1,
+      keep = 0,
     ) => {
       const deep = ground(to);
       const got = clearSnow(
@@ -183,6 +185,7 @@ export default function Snowballs() {
         Math.min(from, to) - reach,
         Math.max(from, to) + reach,
         width,
+        keep,
       );
       owed += got;
       while (owed > every) {
@@ -252,7 +255,8 @@ export default function Snowballs() {
           busy = true;
           continue;
         }
-        restingHeights(stack, ground(stack[0].x)).forEach((rest, i) => {
+        const foot = footing(stack, ground(first.x));
+        restingHeights(stack, foot).forEach((rest, i) => {
           const b = stack[i];
           if (b.squash > 0.02) {
             b.squash *= 0.85;
@@ -312,7 +316,7 @@ export default function Snowballs() {
     const place = (e: PointerEvent): Point => {
       const area = box.getBoundingClientRect();
       const x = Math.min(width, Math.max(0, e.clientX - area.left));
-      return { x, y: Math.min(area.height + 60, area.bottom - e.clientY) };
+      return { x, y: Math.min(area.height - 10, area.bottom - e.clientY) };
     };
     const make = (x: number, r: number): Ball => ({
       id: ++lastId,
@@ -340,7 +344,7 @@ export default function Snowballs() {
       target = at;
       if (found) {
         held = { ...found, fall: 0, squash: 0 };
-        held.to = held.melting = undefined;
+        held.to = held.melting = held.foot = undefined;
         stacks = lift(stacks, found.id);
         pressed = target;
         target = { x: held.x, y: held.y + 12 }; // it comes up a little
@@ -355,7 +359,9 @@ export default function Snowballs() {
       if (held) {
         if (e.pointerId !== pointer || released) return;
         target = place(e);
+        // all of the ball stays inside the footer
         target.x = Math.min(width - held.r, Math.max(held.r, target.x));
+        target.y = Math.min(box.clientHeight - held.r - 2, target.y);
         run();
         return;
       }
@@ -369,7 +375,8 @@ export default function Snowballs() {
       const from =
         passed && passed.y < ground(passed.x) + 16 ? passed.x : now.x;
       const inSnow = now.y >= 0 && now.y < ground(now.x);
-      if (inSnow && take(from, now.x, 5, 80, 1.7)) run();
+      // it only brushes the top off; most of the pile stays
+      if (inSnow && take(from, now.x, 3, 45, 1.3, 0.6)) run();
       passed = target = now;
       if (stacks.some((s) => s.length > 1)) run();
     };
@@ -408,17 +415,19 @@ export default function Snowballs() {
         snow = [...full];
       }
       // every visit starts with one small snowman, on the right
-      if (!width || !lastId)
-        stacks = [[make(now * 0.75, 11.5), make(now * 0.75, 9.5)]];
-      else for (const b of stacks.flat()) b.x *= now / width;
+      if (!width || !lastId) {
+        const first = make(now * 0.75, 11.5);
+        first.foot = 0; // his foot is in the snow
+        stacks = [[first, make(first.x, 9.5)]];
+      } else for (const b of stacks.flat()) b.x *= now / width;
       width = now;
       run();
     });
     resized.observe(box);
     const snowing = setInterval(() => {
       if (document.hidden || held || !width) return;
-      if (snowAgain(snow, full, stacks, 0.3, width)) run();
-    }, 500);
+      if (snowAgain(snow, full, 0.35)) run();
+    }, 200);
     box.addEventListener("pointerdown", down);
     box.addEventListener("touchstart", touch, { passive: false });
     addEventListener("pointermove", move);
@@ -474,14 +483,16 @@ export default function Snowballs() {
             ))}
           </g>
         ))}
-        {crumbs.map((c, i) => (
-          <path
-            key={i}
-            d="M-1-.6L.2-1 1.100.1.5 1-.7.7z"
-            fill={i % 3 ? "#e6effb" : "#b5cdec"}
-            transform={`translate(${c.x} ${-c.y}) rotate(${c.x * 9}) scale(${c.r * 1.2})`}
-          />
-        ))}
+        <g className="footer-crumbs">
+          {crumbs.map((c, i) => (
+            <path
+              key={i}
+              d="M-1-.6L.2-1 1.100.1.5 1-.7.7z"
+              fill={i % 3 ? "#e6effb" : "#b5cdec"}
+              transform={`translate(${c.x} ${-c.y}) rotate(${c.x * 9}) scale(${c.r * 1.2})`}
+            />
+          ))}
+        </g>
       </svg>
       <svg
         className="footer-drift"

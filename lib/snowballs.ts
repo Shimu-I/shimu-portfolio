@@ -10,19 +10,19 @@ export type Ball = {
   angle: number;
   squash: number; // 1 right after landing, then back to 0
   to?: number; // where it is tumbling to
+  foot?: number; // how high the lowest ball of a stack stands
   melting?: boolean; // it blends into the snow once it lies still
 };
 // Balls standing on each other, the lowest first.
 export type Stack = Ball[];
 
 export const maxStack = 3;
-export const maxRadius = 42;
+export const maxRadius = 36; // three of these still fit in the footer
 const maxBalls = 15;
 
 // The snow is a row of columns, spread over the width of the footer.
 export const columns = 320;
 const thin = 2; // what stays behind where snow was taken away
-const packed = 5; // no deeper than this around a ball
 
 export const boxHeight = 100; // of the drawing
 
@@ -76,13 +76,15 @@ export function snowHeight(snow: number[], x: number, width: number) {
 }
 
 // Takes the snow between two places away and returns how much it was, in
-// square px. What is left has soft edges.
+// square px. What is left has soft edges. `keep` is the part of the full
+// height that stays, 0 to 1.
 export function clearSnow(
   snow: number[],
   full: number[],
   from: number,
   to: number,
   width: number,
+  keep = 0,
 ) {
   const px = width / (columns - 1);
   const widest = 50;
@@ -93,7 +95,8 @@ export function clearSnow(
     // deep snow leaves a longer slope
     const edge = Math.min(widest, Math.max(9, full[i] * 0.7));
     const out = Math.max(0, from - i * px, i * px - to) / edge;
-    const left = Math.max(thin, full[i] * Math.min(1, out) ** 2);
+    const part = keep + (1 - keep) * Math.min(1, out) ** 2;
+    const left = Math.max(thin, full[i] * part);
     if (snow[i] > left) {
       taken += (snow[i] - left) * px;
       snow[i] = left;
@@ -124,23 +127,14 @@ export function heapSnow(
 }
 
 // New snow slowly covers what was cleared. Says whether anything changed.
-export function snowAgain(
-  snow: number[],
-  full: number[],
-  stacks: Stack[],
-  amount: number,
-  width: number,
-) {
+export function snowAgain(snow: number[], full: number[], amount: number) {
   let changed = false;
   for (let i = 0; i < columns; i++) {
-    const x = (i / (columns - 1)) * width;
-    const near = stacks.some((s) => Math.abs(s[0].x - x) < s[0].r + 2);
-    const most = near ? Math.min(packed, full[i]) : full[i];
     // the hills grow faster, so that they are not behind for long
     const more = amount * Math.max(1, full[i] / 15);
     // a heap left by melted balls settles in the same way
     if (snow[i] > full[i]) snow[i] = Math.max(full[i], snow[i] - amount);
-    else if (snow[i] < most) snow[i] = Math.min(most, snow[i] + more);
+    else if (snow[i] < full[i]) snow[i] = Math.min(full[i], snow[i] + more);
     else continue;
     changed = true;
   }
@@ -169,6 +163,15 @@ export function lump(id: number) {
     return `${(r * Math.cos(a)).toFixed(3)} ${(r * Math.sin(a)).toFixed(3)}`;
   });
   return `M${points.join("L")}z`;
+}
+
+// Snow that comes back covers the foot of a stack. When it gets deeper than
+// that, the stack comes up with it, so that a snowman is never buried.
+export function footing(stack: Stack, ground: number) {
+  const [first] = stack;
+  const foot = first.foot ?? ground;
+  first.foot = Math.max(ground - first.r * 0.6, Math.min(ground, foot));
+  return first.foot;
 }
 
 // Where each ball of a stack comes to rest. They sink into each other a bit.

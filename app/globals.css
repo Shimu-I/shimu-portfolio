@@ -7778,13 +7778,6 @@ body footer[role="contentinfo"]:has(.footer-snow) .footer-socials a {
   user-select: none;
   -webkit-user-select: none;
 }
-/* a tall snowman may stick out at the top, but not at the sides */
-.footer-balls {
-  overflow: clip visible;
-}
-.footer-balls-art {
-  overflow: visible;
-}
 /* measured from the bottom of the footer */
 .footer-balls-art > g {
   transform: translateY(100%);
