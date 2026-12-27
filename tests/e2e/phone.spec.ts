@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test.use({
   viewport: { width: 390, height: 664 },
@@ -134,4 +134,72 @@ test("a tapped snowflake melts into ice dust", async ({ page }) => {
   });
   expect(slid).toBeLessThan(1);
   await expect(page.locator(".hm-dust")).toHaveCount(0);
+});
+
+// Fingers on the snow in the footer. The ball numbers 1 and 2 are the snowman
+// that is always there.
+const snow = async (page: Page) => {
+  await page.goto("/");
+  const snowmen = page.locator("[data-stack]:has(.snowman-eyes)");
+  await page.locator("footer").scrollIntoViewIfNeeded();
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  await expect(snowmen).toHaveCount(1);
+  const screen = await page.context().newCDPSession(page);
+  const touch = (type: string, at?: number[]) =>
+    screen.send("Input.dispatchTouchEvent", {
+      type: type as "touchStart",
+      touchPoints: at ? [{ x: at[0], y: at[1] }] : [],
+    });
+  const settled = () =>
+    expect(page.locator(".footer-balls.holding")).toHaveCount(0);
+  const drag = async (from: number[], to: number[]) => {
+    await touch("touchStart", from);
+    for (let i = 1; i <= 12; i++)
+      await touch(
+        "touchMove",
+        from.map((v, n) => v + ((to[n] - v) * i) / 12),
+      );
+    await touch("touchEnd");
+    await settled();
+  };
+  const tap = async (at: number[]) => {
+    await touch("touchStart", at);
+    // fingers tremble
+    await touch("touchMove", [at[0] + 4, at[1] - 3]);
+    await touch("touchEnd");
+  };
+  const middle = async (n: number) => {
+    const ball = page.locator(
+      `[data-ball]:not([data-ball="1"], [data-ball="2"]) >> nth=${n}`,
+    );
+    const b = (await ball.locator("circle").first().boundingBox())!;
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  // two balls, rolled out of the snow
+  await drag([30, 652], [130, 652]);
+  await drag([260, 652], [200, 652]);
+  await expect(page.locator('[data-stack="1"]')).toHaveCount(2);
+  return { snowmen, drag, tap, middle, settled };
+};
+
+test("a snowman is made on a phone by dragging", async ({ page }) => {
+  const { snowmen, drag, middle } = await snow(page);
+  const [x, y] = await middle(1);
+  const base = await middle(0);
+  // taken beside its edge, and let go only just above the other
+  await drag([x + 18, y - 12], [base[0] + 6, base[1] - 22]);
+  await expect(snowmen).toHaveCount(2);
+});
+
+test("a snowman is made on a phone with taps", async ({ page }) => {
+  const { snowmen, tap, middle, settled } = await snow(page);
+  const base = await middle(0);
+  await tap(await middle(1));
+  await expect(page.locator(".footer-balls.holding")).toHaveCount(1);
+  // it waits in the air until the next tap says where it goes
+  await tap(base);
+  await settled();
+  await expect(snowmen).toHaveCount(2);
 });

@@ -74,6 +74,12 @@ test("a ball rolled against another one stays beside it", () => {
   ]);
 });
 
+test("a ball carried by a finger lands on the one it is let go over", () => {
+  const stacks = drop([], ball(1, 100), 800);
+  const low = { ...ball(2, 105), y: 5 };
+  expect(ids(drop(stacks, low, 800, true))).toEqual([[1, 2]]);
+});
+
 test("the snow is one thick layer from side to side, under the footer's text", () => {
   const icons = { left: 1180, right: 1250, bottom: 42 };
   const snow = freshSnow(1370, [icons]);
