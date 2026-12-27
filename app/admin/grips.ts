@@ -1,12 +1,12 @@
-import type { PhoneLook } from "@/lib/styles";
+import type { Look } from "@/lib/styles";
 
 type Grip = [
   name: string,
   title: string,
   // what a drag of so many pixels does
-  drag: (dx: number, dy: number, was: Start) => PhoneLook,
+  drag: (dx: number, dy: number, was: Start) => Look,
 ];
-type Start = PhoneLook & { boxWidth: number; room: number; zoom: number };
+type Start = Look & { boxWidth: number; room: number; zoom: number };
 
 const grips: Grip[] = [
   [
@@ -36,12 +36,12 @@ const grips: Grip[] = [
   ],
 ];
 
-// The handles around the picked part of the page, inside the phone preview.
-export function makeGrips(onDrag: (part: PhoneLook) => void) {
+// The handles around the picked part of the page, inside the preview.
+export function makeGrips(onDrag: (part: Look) => void) {
   const frame = document.createElement("div");
   frame.className = "cms-grips";
   let el: Element | null = null;
-  let look: () => PhoneLook = () => ({});
+  let look: () => Look = () => ({});
   let next = 0;
 
   for (const [name, title, drag] of grips) {
@@ -87,7 +87,7 @@ export function makeGrips(onDrag: (part: PhoneLook) => void) {
   return {
     frame,
     hide,
-    show(part: Element, lookOf: () => PhoneLook) {
+    show(part: Element, lookOf: () => Look) {
       hide();
       el = part;
       look = lookOf;

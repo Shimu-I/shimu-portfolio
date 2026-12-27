@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import type { View } from "@/lib/design";
 import { styleSheet, type Styles } from "@/lib/styles";
 import { makeGrips } from "./grips";
 
@@ -50,26 +51,27 @@ function kindOf(el: Element) {
 
 // Inside a preview frame: while editing is on, a click picks what is under it
 // and tells the editor beside the frame. "Edit text" picks words only; the
-// phone view picks anything.
+// design tools pick anything.
 export default function TextTool() {
   useEffect(() => {
     if (window.parent === window) return;
     let on = false;
-    let phone = false;
+    // which kind of screen is being designed, if not only words are picked
+    let view = "";
     let styles: Styles | null = null;
     let chosen: Element | null = null;
     const send = (message: object) =>
       window.parent.postMessage(message, location.origin);
-    const grips = makeGrips((part) => send({ type: "cms-phone-look", part }));
+    const grips = makeGrips((part) => send({ type: "cms-look", part }));
     const mark = (el: Element | null) => {
       chosen?.classList.remove("cms-picked");
       chosen = el;
       el?.classList.add("cms-picked");
-      if (el && phone) {
+      if (el && view) {
         const at = pathTo(el);
         grips.show(
           el,
-          () => styles?.rules.find((r) => r.at === at)?.phone ?? {},
+          () => styles?.rules.find((r) => r.at === at)?.[view as View] ?? {},
         );
       } else grips.hide();
     };
@@ -81,12 +83,12 @@ export default function TextTool() {
         sheet.id = "cms-styles";
         document.head.append(sheet);
       }
-      sheet.textContent = styleSheet(styles, on && phone);
+      sheet.textContent = styleSheet(styles, on && !!view);
     };
     const pick = (el: Element) => {
       const words = wordsOf(el).trim();
       const at = pathTo(el);
-      if (!at || (!phone && (!words || words.length > 600))) return mark(null);
+      if (!at || (!view && (!words || words.length > 600))) return mark(null);
       mark(el);
       const css = getComputedStyle(el);
       const px = (v: string) => Math.round(parseFloat(v) || 0);
@@ -113,12 +115,12 @@ export default function TextTool() {
     const listen = (e: MessageEvent) => {
       if (e.origin !== location.origin) return;
       if (e.data?.type === "cms-text-mode") {
-        const other = phone !== !!e.data.phone;
+        const other = view !== e.data.view;
         on = !!e.data.on;
-        phone = !!e.data.phone;
+        view = e.data.view;
         const root = document.documentElement;
         root.toggleAttribute("data-text-edit", on);
-        root.toggleAttribute("data-phone-edit", on && phone);
+        root.toggleAttribute("data-phone-edit", on && !!view);
         if (!on || other) mark(null);
         paint();
       }
@@ -135,17 +137,17 @@ export default function TextTool() {
       e.stopPropagation();
       let el = e.target as Element;
       if (grips.frame.contains(el)) return;
-      if (phone) el = el.closest("svg") ?? el;
+      if (view) el = el.closest("svg") ?? el;
       // a word in a heading or a line of a paragraph: take the whole of it
       while (
         el.parentElement &&
         getComputedStyle(el).display === "inline" &&
-        !(phone && el.matches("a, button, img, svg"))
+        !(view && el.matches("a, button, img, svg"))
       )
         el = el.parentElement;
       // one line of a heading, or one stroke of a menu button
       while (
-        phone &&
+        view &&
         el.matches("span, em, b, strong, i") &&
         el.parentElement?.matches("a, button, h1, h2, h3, h4, h5, h6, p")
       )

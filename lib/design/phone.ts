@@ -1,59 +1,33 @@
-// What can be set for the whole site on a phone, from Phone View in the admin.
-// Each choice is a small piece of CSS that wins over app/phone.css; what is
-// left alone keeps the size given there.
+import {
+  barLook,
+  cards,
+  everything,
+  nav,
+  page,
+  root,
+  sky,
+  slider,
+  type Group,
+  type Options,
+} from "./option";
 
-export type PhoneOptions = Record<string, number | string>;
-
-type Slider = {
-  key: string;
-  label: string;
-  min: number;
-  max: number;
-  step?: number;
-  usual: number;
-  unit?: string;
-  css: (value: number) => string;
-};
-type Menu = {
-  key: string;
-  label: string;
-  // the first one is the usual look
-  choices: Record<string, string>;
-};
-export type Option = Slider | Menu;
-export type Group = { name: string; options: Option[] };
-
-const page = "html:root body";
-const nav = `${page} nav[aria-label="Main navigation"]`;
 const panel = `${page} .mobile-nav`;
 const rows = `${page} :is(.tk-tabs,.pj-filters,.ce-chips)`;
-const cards = `${page} :is(.hm-card,.ce-grid .ce-card,.ct-spot,.own-card,.pw,.pw-scroll)`;
 
-const slider = (
-  key: string,
-  label: string,
-  [min, usual, max]: [number, number, number],
-  css: (value: number) => string,
-  more: { step?: number; unit?: string } = {},
-): Slider => ({ key, label, min, max, usual, css, ...more });
+// the menu entries under each other, the picture beside the word
+const list = `${panel}{flex-flow:column!important;justify-content:flex-start!important}${panel} a{flex-direction:row!important;justify-content:flex-start!important;gap:14px!important;padding:10px 12px!important;font-size:15px}${panel} a::after{display:none!important}`;
 
-export const groups: Group[] = [
+// The layout on phones. The usual values are the ones in app/phone.css.
+export const phone: Group[] = [
   {
     name: "Whole site",
     options: [
-      slider(
-        "all",
-        "Size of everything",
-        [70, 100, 130],
-        (v) =>
-          `${page} :is(.hm-hero,.home .hm-section,.ct-page .ct,.own-page,footer .container){zoom:${v / 100}}`,
-        { step: 5, unit: "%" },
-      ),
+      everything,
       slider(
         "side",
         "Space at the sides",
         [6, 16, 36],
-        (v) => `html:root{--gutter:${v}px}`,
+        (v) => `${root}{--gutter:${v}px}`,
       ),
       slider(
         "gap",
@@ -72,78 +46,55 @@ export const groups: Group[] = [
         "corners",
         "Rounded corners of buttons",
         [0, 9, 18],
-        (v) => `html:root{--radius-btn:${v}px}`,
+        (v) => `${root}{--radius-btn:${v}px}`,
       ),
-      {
-        key: "snow",
-        label: "Falling snow",
-        choices: {
-          Shown: "",
-          Hidden: `${page} .hm-snow{display:none!important}`,
-        },
-      },
-      {
-        key: "stars",
-        label: "Stars and lines behind the page",
-        choices: {
-          Shown: "",
-          Hidden: `${page} :is(.hm-stars,.ct-sky){display:none!important}`,
-        },
-      },
+      ...sky,
     ],
   },
   {
     name: "Menu bar",
     options: [
-      {
-        key: "bar",
-        label: "Look",
-        choices: {
-          Glass: "",
-          Solid: `${nav} .nav-inner{background:var(--bg)!important;backdrop-filter:none!important}`,
-          Clear: `${nav} .nav-inner{background:none!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:blur(10px)!important}`,
-          "Full width": `${nav} .nav-inner{margin-top:0!important;border-width:0 0 1px!important;border-radius:0!important;max-width:none!important;width:100%!important}${nav}{padding-inline:0!important}`,
-        },
-      },
+      barLook,
       {
         key: "menu",
         label: "Menu opens as",
         choices: {
-          "Small panel": "",
-          "Half panel at the right": `${panel}{left:auto!important;width:58vw!important}`,
-          "Whole screen": `${panel}{inset:0!important;padding:76px 20px 20px!important;border-radius:0!important;border:0!important}${panel} a{font-size:19px!important;padding-block:14px!important}`,
+          "A second bar": "",
+          "A list": `${list}${panel}{padding:6px!important}`,
+          "A list at the right": `${list}${panel}{left:auto!important;width:58vw!important}`,
+          "Whole screen": `${list}${panel}{inset:0!important;align-content:flex-start!important;padding:78px 20px 20px!important;border-radius:0!important;border:0!important}${panel} a{padding-block:14px!important}`,
         },
       },
       slider(
         "barHeight",
         "Height",
-        [36, 46, 66],
+        [38, 48, 66],
         (v) =>
-          `html:root{--nav-h:${v + 12}px}${nav} .nav-inner{height:${v}px!important}${panel}{top:${v + 14}px}`,
+          `${root}{--nav-h:${v + 12}px}${nav} .nav-inner{height:${v}px!important}${panel}{top:${v + 14}px}`,
       ),
       slider(
         "barCorners",
         "Rounded corners",
-        [0, 13, 24],
+        [0, 14, 24],
         (v) => `${nav} .nav-inner{border-radius:${v}px}`,
       ),
       slider(
         "logo",
         "Name size",
-        [13, 18, 28],
+        [13, 19, 28],
         (v) => `${nav} .nav-logo{font-size:${v}px!important}`,
       ),
       slider(
         "icons",
         "Icon size",
-        [12, 16, 24],
+        [11, 15, 22],
         (v) =>
-          `${nav} :is(.btn-theme,#theme-toggle){font-size:${v}px!important}${nav} .hamburger{zoom:${v / 16}}`,
+          `${nav} :is(.btn-theme,#theme-toggle){font-size:${v}px!important}${nav} .hamburger{zoom:${v / 15}}`,
       ),
       slider(
         "links",
         "Words in the open menu",
-        [12, 15, 24],
+        [10, 13, 24],
         (v) => `${panel} .mobile-nav-link{font-size:${v}px!important}`,
       ),
     ],
@@ -155,7 +106,7 @@ export const groups: Group[] = [
         "title",
         "Titles",
         [18, 26, 42],
-        (v) => `html:root{--fs-page:${v}px}`,
+        (v) => `${root}{--fs-page:${v}px}`,
       ),
       slider(
         "name",
@@ -347,12 +298,12 @@ export const groups: Group[] = [
 ];
 
 // One click for the whole feel; each slider can be moved afterwards.
-export const layouts: Record<string, PhoneOptions> = {
+export const phoneLayouts: Record<string, Options> = {
   Usual: {},
   Compact: {
     all: 90,
     gap: 16,
-    barHeight: 42,
+    barHeight: 44,
     title: 24,
     name: 32,
     button: 38,
@@ -362,30 +313,3 @@ export const layouts: Record<string, PhoneOptions> = {
   "Big text": { all: 110, title: 28, intro: 16, sub: 16 },
   Calm: { snow: "Hidden", stars: "Hidden", bar: "Solid", cards: 8 },
 };
-
-const all = groups.flatMap((g) => g.options);
-
-export function cleanOptions(input: unknown): PhoneOptions | undefined {
-  const typed = (input ?? {}) as Record<string, unknown>;
-  const kept: PhoneOptions = {};
-  for (const o of all) {
-    const v = Object.hasOwn(typed, o.key) ? typed[o.key] : undefined;
-    if ("choices" in o) {
-      if (typeof v === "string" && Object.hasOwn(o.choices, v) && o.choices[v])
-        kept[o.key] = v;
-    } else if (typeof v === "number" && Number.isFinite(v)) {
-      const n = Math.round(Math.min(o.max, Math.max(o.min, v)));
-      if (n !== o.usual) kept[o.key] = n;
-    }
-  }
-  return Object.keys(kept).length ? kept : undefined;
-}
-
-export const optionsCss = (options: PhoneOptions = {}) =>
-  all
-    .map((o) => {
-      const v = options[o.key];
-      if (v === undefined) return "";
-      return "choices" in o ? o.choices[v] : o.css(v as number);
-    })
-    .join("");

@@ -11,11 +11,11 @@ const pages = {
   Footer: "footer",
 };
 
-// Every page of the site as a phone shows it, to change on phones only.
-export default function PhoneView() {
+// Every page of the site, to design on a computer, a tablet or a phone.
+export default function DesignView() {
   const [page, setPage] = useState<keyof typeof pages>("Home");
   return (
-    <>
+    <div className="cms-designing">
       <div className="cms-actions cms-views" role="group" aria-label="Page">
         {(Object.keys(pages) as (keyof typeof pages)[]).map((name) => (
           <button
@@ -29,7 +29,7 @@ export default function PhoneView() {
           </button>
         ))}
       </div>
-      <LivePreview phone src={`/admin/${pages[page]}/preview?embed=1`} />
-    </>
+      <LivePreview design src={`/admin/${pages[page]}/preview?embed=1`} />
+    </div>
   );
 }

@@ -56,12 +56,14 @@ test("the CV address never names another site", async ({ request }) => {
   expect(answer.headers().location).toBe("/cv-demo.pdf");
 });
 
-test("the menu opens as a small panel, and closes", async ({ page }) => {
+test("the menu opens as a second bar, like the website's, and closes", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open menu" }).tap();
   const panel = page.locator(".mobile-nav");
   await expect(panel).toBeVisible();
-  expect((await panel.boundingBox())!.height).toBeLessThan(400);
+  expect((await panel.boundingBox())!.height).toBeLessThan(130);
   await page.getByRole("button", { name: "Close menu" }).tap();
   await expect(panel).toBeHidden();
 });
@@ -76,4 +78,44 @@ test("the browser itself moves the snow on a phone", async ({ page }) => {
   await expect.poll(top).not.toBe(before);
   await page.getByRole("button", { name: "Falling snow" }).tap();
   await expect(flakes.first()).toBeHidden();
+});
+
+test("a tapped snowflake melts into a drop", async ({ page }) => {
+  await page.goto("/");
+  const flakes = page.locator(".hm-snow img");
+  await expect.poll(() => flakes.count()).toBeGreaterThan(3);
+  // where a flake is now, away from anything that can be tapped
+  await expect(async () => {
+    const at = await flakes.evaluateAll((all) =>
+      all
+        .map((f) => f.getBoundingClientRect())
+        .map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 }))
+        .find(
+          ({ x, y }) =>
+            x > 5 &&
+            x < innerWidth - 5 &&
+            y > 70 &&
+            y < innerHeight - 20 &&
+            !document.elementFromPoint(x, y)?.closest("a, button"),
+        ),
+    );
+    await page.touchscreen.tap(at!.x, at!.y);
+    await expect(page.locator(".hm-drop")).toHaveCount(1, { timeout: 500 });
+  }).toPass();
+  // it shrinks where it was tapped, and does not slide away
+  const slid = await flakes.evaluateAll((all) => {
+    const flake = all.find((f) => f.getAnimations().length > 1)!;
+    const [, ...melt] = flake.getAnimations();
+    flake.getAnimations().forEach((a) => a.pause());
+    const middle = (ms: number) => {
+      melt.forEach((a) => (a.currentTime = ms));
+      const r = flake.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const from = middle(0);
+    const to = middle(1200);
+    return Math.hypot(to.x - from.x, to.y - from.y);
+  });
+  expect(slid).toBeLessThan(1);
+  await expect(page.locator(".hm-drop")).toHaveCount(0);
 });

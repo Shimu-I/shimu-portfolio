@@ -597,14 +597,14 @@ a.cms-button {
   border: 0;
   transform-origin: 0 0;
 }
-/* the phone, with its controls beside it where there is room */
-.cms-phone {
+/* a preview with its design tools beside it where there is room */
+.cms-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 16px;
 }
-.cms-phone .cms-stage {
+.cms-on-phone .cms-stage {
   box-sizing: content-box;
   flex: 0 1 390px;
   height: min(780px, calc(100vh - 110px));
@@ -612,19 +612,26 @@ a.cms-button {
   border: 7px solid #232b45;
   border-radius: 34px;
 }
-.cms-phone .cms-text {
+.cms-tools .cms-text {
   flex: 1 1 230px;
   max-width: 460px;
 }
 /* the menus scroll by themselves, so the phone stays in view */
 @media (min-width: 1101px) {
-  .cms-phone .cms-text {
+  .cms-tools .cms-text {
     max-height: calc(100vh - 100px);
     overflow-y: auto;
     padding-right: 6px;
     scrollbar-width: thin;
     scrollbar-color: var(--accent) transparent;
   }
+}
+.cms-on-wide .cms-stage {
+  flex: 1 1 520px;
+  height: calc(100vh - 110px);
+}
+.cms-tools.cms-on-wide .cms-text {
+  flex: 0 1 340px;
 }
 .cms-textbox p {
   overflow-wrap: anywhere;
@@ -640,17 +647,19 @@ a.cms-button {
 }
 /* In split view on a laptop the sidebar shrinks to its icons. */
 @media (min-width: 861px) and (max-width: 1600px) {
-  .cms-shell:has(.cms-on) {
+  .cms-shell:has(.cms-on, .cms-designing) {
     grid-template-columns: 76px minmax(0, 1fr);
   }
-  .cms-shell:has(.cms-on) .cms-side :is(.cms-item, .cms-brand) {
+  .cms-shell:has(.cms-on, .cms-designing) .cms-side :is(.cms-item, .cms-brand) {
     font-size: 0;
     justify-content: center;
   }
-  .cms-shell:has(.cms-on) .cms-side :is(.cms-who, .cms-later small) {
+  .cms-shell:has(.cms-on, .cms-designing)
+    .cms-side
+    :is(.cms-who, .cms-later small) {
     display: none;
   }
-  .cms-shell:has(.cms-on) .cms-brand b {
+  .cms-shell:has(.cms-on, .cms-designing) .cms-brand b {
     font-size: 1.2rem;
   }
 }
@@ -756,7 +765,7 @@ html:has(.cms) {
 .cms-k-settings {
   --accent: #e39a2d;
 }
-.cms-k-phone {
+.cms-k-design {
   --accent: #2fc98a;
 }
 .cms-k-own {
@@ -1031,11 +1040,11 @@ html[data-text-edit] body * {
 html[data-text-edit] body :hover:not(:has(:hover)) {
   outline: 1px dashed #6fb0ff;
 }
-/* in the phone view anything can be picked, the menu bar too */
-html[data-phone-edit] body * {
+/* with the design tools anything can be picked, the menu bar too */
+html[data-design-edit] body * {
   cursor: pointer !important;
 }
-html[data-phone-edit] .cms-still :is(nav, .mobile-nav) {
+html[data-design-edit] .cms-still :is(nav, .mobile-nav) {
   pointer-events: auto;
 }
 .cms-picked {
@@ -1068,7 +1077,7 @@ html[data-phone-edit] .cms-still :is(nav, .mobile-nav) {
   font: inherit;
 }
 
-/* the menus of Phone View */
+/* the menus of the Design page */
 .cms-menus {
   display: flex;
   flex-wrap: wrap;
@@ -1084,7 +1093,7 @@ html[data-phone-edit] .cms-still :is(nav, .mobile-nav) {
   padding: 4px 10px;
   border-color: transparent;
 }
-.cms-phone .cms-text .cms-button {
+.cms-tools .cms-text .cms-button {
   min-height: 34px;
   padding: 4px 12px;
   font-size: 14px;
