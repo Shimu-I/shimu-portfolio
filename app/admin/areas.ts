@@ -22,6 +22,12 @@ export const areas: Area[] = [
     href: "/admin/home",
   },
   {
+    icon: "design",
+    name: "Design",
+    what: "Sizes, colours, fonts and layout, on computers and phones.",
+    href: "/admin/design",
+  },
+  {
     icon: "projects",
     name: "Projects",
     what: "Add and manage your projects showcase.",
@@ -38,12 +44,6 @@ export const areas: Area[] = [
     name: "Site Settings",
     what: "Menu, contact details, page titles, theme, CV and footer.",
     href: "/admin/menu",
-  },
-  {
-    icon: "phone",
-    name: "Phone View",
-    what: "See every page on a phone and change it there only.",
-    href: "/admin/phone",
   },
   {
     icon: "own",

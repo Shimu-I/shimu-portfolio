@@ -1,19 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-test("changes the phone view only, from the admin", async ({ page }) => {
+test("designs phones and computers apart, from the admin", async ({ page }) => {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("admin@example.com");
   await page.getByLabel("Password").fill("correct-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await page.setViewportSize({ width: 1400, height: 1000 });
-  await page.goto("/admin/phone");
+  await page.goto("/admin/design");
   await page.getByRole("button", { name: "Contact", exact: true }).click();
+  await page.getByRole("button", { name: "Phone", exact: true }).click();
   const site = page.frameLocator('iframe[title="Live preview of your site"]');
   const status = site.locator(".ct-status");
   const heading = site.locator(".ct-left h2");
   const publish = async () => {
-    const button = page.getByRole("button", { name: "Publish phone view" });
+    const button = page.getByRole("button", { name: "Publish design" });
     await button.click();
     // it leaves once everything is on the site
     await expect(button).toBeHidden();
@@ -63,17 +64,24 @@ test("changes the phone view only, from the admin", async ({ page }) => {
   await expect(site.locator(".ce-stats")).toBeVisible();
 
   // the whole phone: a slider and a menu
-  await page.getByRole("button", { name: "Whole phone" }).click();
+  await page.getByRole("button", { name: "Whole page" }).click();
   await page.getByText("Menu bar", { exact: true }).click();
   await slide("Height", 60);
   await page
     .getByRole("combobox", { name: "Menu opens as" })
     .selectOption("Whole screen");
-  await page.getByRole("button", { name: "Edit phone view" }).click();
+  await page.getByRole("button", { name: "Pick and edit" }).click();
   await site.getByRole("button", { name: "Open menu" }).click();
   await expect(site.locator(".mobile-nav")).toHaveCSS("top", "0px");
   await page.getByText("Titles and text", { exact: true }).click();
   await slide("Titles", 34);
+
+  // the computer has its own values, and the colours are shared
+  await page.getByRole("button", { name: "Desktop", exact: true }).click();
+  await page.getByText("Titles and text", { exact: true }).click();
+  await slide("Titles", 60);
+  await page.getByRole("button", { name: "Colours and fonts" }).click();
+  await page.getByLabel("Dark theme background").fill("#201030");
   await publish();
 
   const visitor = await page.context().newPage();
@@ -86,13 +94,19 @@ test("changes the phone view only, from the admin", async ({ page }) => {
   await visitor.setViewportSize({ width: 1280, height: 800 });
   await expect(visitor.locator(".ct-status")).toBeVisible();
   await expect(visitor.locator(".ct-left h2")).toHaveCSS("zoom", "1");
-  await expect(visitor.locator("h1")).not.toHaveCSS("font-size", "34px");
+  await expect(visitor.locator("h1")).toHaveCSS("font-size", "60px");
+  await expect(visitor.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(32, 16, 48)",
+  );
 
   // put it back
-  await page.getByRole("button", { name: "Reset all phone changes" }).click();
+  await page.getByRole("button", { name: "Reset all of these" }).click();
+  await page.getByRole("button", { name: "Phone", exact: true }).click();
+  await page.getByRole("button", { name: "Reset all of these" }).click();
   await publish();
   await visitor.setViewportSize({ width: 390, height: 844 });
   await visitor.reload();
   await expect(visitor.locator(".ct-status")).toBeVisible();
-  await expect(visitor.locator(".nav-inner")).toHaveCSS("height", "46px");
+  await expect(visitor.locator(".nav-inner")).toHaveCSS("height", "48px");
 });

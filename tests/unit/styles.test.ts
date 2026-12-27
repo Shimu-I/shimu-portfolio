@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { looks } from "../../lib/looks";
-import { cleanOptions, groups, layouts } from "../../lib/phone-options";
+import { looks } from "../../lib/design/looks";
+import { cleanOptions, groups, layouts } from "../../lib/design";
 import { cleanStyles, readable, styleSheet } from "../../lib/styles";
 
 test("only page spots and plain colours reach the style sheet", () => {
@@ -73,39 +73,73 @@ test("designs for one part are kept within their limits", () => {
   ]);
 });
 
-test("whole-phone options: only known ones, and only what is not usual", () => {
+test("options: only known ones, and only what is not usual", () => {
   expect(
-    cleanOptions({
+    cleanOptions("phone", {
       title: 900,
       name: 36,
       bar: "Solid",
-      menu: "Small panel",
+      menu: "A second bar",
       certs: "}body{",
       other: 5,
     }),
   ).toEqual({ title: 42, bar: "Solid" });
-  expect(cleanOptions({ toString: 3, name: "36" })).toBeUndefined();
-  for (const [name, layout] of Object.entries(layouts))
-    expect(cleanOptions(layout) ?? {}, name).toEqual(layout);
+  expect(cleanOptions("wide", { toString: 3, name: "36" })).toBeUndefined();
+  expect(
+    cleanOptions("site", { main: "red;}", night: "#101010", text: "Ubuntu" }),
+  ).toEqual({ night: "#101010", text: "Ubuntu" });
+  for (const view of ["wide", "phone"] as const)
+    for (const [name, layout] of Object.entries(layouts[view]))
+      expect(cleanOptions(view, layout) ?? {}, name).toEqual(layout);
 });
 
-test("every option and look is complete CSS for phones only", () => {
-  const phone = Object.fromEntries(
-    groups.flatMap((g) =>
-      g.options.map((o) => [
-        o.key,
-        "choices" in o ? Object.keys(o.choices).at(-1)! : o.max,
-      ]),
-    ),
-  );
+test("every option and look is complete CSS for its own screens", () => {
+  const all = (part: keyof typeof groups) =>
+    Object.fromEntries(
+      groups[part].flatMap((g) =>
+        g.options.map((o) => [
+          o.key,
+          "choices" in o
+            ? Object.keys(o.choices).at(-1)!
+            : "colour" in o
+              ? "#ff8800"
+              : o.max,
+        ]),
+      ),
+    );
   const rules = Object.keys(looks).map((look, i) => ({
     at: `#part${i}`,
     size: 100,
     color: "",
+    wide: { look },
     phone: { look },
   }));
-  const css = styleSheet(cleanStyles({ rules, phone }).value);
-  expect(css).toMatch(/^@media \(max-width:680px\)\{.*\}$/);
-  expect(css.split("{").length).toBe(css.split("}").length);
-  expect(css).not.toMatch(/undefined|NaN/);
+  const whole = (css: string) => {
+    expect(css.split("{").length).toBe(css.split("}").length);
+    expect(css).not.toMatch(/undefined|NaN/);
+  };
+  for (const view of ["wide", "phone"] as const) {
+    const css = styleSheet(
+      cleanStyles({
+        rules: rules.map((r) => ({
+          ...r,
+          wide: undefined,
+          phone: undefined,
+          [view]: r[view],
+        })),
+        [view]: all(view),
+      }).value,
+    );
+    whole(css);
+    expect(css).toMatch(
+      view === "phone"
+        ? /^@media \(max-width:680px\)\{.*\}$/
+        : /^@media \(min-width:680.02px\)\{.*\}$/,
+    );
+  }
+  const css = styleSheet(cleanStyles({ rules: [], site: all("site") }).value);
+  whole(css);
+  // a font has to be asked for before anything else in the sheet
+  expect(css).toMatch(/^@import url\("https:\/\/fonts\.googleapis\.com/);
+  expect(css.lastIndexOf("@import")).toBeLessThan(css.indexOf("{"));
 });

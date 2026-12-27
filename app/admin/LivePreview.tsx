@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import TextPanel from "./TextPanel";
 import { useStyles } from "./useStyles";
@@ -11,7 +12,7 @@ export default function LivePreview({
   values,
   onMove,
   onShape,
-  phone = false,
+  design = false,
 }: {
   src: string;
   // what the editor beside it holds; without one, the saved page shows
@@ -20,12 +21,10 @@ export default function LivePreview({
   onMove?: (list: string, from: string, to: string) => void;
   // something was resized or reshaped inside the preview
   onShape?: (list: string, key: string, shape: string) => void;
-  // the phone and its controls only
-  phone?: boolean;
+  // every design tool on every size, not only on the phone
+  design?: boolean;
 }) {
-  const [size, setSize] = useState<keyof typeof sizes>(
-    phone ? "Phone" : "Desktop",
-  );
+  const [size, setSize] = useState<keyof typeof sizes>("Desktop");
   // kept here so every size of preview works on the same changes
   const work = useStyles();
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -75,27 +74,24 @@ export default function LivePreview({
     return () => window.removeEventListener("message", moved);
   });
 
+  const view = size === "Phone" ? "phone" : design ? "wide" : undefined;
   const width = sizes[size];
   const scale = Math.min(1, box.width / width) || 1;
   return (
     <div className="cms-live">
       <div className="cms-actions">
-        {!phone && (
-          <>
-            <span>Preview size</span>
-            {(Object.keys(sizes) as (keyof typeof sizes)[]).map((name) => (
-              <button
-                key={name}
-                type="button"
-                className="cms-button cms-quiet"
-                aria-pressed={name === size}
-                onClick={() => setSize(name)}
-              >
-                {name}
-              </button>
-            ))}
-          </>
-        )}
+        <span>Preview size</span>
+        {(Object.keys(sizes) as (keyof typeof sizes)[]).map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="cms-button cms-quiet"
+            aria-pressed={name === size}
+            onClick={() => setSize(name)}
+          >
+            {name}
+          </button>
+        ))}
         <a
           href={src
             .replace(/([?&])(embed|drag)=1&?/g, "$1")
@@ -105,8 +101,15 @@ export default function LivePreview({
         >
           Open in new tab
         </a>
+        {!view && (
+          <Link href="/admin/design" className="cms-button cms-quiet">
+            More design tools
+          </Link>
+        )}
       </div>
-      <div className={size === "Phone" ? "cms-screen cms-phone" : "cms-screen"}>
+      <div
+        className={view ? `cms-screen cms-tools cms-on-${view}` : "cms-screen"}
+      >
         <div className="cms-stage" ref={stage}>
           <iframe
             ref={frame}
@@ -121,10 +124,10 @@ export default function LivePreview({
           />
         </div>
         <TextPanel
-          key={size === "Phone" ? "phone" : "all"}
+          key={view ?? "text"}
           frame={frame}
-          phone={size === "Phone"}
-          open={phone}
+          view={view}
+          open={design}
           work={work}
         />
       </div>

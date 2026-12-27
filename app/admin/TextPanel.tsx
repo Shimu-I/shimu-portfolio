@@ -1,16 +1,24 @@
 "use client";
 import { useEffect, useState, type RefObject } from "react";
+import { groups, layouts, type View } from "@/lib/design";
 import {
   largest,
   smallest,
   type Amount,
-  type PhoneLook,
+  type Look,
   type Rule,
 } from "@/lib/styles";
-import PhoneControls from "./PhoneControls";
-import PhoneSite from "./PhoneSite";
+import DesignPart from "./DesignPart";
+import DesignSite from "./DesignSite";
 import type { StyleWork } from "./useStyles";
 import { publishStyles } from "./styles-actions";
+
+const tabs = {
+  whole: "Whole page",
+  site: "Colours and fonts",
+  part: "Picked part",
+} as const;
+type Tab = keyof typeof tabs;
 
 export type Picked = {
   at: string;
@@ -50,16 +58,17 @@ function type(box: Box, value: string) {
   box.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-// The controls for what was clicked in the preview: a piece of text, or in the
-// phone view any part of the page, changed on phones only.
+// The controls for what was clicked in the preview: a piece of text, or with
+// a view, any part of the page, changed on that kind of screen only.
 export default function TextPanel({
   frame,
-  phone,
+  view,
   open,
   work,
 }: {
   frame: RefObject<HTMLIFrameElement | null>;
-  phone: boolean;
+  // the kind of screen being designed; without one only words are edited
+  view?: View;
   // start with editing on
   open: boolean;
   work: StyleWork;
@@ -67,8 +76,7 @@ export default function TextPanel({
   const { styles, changed, change } = work;
   const rules = styles?.rules;
   const [on, setOn] = useState(open);
-  // the whole phone, or the part that was picked
-  const [whole, setWhole] = useState(true);
+  const [tab, setTab] = useState<Tab>("whole");
   const [picked, setPicked] = useState<Picked | null>(null);
   const [words, setWords] = useState("");
   const [note, setNote] = useState("");
@@ -86,8 +94,9 @@ export default function TextPanel({
       rules: [...styles.rules.filter((r) => r.at !== picked.at), next],
     });
   };
-  const look = rule?.phone ?? {};
-  const onPhone = (part: PhoneLook) => style({ phone: { ...look, ...part } });
+  const look = (view && rule?.[view]) ?? {};
+  const onLook = (part: Look) =>
+    view && style({ [view]: { ...look, ...part } });
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the form is only there once drawn
@@ -98,13 +107,13 @@ export default function TextPanel({
       // the frame was loaded again
       if (e.data?.type === "cms-text-ready") {
         setPicked(null);
-        tell({ type: "cms-text-mode", on, phone });
+        tell({ type: "cms-text-mode", on, view: view ?? "" });
         if (styles) tell({ type: "cms-styles", styles });
       }
       if (e.data?.type === "cms-text") {
         const box = holding(e.data.words);
         setPicked(e.data);
-        setWhole(false);
+        setTab("part");
         setNote("");
         // show the stars of accented words when the box is just this text
         setWords(
@@ -113,28 +122,30 @@ export default function TextPanel({
             : e.data.words,
         );
       }
-      if (e.data?.type === "cms-phone-look") onPhone(e.data.part);
+      if (e.data?.type === "cms-look") onLook(e.data.part);
     };
     window.addEventListener("message", hear);
     return () => window.removeEventListener("message", hear);
   });
 
   useEffect(() => {
-    tell({ type: "cms-text-mode", on, phone });
+    tell({ type: "cms-text-mode", on, view: view ?? "" });
   });
   useEffect(() => {
     if (styles) tell({ type: "cms-styles", styles });
   });
 
   const size = rule?.size ?? 100;
-  const phoneChanges =
-    (rules?.filter((r) => r.phone).length ?? 0) +
-    Object.keys(styles?.phone ?? {}).length;
+  const changes = view
+    ? (rules?.filter((r) => r[view]).length ?? 0) +
+      Object.keys({ ...styles?.site, ...styles?.[view] }).length
+    : 0;
+  const screen = view === "phone" ? "phones" : "computers and tablets";
 
   // a whole card or section has too many words to edit in one box
   const writable =
     !!picked?.words &&
-    (phone ? hasForm && !/^(Box|Picture)/.test(picked.kind) : true);
+    (view ? hasForm && !/^(Box|Picture)/.test(picked.kind) : true);
 
   const apply = () => {
     if (!picked) return;
@@ -180,18 +191,18 @@ export default function TextPanel({
           onClick={() => {
             setOn(!on);
             setPicked(null);
-            setWhole(true);
+            setTab("whole");
           }}
         >
-          {phone ? "Edit phone view" : "Edit text"}
+          {view ? "Pick and edit" : "Edit text"}
         </button>
-        {phone && (
+        {view && (
           <>
             {step("Undo", work.undo)}
             {step("Redo", work.redo)}
           </>
         )}
-        {on && !phone && !picked && (
+        {on && !view && !picked && (
           <small>Click any text in the preview.</small>
         )}
         {!hasForm && changed && styles && (
@@ -204,44 +215,56 @@ export default function TextPanel({
               setNote("Published. It is on your site now.");
             }}
           >
-            {phone ? "Publish phone view" : "Publish text styles"}
+            {view ? "Publish design" : "Publish text styles"}
           </button>
         )}
       </div>
-      {phone && (
+      {view && (
         <div className="cms-menus" role="group" aria-label="What to change">
-          {[true, false].map((w) => (
+          {(Object.keys(tabs) as Tab[]).map((t) => (
             <button
-              key={String(w)}
+              key={t}
               type="button"
               className="cms-button cms-quiet"
-              aria-pressed={whole === w}
+              aria-pressed={tab === t}
               onClick={() => {
-                setWhole(w);
-                if (!w) setOn(true);
+                setTab(t);
+                if (t === "part") setOn(true);
               }}
             >
-              {w ? "Whole phone" : "Picked part"}
+              {tabs[t]}
             </button>
           ))}
         </div>
       )}
-      {phone && whole && styles && (
-        <PhoneSite
-          options={styles.phone ?? {}}
-          onChange={(options) => change({ ...styles, phone: options })}
+      {view && tab === "whole" && styles && (
+        <DesignSite
+          groups={groups[view]}
+          layouts={layouts[view]}
+          options={styles[view] ?? {}}
+          onChange={(options) => change({ ...styles, [view]: options })}
         />
       )}
-      {on && phone && !whole && !picked && (
+      {view && tab === "site" && styles && (
+        <>
+          <DesignSite
+            groups={groups.site}
+            options={styles.site ?? {}}
+            onChange={(options) => change({ ...styles, site: options })}
+          />
+          <small>These change computers and phones alike.</small>
+        </>
+      )}
+      {on && view && tab === "part" && !picked && (
         <small>
-          Click anything on the phone: text, a picture, a button or a card.
-          Changes show on phones only. Turn off “Edit phone view” to open menus
+          Click anything in the preview: text, a picture, a button or a card.
+          Changes show on {screen} only. Turn off “Pick and edit” to open menus
           and project windows.
         </small>
       )}
-      {on && picked && !(phone && whole) && (
+      {on && picked && (!view || tab === "part") && (
         <div className="cms-textbox">
-          {phone && (
+          {view && (
             <p>
               <b>{picked.kind}</b>
               {picked.words && ` “${short(picked.words)}”`}
@@ -258,18 +281,28 @@ export default function TextPanel({
               <button type="button" className="cms-button" onClick={apply}>
                 Change words
               </button>
-              {phone && (
+              {view && (
                 <small>Words change on computers and phones alike.</small>
               )}
             </>
           )}
-          {phone ? (
-            <PhoneControls
+          {view ? (
+            <DesignPart
+              view={view}
               picked={picked}
               look={{ size: rule?.size, ...look }}
-              onLook={onPhone}
+              onLook={onLook}
               onUp={() => tell({ type: "cms-text-up" })}
-              onReset={() => style({ phone: undefined })}
+              onReset={() => style({ [view]: undefined })}
+              onCopy={() => {
+                const other = view === "phone" ? "wide" : "phone";
+                style({ [other]: look });
+                setNote(
+                  other === "phone"
+                    ? "Phones have this look now too."
+                    : "Computers have this look now too.",
+                );
+              }}
             />
           ) : (
             <div className="cms-actions">
@@ -311,19 +344,22 @@ export default function TextPanel({
           )}
         </div>
       )}
-      {phone && phoneChanges > 0 && styles && (
+      {view && changes > 0 && styles && (
         <div className="cms-actions">
-          <small>Changed on phones: {phoneChanges}</small>
+          <small>Changed: {changes}</small>
           <button
             type="button"
             className="cms-button cms-quiet"
             onClick={() =>
               change({
-                rules: styles.rules.map((r) => ({ ...r, phone: undefined })),
+                ...styles,
+                site: undefined,
+                [view]: undefined,
+                rules: styles.rules.map((r) => ({ ...r, [view]: undefined })),
               })
             }
           >
-            Reset all phone changes
+            Reset all of these
           </button>
         </div>
       )}

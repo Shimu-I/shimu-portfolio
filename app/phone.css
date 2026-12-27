@@ -70,7 +70,7 @@
 
   /* ===== Everything a size smaller than on a computer ===== */
   html:root {
-    --nav-h: 58px;
+    --nav-h: 60px;
     --fs-page: 26px;
     font-size: 15px;
   }
@@ -91,47 +91,82 @@
     left: 0;
     will-change: transform;
   }
+  /* what a tapped flake melts into */
+  .hm-dust {
+    position: absolute;
+    border-radius: 50%;
+    background: #dcebff;
+    box-shadow: 0 0 5px 1px rgba(110, 170, 255, 0.8);
+  }
+  [data-theme="light"] .hm-dust {
+    background: #2f6bff;
+    box-shadow: 0 0 4px 1px rgba(47, 107, 255, 0.45);
+  }
   [data-theme="light"] .hm-snow img {
     filter: brightness(0.65) saturate(1.6);
   }
 
-  /* ===== The menu bar: slim, quiet buttons, the crystal inside it ===== */
+  /* ===== The menu bar: the website's own glass bar, a size smaller ===== */
   body nav[aria-label="Main navigation"] .nav-inner {
-    height: 46px;
-    margin-top: 8px;
-    padding: 0 5px 0 48px;
-    border-radius: 13px;
-    border-color: rgba(150, 180, 255, 0.28);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    height: 48px;
+    margin-top: 7px;
+    padding: 0 7px 0 62px;
+    border-radius: 14px;
   }
-  body .nav-crystal {
-    width: 30px;
-    height: 30px;
-    left: 11px;
-    margin-top: -15px;
-    filter: none;
+  body .nav-crystal.large {
+    width: 66px;
+    height: 66px;
+    left: -8px;
+    margin-top: -33px;
   }
-  body .nav-drift {
-    display: none;
+  body .nav-crystal.small {
+    display: block;
+  }
+  body .nav-crystal.one {
+    left: 53px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+  }
+  body .nav-crystal.two {
+    left: 49px;
+    width: 9px;
+    height: 9px;
   }
   body nav[aria-label="Main navigation"] .nav-logo {
-    padding-right: 0;
-    font-size: 18px;
+    padding-right: 14px;
+    font-size: 19px;
+  }
+  body nav[aria-label="Main navigation"] .nav-logo::after,
+  body nav[aria-label="Main navigation"] .nav-actions::before {
+    display: block;
   }
   body nav[aria-label="Main navigation"] .nav-actions {
-    gap: 0;
-    padding-left: 0;
+    gap: 7px;
+    padding-left: 12px;
   }
-  /* no boxes around the three icons; still 40px for the finger */
-  body
-    nav[aria-label="Main navigation"]
-    :is(.btn-theme, #theme-toggle, .hamburger) {
-    width: 40px;
-    height: 40px;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    font-size: 16px;
+  body nav[aria-label="Main navigation"] :is(.btn-theme, .hamburger) {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-btn);
+    font-size: 15px;
+  }
+  body nav[aria-label="Main navigation"] .hamburger {
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(90, 150, 255, 0.7);
+    box-shadow: 0 0 12px rgba(47, 139, 255, 0.35);
+  }
+  body .hamburger span {
+    width: 17px;
+  }
+  /* small to look at, a finger wide to hit */
+  body nav[aria-label="Main navigation"] :is(.btn-theme, .hamburger)::after {
+    content: "";
+    position: absolute;
+    inset: -7px -4px;
   }
   /* the three lines turn into a cross */
   .hamburger[aria-expanded="true"] span:nth-child(1) {
@@ -143,20 +178,25 @@
   .hamburger[aria-expanded="true"] span:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
   }
-  /* the menu: a small panel under the bar, not a whole empty screen */
+  /* the menu: a second strip of the same glass, each picture above its word */
   body .mobile-nav {
-    inset: 60px 12px auto;
-    gap: 2px;
-    padding: 6px;
-    border: 1px solid rgba(150, 180, 255, 0.28);
-    border-radius: 13px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-  }
-  [data-theme="dark"] body .mobile-nav {
-    background: #0b1030;
+    inset: 62px 12px auto;
+    flex-flow: row wrap;
+    justify-content: space-around;
+    gap: 2px 0;
+    padding: 5px 6px;
+    border: 1px solid rgba(150, 180, 255, 0.5);
+    border-radius: 14px;
+    background: linear-gradient(90deg, #2a3478, #0b1030 24% 70%, #283272);
+    box-shadow:
+      inset 0 1px 0 rgba(200, 220, 255, 0.25),
+      inset 0 0 22px rgba(90, 130, 255, 0.18),
+      0 12px 30px rgba(0, 0, 0, 0.45);
   }
   [data-theme="light"] body .mobile-nav {
-    background: #fff;
+    border-color: rgba(60, 100, 210, 0.35);
+    background: linear-gradient(90deg, #c9d8ff, #fff 24% 70%, #d3dfff);
+    box-shadow: 0 12px 30px rgba(15, 40, 110, 0.22);
   }
   body .mobile-nav.open {
     animation: menu-in 0.18s ease-out;
@@ -168,16 +208,39 @@
     }
   }
   body .mobile-nav-link {
-    padding: 10px 12px;
-    font-size: 15px;
-    border-radius: 9px;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 48px;
+    padding: 5px 6px 8px;
+    border-radius: 0;
+    background: none;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.1;
   }
   body .mobile-nav-link .nav-ico svg {
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
   }
   body .mobile-nav-link.active {
-    background: rgba(90, 140, 255, 0.16);
+    color: #a9ccff;
+  }
+  [data-theme="light"] body .mobile-nav-link.active {
+    color: #1d4fd8;
+  }
+  .mobile-nav-link.active .nav-ico {
+    filter: drop-shadow(0 0 6px rgba(77, 141, 255, 0.9));
+  }
+  .mobile-nav-link.active::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #8fc0ff, transparent);
+    box-shadow: 0 0 10px #4d8dff;
   }
 
   /* ===== Tap areas: small to look at, big enough for a finger ===== */

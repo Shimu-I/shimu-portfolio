@@ -1,14 +1,14 @@
 import { requireAdmin } from "@/lib/auth";
 import Shell from "../Shell";
-import PhoneView from "./PhoneView";
+import DesignView from "./DesignView";
 
-export default async function PhonePage() {
+export default async function DesignPage() {
   const { email } = await requireAdmin();
   return (
-    <Shell email={email} here="/admin/phone">
+    <Shell email={email} here="/admin/design">
       <div className="cms-page">
-        <h1>Phone View</h1>
-        <PhoneView />
+        <h1>Design</h1>
+        <DesignView />
       </div>
     </Shell>
   );

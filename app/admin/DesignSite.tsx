@@ -1,13 +1,18 @@
-import { groups, layouts, type PhoneOptions } from "@/lib/phone-options";
+import type { Group, Options } from "@/lib/design";
 import Range from "./Range";
 
-// Sizes and layouts for the whole site on a phone.
-export default function PhoneSite({
+// Sliders, menus and colours for the whole site.
+export default function DesignSite({
+  groups,
+  layouts,
   options,
   onChange,
 }: {
-  options: PhoneOptions;
-  onChange: (options: PhoneOptions) => void;
+  groups: Group[];
+  // ready mixes to start from
+  layouts?: Record<string, Options>;
+  options: Options;
+  onChange: (options: Options) => void;
 }) {
   const set = (key: string, value?: number | string) => {
     const { [key]: _, ...rest } = options;
@@ -15,18 +20,20 @@ export default function PhoneSite({
   };
   return (
     <div className="cms-textbox">
-      <div className="cms-actions" role="group" aria-label="Ready layouts">
-        {Object.keys(layouts).map((name) => (
-          <button
-            key={name}
-            type="button"
-            className="cms-button cms-quiet"
-            onClick={() => onChange(layouts[name])}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      {layouts && (
+        <div className="cms-actions" role="group" aria-label="Ready layouts">
+          {Object.keys(layouts).map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="cms-button cms-quiet"
+              onClick={() => onChange(layouts[name])}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       {groups.map((g, i) => (
         <details key={g.name} className="cms-fold" open={i === 0}>
           <summary>
@@ -51,6 +58,26 @@ export default function PhoneSite({
                   ))}
                 </select>
               </label>
+            ) : "colour" in o ? (
+              <div key={o.key} className="cms-actions">
+                <label className="cms-colour">
+                  <input
+                    type="color"
+                    value={String(options[o.key] ?? o.colour)}
+                    onChange={(e) => set(o.key, e.target.value)}
+                  />
+                  {o.label}
+                </label>
+                {o.key in options && (
+                  <button
+                    type="button"
+                    className="cms-button cms-quiet"
+                    onClick={() => set(o.key)}
+                  >
+                    Usual colour
+                  </button>
+                )}
+              </div>
             ) : (
               <Range
                 key={o.key}

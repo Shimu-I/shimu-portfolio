@@ -1,11 +1,14 @@
 // Sizes and colours given to single pieces of text from the live preview.
 // Each rule names a spot on the page; the words there may change.
 
-import { looks } from "./looks";
-import { cleanOptions, optionsCss, type PhoneOptions } from "./phone-options";
+import { isColor, readable } from "./design/colour";
+import { cleanOptions, fontImports, optionsCss, type Options } from "./design";
+import { looks } from "./design/looks";
 
-// What is different on a phone only. Anything left out follows the computer.
-export type PhoneLook = {
+export { readable };
+
+// The look of one spot on one kind of screen. What is left out stays usual.
+export type Look = {
   // width in percent of the space there is
   width?: number;
   // moved from its place, in pixels, and turned, in degrees
@@ -32,20 +35,24 @@ export type Rule = {
   at: string;
   size: number;
   color: string;
-  phone?: PhoneLook;
+  // on screens wider than a phone, and on phones
+  wide?: Look;
+  phone?: Look;
 };
 export type Styles = {
   rules: Rule[];
-  // set for the whole site on phones
-  phone?: PhoneOptions;
+  // for the whole site: everywhere, on wider screens, and on phones
+  site?: Options;
+  wide?: Options;
+  phone?: Options;
 };
 
 export const defaultStyles: Styles = { rules: [] };
 export const smallest = 60;
 export const largest = 180;
 // pictures and boxes may need a bigger step on a small screen
-export const phoneSmallest = 40;
-export const phoneLargest = 200;
+export const freeSmallest = 40;
+export const freeLargest = 200;
 
 // Only paths of this shape reach the style sheet.
 const spot =
@@ -53,12 +60,10 @@ const spot =
 
 const between = (n: number, low: number, high: number) =>
   Math.round(Math.min(high, Math.max(low, n)));
-const isColor = (c: unknown): c is string =>
-  typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
 
 // The lowest and highest of each number.
 export const limits = {
-  size: [phoneSmallest, phoneLargest],
+  size: [freeSmallest, freeLargest],
   width: [10, 100],
   x: [-300, 300],
   y: [-300, 300],
@@ -72,9 +77,9 @@ export const limits = {
 } as const;
 export type Amount = keyof typeof limits;
 
-function cleanPhone(input: unknown, size: number): PhoneLook | undefined {
+function cleanLook(input: unknown, size: number): Look | undefined {
   const p = (input ?? {}) as Record<string, unknown>;
-  const look: PhoneLook = {};
+  const look: Look = {};
   for (const key of Object.keys(limits) as Amount[])
     if (typeof p[key] === "number" && Number.isFinite(p[key]))
       look[key] = between(p[key], limits[key][0], limits[key][1]);
@@ -97,35 +102,24 @@ export function cleanStyles(input: unknown): { value: Styles } {
     if (at.length > 300 || !spot.test(at)) continue;
     const size = between(Number(r.size) || 100, smallest, largest);
     const color = isColor(r.color) ? r.color : "";
-    const phone = cleanPhone(r.phone, size);
-    if (size === 100 && !color && !phone) rules.delete(at);
-    else rules.set(at, { at, size, color, ...(phone && { phone }) });
+    const wide = cleanLook(r.wide, size);
+    const phone = cleanLook(r.phone, size);
+    if (size === 100 && !color && !wide && !phone) rules.delete(at);
+    else
+      rules.set(at, {
+        at,
+        size,
+        color,
+        ...(wide && { wide }),
+        ...(phone && { phone }),
+      });
   }
-  const phone = cleanOptions((input as Partial<Styles> | null)?.phone);
-  return { value: { rules: [...rules.values()], ...(phone && { phone }) } };
-}
-
-const parts = (color: string) =>
-  [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-
-// how bright a colour looks, from 0 to 1
-function light(rgb: number[]) {
-  const [r, g, b] = rgb.map((v) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-// The chosen colour, moved towards white or black until it can be read.
-export function readable(color: string, theme: "dark" | "light") {
-  let rgb = parts(color);
-  const fine = () =>
-    theme === "dark" ? light(rgb) >= 0.2 : light(rgb) <= 0.18;
-  const towards = theme === "dark" ? 255 : 0;
-  for (let i = 0; i < 20 && !fine(); i++)
-    rgb = rgb.map((v) => Math.round(v + (towards - v) * 0.15));
-  return "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
+  const styles: Styles = { rules: [...rules.values()] };
+  for (const part of ["site", "wide", "phone"] as const) {
+    const options = cleanOptions(part, (input as Styles | null)?.[part]);
+    if (options) styles[part] = options;
+  }
+  return { value: styles };
 }
 
 function colorCss(at: string, color: string) {
@@ -138,27 +132,26 @@ function colorCss(at: string, color: string) {
   return css;
 }
 
-function phoneCss({ at, phone }: Rule, editing: boolean) {
-  if (!phone) return "";
-  const { size, color, align, hide, look, back, x = 0, y = 0 } = phone;
+function lookCss(at: string, part: Look | undefined, editing: boolean) {
+  if (!part) return "";
+  const { size, color, align, hide, look, back, x = 0, y = 0 } = part;
   let css = size ? `${at}{zoom:${size / 100}}` : "";
   if (look) css += looks[look](at);
   const set = (name: string, value: string | number | undefined, unit = "") => {
     if (value !== undefined) css += `${at}{${name}:${value}${unit}!important}`;
   };
-  if (phone.width !== undefined)
-    css += `${at}{width:${phone.width}%!important;max-width:100%!important;flex:0 0 auto!important;box-sizing:border-box!important}`;
-  set("margin-top", phone.top, "px");
-  set("margin-bottom", phone.below, "px");
-  set("padding", phone.pad, "px");
-  set("border-radius", phone.round, "px");
+  if (part.width !== undefined)
+    css += `${at}{width:${part.width}%!important;max-width:100%!important;flex:0 0 auto!important;box-sizing:border-box!important}`;
+  set("margin-top", part.top, "px");
+  set("margin-bottom", part.below, "px");
+  set("padding", part.pad, "px");
+  set("border-radius", part.round, "px");
   set("text-align", align);
   set("background", back);
   if (x || y) set("translate", `${x}px ${y}px`);
-  set("rotate", phone.turn, "deg");
-  if (phone.weight)
-    css += `${at},${at} *{font-weight:${phone.weight}!important}`;
-  if (!hide || !editing) set("opacity", phone.solid && phone.solid / 100);
+  set("rotate", part.turn, "deg");
+  if (part.weight) css += `${at},${at} *{font-weight:${part.weight}!important}`;
+  if (!hide || !editing) set("opacity", part.solid && part.solid / 100);
   if (color) css += colorCss(at, color);
   // the editor still shows what is hidden, faintly, so it can be brought back
   if (hide)
@@ -169,15 +162,27 @@ function phoneCss({ at, phone }: Rule, editing: boolean) {
 }
 
 // The width is the one where app/phone.css begins.
-export function styleSheet({ rules, phone: options }: Styles, editing = false) {
-  const all = rules
-    .map(
-      ({ at, size, color }) =>
-        (size === 100 ? "" : `${at}{zoom:${size / 100}}`) +
-        (color ? colorCss(at, color) : ""),
-    )
-    .join("");
-  const phone =
-    optionsCss(options) + rules.map((r) => phoneCss(r, editing)).join("");
-  return all + (phone && `@media (max-width:680px){${phone}}`);
+const screens = {
+  wide: "(min-width:680.02px)",
+  phone: "(max-width:680px)",
+};
+
+export function styleSheet(styles: Styles, editing = false) {
+  let css =
+    fontImports(styles.site) +
+    optionsCss("site", styles.site) +
+    styles.rules
+      .map(
+        ({ at, size, color }) =>
+          (size === 100 ? "" : `${at}{zoom:${size / 100}}`) +
+          (color ? colorCss(at, color) : ""),
+      )
+      .join("");
+  for (const view of ["wide", "phone"] as const) {
+    const own =
+      optionsCss(view, styles[view]) +
+      styles.rules.map((r) => lookCss(r.at, r[view], editing)).join("");
+    if (own) css += `@media ${screens[view]}{${own}}`;
+  }
+  return css;
 }

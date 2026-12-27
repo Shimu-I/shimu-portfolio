@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { looks } from "@/lib/looks";
-import { limits, type Amount, type PhoneLook } from "@/lib/styles";
+import type { View } from "@/lib/design";
+import { looks } from "@/lib/design/looks";
+import { limits, type Amount, type Look } from "@/lib/styles";
 import Range from "./Range";
 import type { Picked } from "./TextPanel";
 
@@ -8,20 +9,24 @@ const sides = { left: "Left", center: "Centre", right: "Right" } as const;
 const weights = { 400: "Normal", 600: "Half bold", 700: "Bold" } as const;
 const menus = ["Size", "Text", "Space", "Design", "Show"] as const;
 
-// The menus for the part picked on the phone. What is changed here changes on
-// phones only.
-export default function PhoneControls({
+// The menus for the part picked in the preview, on the kind of screen shown.
+export default function DesignPart({
+  view,
   picked,
   look,
   onLook,
   onUp,
   onReset,
+  onCopy,
 }: {
+  view: View;
   picked: Picked;
-  look: PhoneLook;
-  onLook: (part: PhoneLook) => void;
+  look: Look;
+  onLook: (part: Look) => void;
   onUp: () => void;
   onReset: () => void;
+  // gives the other kind of screen the same look
+  onCopy: () => void;
 }) {
   const [menu, setMenu] = useState<(typeof menus)[number]>("Size");
   const range = (key: Amount, label: string, unit = "px", step = 1) => (
@@ -68,7 +73,7 @@ export default function PhoneControls({
         <>
           {range("size", "Size", "%", 5)}
           {range("width", "Width", "%", 5)}
-          <small>Or drag the blue handles on the phone.</small>
+          <small>Or drag the blue handles in the preview.</small>
         </>
       )}
       {menu === "Text" && (
@@ -131,7 +136,7 @@ export default function PhoneControls({
       {menu === "Show" && (
         <div className="cms-actions">
           {button(
-            look.hide ? "Show on phones" : "Hide on phones",
+            `${look.hide ? "Show" : "Hide"} on ${view === "phone" ? "phones" : "computers"}`,
             () => onLook({ hide: look.hide ? undefined : true }),
             !!look.hide,
           )}
@@ -139,7 +144,11 @@ export default function PhoneControls({
       )}
       <div className="cms-actions">
         {picked.up && button("Pick the box around it", onUp)}
-        {button("Same as computer", onReset)}
+        {button("Usual look", onReset)}
+        {button(
+          view === "phone" ? "Copy to computer" : "Copy to phone",
+          onCopy,
+        )}
       </div>
     </>
   );
