@@ -593,6 +593,28 @@ a.cms-button {
   border: 0;
   transform-origin: 0 0;
 }
+/* the phone, with its controls beside it where there is room */
+.cms-phone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.cms-phone .cms-stage {
+  box-sizing: content-box;
+  flex: 0 1 390px;
+  height: min(780px, calc(100vh - 110px));
+  min-height: 420px;
+  border: 7px solid #232b45;
+  border-radius: 34px;
+}
+.cms-phone .cms-text {
+  flex: 1 1 230px;
+  max-width: 460px;
+}
+.cms-textbox p {
+  overflow-wrap: anywhere;
+}
 @media (max-width: 1100px) {
   .cms-on {
     display: block;
@@ -719,6 +741,9 @@ html:has(.cms) {
 }
 .cms-k-settings {
   --accent: #e39a2d;
+}
+.cms-k-phone {
+  --accent: #2fc98a;
 }
 .cms-k-own {
   --accent: #ec4f9c;
@@ -991,6 +1016,13 @@ html[data-text-edit] body * {
 }
 html[data-text-edit] body :hover:not(:has(:hover)) {
   outline: 1px dashed #6fb0ff;
+}
+/* in the phone view anything can be picked, the menu bar too */
+html[data-phone-edit] body * {
+  cursor: pointer !important;
+}
+html[data-phone-edit] .cms-still nav {
+  pointer-events: auto;
 }
 .cms-picked {
   outline: 2px solid #6fb0ff !important;

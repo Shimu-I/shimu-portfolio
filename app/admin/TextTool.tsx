@@ -32,52 +32,104 @@ const wordsOf = (node: Node): string =>
     ? (node.textContent ?? "")
     : Array.from(node.childNodes).map(wordsOf).join("");
 
-// Inside a preview frame: while "Edit text" is on, a click picks the text
-// under it and tells the editor beside the frame.
+// What to call it in the editor.
+function kindOf(el: Element) {
+  if (el.matches("img, svg, canvas, picture, video")) return "Picture";
+  if (el.matches("a, button")) return "Button";
+  if (el.matches("h1, h2, h3, h4, h5, h6")) return "Heading";
+  if (el.matches("input, textarea, select")) return "Box to fill in";
+  if (el.matches("p")) return "Text";
+  // an icon beside the words does not make it a box
+  const inline = Array.from(el.children).every(
+    (c) =>
+      !wordsOf(c).trim() || getComputedStyle(c).display.startsWith("inline"),
+  );
+  return inline && wordsOf(el).trim() ? "Text" : "Box";
+}
+
+// Inside a preview frame: while editing is on, a click picks what is under it
+// and tells the editor beside the frame. "Edit text" picks words only; the
+// phone view picks anything.
 export default function TextTool() {
   useEffect(() => {
     if (window.parent === window) return;
     let on = false;
+    let phone = false;
+    let rules: Rule[] | null = null;
     let chosen: Element | null = null;
     const mark = (el: Element | null) => {
       chosen?.classList.remove("cms-picked");
       chosen = el;
       el?.classList.add("cms-picked");
     };
-    const paint = (rules: Rule[]) => {
+    const paint = () => {
+      if (!rules) return;
       let sheet = document.getElementById("cms-styles");
       if (!sheet) {
         sheet = document.createElement("style");
         sheet.id = "cms-styles";
         document.head.append(sheet);
       }
-      sheet.textContent = styleSheet({ rules });
+      sheet.textContent = styleSheet({ rules }, on && phone);
+    };
+    const pick = (el: Element) => {
+      const words = wordsOf(el).trim();
+      const at = pathTo(el);
+      if (!at || (!phone && (!words || words.length > 600))) return mark(null);
+      mark(el);
+      window.parent.postMessage(
+        {
+          type: "cms-text",
+          at,
+          words,
+          kind: kindOf(el),
+          top: Math.round(parseFloat(getComputedStyle(el).marginTop) || 0),
+          // whether there is a box around it to pick instead
+          up: !!el.parentElement && !!pathTo(el.parentElement),
+        },
+        location.origin,
+      );
     };
     const listen = (e: MessageEvent) => {
       if (e.origin !== location.origin) return;
       if (e.data?.type === "cms-text-mode") {
+        const other = phone !== !!e.data.phone;
         on = !!e.data.on;
-        document.documentElement.toggleAttribute("data-text-edit", on);
-        if (!on) mark(null);
+        phone = !!e.data.phone;
+        const root = document.documentElement;
+        root.toggleAttribute("data-text-edit", on);
+        root.toggleAttribute("data-phone-edit", on && phone);
+        if (!on || other) mark(null);
+        paint();
       }
-      if (e.data?.type === "cms-styles") paint(e.data.rules);
+      if (e.data?.type === "cms-text-up" && chosen?.parentElement)
+        pick(chosen.parentElement);
+      if (e.data?.type === "cms-styles") {
+        rules = e.data.rules;
+        paint();
+      }
     };
     const click = (e: MouseEvent) => {
       if (!on) return;
       e.preventDefault();
       e.stopPropagation();
       let el = e.target as Element;
+      if (phone) el = el.closest("svg") ?? el;
       // a word in a heading or a line of a paragraph: take the whole of it
-      while (el.parentElement && getComputedStyle(el).display === "inline")
+      while (
+        el.parentElement &&
+        getComputedStyle(el).display === "inline" &&
+        !(phone && el.matches("a, button, img, svg"))
+      )
         el = el.parentElement;
-      const words = wordsOf(el).trim();
-      const at = pathTo(el);
-      if (!words || !at || words.length > 600) return mark(null);
-      mark(el);
-      window.parent.postMessage(
-        { type: "cms-text", at, words },
-        location.origin,
-      );
+      // one line of a heading, or one stroke of a menu button
+      while (
+        phone &&
+        el.matches("span, em, b, strong, i") &&
+        el.parentElement?.matches("a, button, h1, h2, h3, h4, h5, h6, p")
+      )
+        el = el.parentElement;
+      pick(el);
     };
     window.addEventListener("message", listen);
     window.addEventListener("click", click, true);
