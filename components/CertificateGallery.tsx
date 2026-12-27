@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- pictures come from any address */
 import { useState } from "react";
 import { sampleCertificates, sampleCounts } from "@/lib/sample-certificates";
+import CertificateFull from "./CertificateFull";
 
 export type Certificate = {
   id: string;
@@ -55,6 +56,21 @@ function Link({ c, text }: { c: Certificate; text: string }) {
   ) : null;
 }
 
+// stands in for a certificate that has no picture
+function Paper({ c, tone }: { c: Certificate; tone: number }) {
+  return (
+    <div
+      className="ce-paper"
+      data-tone={tone % 6}
+      data-issuer={c.issuer}
+      aria-hidden="true"
+    >
+      <b>{c.issuer}</b>
+      <span>{c.title}</span>
+    </div>
+  );
+}
+
 export default function CertificateGallery({
   items,
 }: {
@@ -62,6 +78,8 @@ export default function CertificateGallery({
 }) {
   const [filter, setFilter] = useState("All");
   const [directory, setDirectory] = useState(false);
+  // the certificate shown in full, and the small picture it came from
+  const [full, setFull] = useState<{ c: Certificate; from: HTMLElement }>();
   const all = items.length ? items : sampleCertificates;
   const categories = [...new Set([...groups, ...all.map(groupOf)])];
   const shown = all.filter((c) => filter === "All" || groupOf(c) === filter);
@@ -74,6 +92,23 @@ export default function CertificateGallery({
     : sampleCounts;
   const stats = ["Certificates", "Learning domains", "Platforms"].map(
     (label, i) => [counts[i], label] as const,
+  );
+
+  // covers the small picture, or the name in the directory
+  const opener = (c: Certificate) => (
+    <button
+      type="button"
+      className="ce-open"
+      aria-label={`View ${c.title} in full`}
+      aria-haspopup="dialog"
+      data-track={c.sample ? undefined : "certificate"}
+      data-label={c.title}
+      onClick={(e) => {
+        const card = e.currentTarget.closest(".ce-card")!;
+        const from = card.querySelector<HTMLElement>(".ce-thumb, i")!;
+        setFull({ c, from });
+      }}
+    />
   );
 
   const filters = (
@@ -157,6 +192,7 @@ export default function CertificateGallery({
                         <span>{c.issuer}</span>
                         <span>{c.issued}</span>
                         <Link c={c} text="View credential" />
+                        {opener(c)}
                       </li>
                     ))}
                   </ul>
@@ -181,17 +217,10 @@ export default function CertificateGallery({
                     {c.image ? (
                       <img src={c.image} alt={`${c.title} certificate`} />
                     ) : (
-                      <div
-                        className="ce-paper"
-                        data-tone={all.indexOf(c) % 6}
-                        data-issuer={c.issuer}
-                        aria-hidden="true"
-                      >
-                        <b>{c.issuer}</b>
-                        <span>{c.title}</span>
-                      </div>
+                      <Paper c={c} tone={all.indexOf(c)} />
                     )}
                     {c.sample && <em>Sample</em>}
+                    {opener(c)}
                   </div>
                   <div className="ce-title">
                     <i aria-hidden="true">{mark(c)}</i>
@@ -219,6 +248,14 @@ export default function CertificateGallery({
         )}
         {shown.length === 0 && <p className="ct-empty">Nothing here yet.</p>}
       </div>
+      {full && (
+        <CertificateFull
+          {...full.c}
+          from={full.from}
+          paper={<Paper c={full.c} tone={all.indexOf(full.c)} />}
+          onClose={() => setFull(undefined)}
+        />
+      )}
     </div>
   );
 }
