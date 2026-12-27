@@ -28,6 +28,7 @@ function Picture({ src, name }: { src: string; name: string }) {
     <img
       src={src}
       alt=""
+      loading="lazy"
       ref={(img) => {
         if (img?.complete && !img.naturalWidth) setMissing(true);
       }}
@@ -212,9 +213,17 @@ export default function Channels({ channels }: { channels: Home["channels"] }) {
           </div>
         )}
         <p className="hm-hint">
-          {kept === null
-            ? "Point at a channel to preview it. Click to keep it on screen."
-            : "Kept on screen. Click it again to restart the tour."}
+          {/* home.css shows the one that fits a mouse or a finger */}
+          <span className="hm-by-mouse">
+            {kept === null
+              ? "Point at a channel to preview it. Click to keep it on screen."
+              : "Kept on screen. Click it again to restart the tour."}
+          </span>
+          <span className="hm-by-touch">
+            {kept === null
+              ? "Tap a channel to keep it on screen."
+              : "Kept on screen. Tap it again to restart the tour."}
+          </span>
         </p>
       </div>
     </div>

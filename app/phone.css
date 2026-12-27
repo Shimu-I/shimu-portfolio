@@ -1,0 +1,469 @@
+/* Phones. Everything here is for narrow screens or fingers, so nothing changes
+   on a computer. "body" in front makes these rules win over the page styles,
+   which load later. */
+
+/* ===== Fingers: answer at once, and no hover look that stays behind ===== */
+@media (hover: none) {
+  a,
+  button,
+  input,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body
+    :is(
+      .hm-button,
+      .hm-card,
+      .pj-chip,
+      .ce-card,
+      .btn,
+      .tk-logos li > span
+    ):not(#x):hover {
+    transform: none;
+  }
+  body
+    :is(.hm-button, .pj-chip, .ce-chip, .btn, .tk-tabs button):not(#x):active {
+    transform: scale(0.96);
+    transition-duration: 0.05s;
+  }
+}
+
+@media (max-width: 680px) {
+  /* ===== Speed: no blur over moving snow, no glow that is redrawn ===== */
+  body nav[aria-label="Main navigation"] .nav-inner,
+  body main *,
+  body .mobile-nav {
+    backdrop-filter: none;
+  }
+  /* without the blur the bar needs a solid ground */
+  [data-theme="dark"] body nav[aria-label="Main navigation"] .nav-inner {
+    background: linear-gradient(
+      90deg,
+      #232b6b,
+      #0b1030 30%,
+      #0b1030 70%,
+      #222a68
+    );
+  }
+  [data-theme="light"] body nav[aria-label="Main navigation"] .nav-inner {
+    background: linear-gradient(90deg, #c4d6ff, #fff 30%, #fff 70%, #cedcff);
+  }
+  .orbs-layer {
+    display: none;
+  }
+  body .nav-crystal g {
+    animation: none;
+  }
+  /* the page change, shorter: no tap is answered while it runs
+     (PHONE_LENGTH in components/Stardust.tsx) */
+  ::view-transition-old(.page) {
+    animation-duration: 0.5s;
+  }
+  ::view-transition-new(.page) {
+    animation-duration: 0.24s;
+    animation-delay: 0.26s;
+  }
+  body .home .hm-section {
+    transition-duration: 0.35s;
+  }
+
+  /* ===== Everything a size smaller than on a computer ===== */
+  html:root {
+    --nav-h: 58px;
+    --fs-page: 26px;
+    font-size: 15px;
+  }
+  /* as tall as the screen without its address bar, so nothing behind the page
+     is stretched when that bar slides away */
+  body :is(.hm-snow, .hm-sky, .hm-stars, .ct-sky) {
+    bottom: auto;
+    height: 100lvh;
+  }
+  /* each flake is moved by the browser (lib/phone-snow.ts) */
+  body .hm-snow {
+    overflow: hidden;
+    filter: none;
+  }
+  .hm-snow img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+  [data-theme="light"] .hm-snow img {
+    filter: brightness(0.65) saturate(1.6);
+  }
+
+  /* ===== The menu bar: slim, quiet buttons, the crystal inside it ===== */
+  body nav[aria-label="Main navigation"] .nav-inner {
+    height: 46px;
+    margin-top: 8px;
+    padding: 0 5px 0 48px;
+    border-radius: 13px;
+    border-color: rgba(150, 180, 255, 0.28);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+  body .nav-crystal {
+    width: 30px;
+    height: 30px;
+    left: 11px;
+    margin-top: -15px;
+    filter: none;
+  }
+  body .nav-drift {
+    display: none;
+  }
+  body nav[aria-label="Main navigation"] .nav-logo {
+    padding-right: 0;
+    font-size: 18px;
+  }
+  body nav[aria-label="Main navigation"] .nav-actions {
+    gap: 0;
+    padding-left: 0;
+  }
+  /* no boxes around the three icons; still 40px for the finger */
+  body
+    nav[aria-label="Main navigation"]
+    :is(.btn-theme, #theme-toggle, .hamburger) {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 16px;
+  }
+  /* the three lines turn into a cross */
+  .hamburger[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .hamburger[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+  .hamburger[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  /* the menu: a small panel under the bar, not a whole empty screen */
+  body .mobile-nav {
+    inset: 60px 12px auto;
+    gap: 2px;
+    padding: 6px;
+    border: 1px solid rgba(150, 180, 255, 0.28);
+    border-radius: 13px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="dark"] body .mobile-nav {
+    background: #0b1030;
+  }
+  [data-theme="light"] body .mobile-nav {
+    background: #fff;
+  }
+  body .mobile-nav.open {
+    animation: menu-in 0.18s ease-out;
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  body .mobile-nav-link {
+    padding: 10px 12px;
+    font-size: 15px;
+    border-radius: 9px;
+  }
+  body .mobile-nav-link .nav-ico svg {
+    width: 18px;
+    height: 18px;
+  }
+  body .mobile-nav-link.active {
+    background: rgba(90, 140, 255, 0.16);
+  }
+
+  /* ===== Tap areas: small to look at, big enough for a finger ===== */
+  body :is(.tk-tabs button, .pj-chip, .ce-chip, .ct-page .ct-chip) {
+    height: auto;
+    min-height: 36px;
+    padding: 0 13px;
+    font-size: 14px;
+  }
+  body .ce-view {
+    height: 34px;
+    font-size: 14px;
+  }
+  body .pj-links > * {
+    min-height: 40px;
+  }
+  body .jn-stop::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+  /* under 16px an iPhone zooms the page in when a box is tapped */
+  body :is(input, textarea, select):not(#x) {
+    font-size: 16px;
+  }
+
+  /* ===== Filters: one row to swipe, instead of up to five rows ===== */
+  body :is(.tk-tabs, .pj-filters, .ce-chips) {
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: auto;
+    max-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 6px var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  body :is(.tk-tabs, .pj-filters, .ce-chips)::-webkit-scrollbar {
+    display: none;
+  }
+  body :is(.tk-tabs, .pj-filters, .ce-chips) > button {
+    flex: none;
+    white-space: nowrap;
+  }
+  body .pj-fline {
+    display: none;
+  }
+  body .tk-bar > .tk-tabs {
+    min-width: calc(100% + 2 * var(--gutter));
+  }
+  /* Certificates keep 24px at each side */
+  body .ce-chips {
+    max-width: calc(100% + 48px);
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+
+  /* ===== Home: who she is and the two buttons on the first screen ===== */
+  body .hm-hero {
+    --hs-name: 36px;
+    --hs-count: 22px;
+    --hs-line: 18px;
+    --hs-intro: 15px;
+    --hs-text: 14px;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-block: 16px 24px;
+  }
+  body .hm-badge {
+    padding: 4px 12px;
+    text-align: left;
+  }
+  body .hm-line,
+  body .hm-intro {
+    text-wrap: balance;
+  }
+  body .hm-intro {
+    line-height: 1.55;
+  }
+  body .hm-actions {
+    order: 1;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-top: 4px;
+  }
+  body .hm-actions .hm-button {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 42px;
+    padding: 6px 10px;
+  }
+  body .hm-focus {
+    order: 2;
+    gap: 8px;
+    margin-block: 10px 4px;
+  }
+  body .hm-focus li {
+    padding: 4px 11px;
+  }
+  body .hm-stats {
+    order: 3;
+  }
+
+  /* ===== Home: the sections ===== */
+  body .home .hm-section {
+    padding-block: 26px;
+  }
+  body .hm-head {
+    margin-bottom: 18px;
+  }
+  body .hm-head .hm-tag {
+    padding: 3px 11px;
+    font-size: 13px;
+  }
+  body .hm-head > p:last-child {
+    font-size: 15px;
+  }
+  /* the newest school's logo small, beside its years */
+  body .ed-main {
+    gap: 14px;
+  }
+  body .ed-main .ed-time {
+    padding-bottom: 14px;
+  }
+  body .ed-split :is(i, s) {
+    font-size: min(38px, 14cqi);
+  }
+  body .ed-split i {
+    -webkit-text-stroke-width: 1.5px;
+  }
+  body .ed-main img {
+    width: 104px;
+  }
+  body .ed-item .ed-when,
+  body .ed-item h3 {
+    font-size: 17px;
+  }
+  body .ed-item :is(p, li) {
+    font-size: 15px;
+  }
+  body .ed-list {
+    gap: 22px;
+  }
+  body .ed-courses {
+    gap: 4px;
+    margin-top: 10px;
+  }
+  body .ed-item:not(.ed-main) {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 2px 14px;
+  }
+  body .ed-item:not(.ed-main) img {
+    width: 64px;
+    height: 64px;
+  }
+  body .home .jn-card {
+    padding: 11px 14px 12px;
+    gap: 2px;
+  }
+  body .home .tk-logos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 4px;
+  }
+  body .home .tk-logos li > span {
+    width: 34px;
+    height: 34px;
+  }
+  body .home .tk-logos li img {
+    width: 30px;
+    height: 30px;
+  }
+  body .home .tk-logos li {
+    font-size: 12.5px;
+  }
+  body .ac-logo {
+    width: min(100%, 84px);
+  }
+  body .hm-ref-side {
+    min-height: 118px;
+  }
+  body .hm-ref-side::before {
+    width: 92px;
+    height: 92px;
+  }
+  body .hm-ref-side::after {
+    width: 124px;
+    height: 124px;
+  }
+  body .hm-ref-mark {
+    width: 64px;
+    height: 64px;
+    font-size: 18px;
+  }
+  body .hm-channels {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 6px;
+  }
+  body .hm-face {
+    width: 54px;
+  }
+  body .home .hm-video {
+    min-height: 180px;
+    padding-block: 12px;
+  }
+  body .hm-video .hm-face {
+    width: 84px;
+  }
+  body .hm-name {
+    font-size: 13px;
+  }
+
+  /* ===== Projects: the three kinds side by side ===== */
+  body .pj-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  body .pj-tabs button {
+    flex: 1 1 auto;
+    min-height: 38px;
+    padding: 5px 8px;
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+
+  /* ===== CV: thumbnails only when asked for, inside the viewer ===== */
+  body #cv-viewer .cv-main {
+    position: relative;
+  }
+  body #cv-side {
+    top: 0;
+  }
+  body #cv-side:empty,
+  body #cv-open2 {
+    display: none;
+  }
+  body #cv-viewer button {
+    width: 36px;
+    height: 36px;
+  }
+  body #cv-viewer #cv-side .th {
+    width: auto;
+    height: auto;
+  }
+  body #cv-viewer #cv-zv {
+    width: 62px;
+  }
+  body .cv-wait {
+    max-width: calc(100vw - 80px);
+    text-align: center;
+  }
+  body .ct-page .ct-actions {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  body .ct-page .ct-actions .btn {
+    min-height: 38px;
+    padding: 6px 13px;
+    font-size: 14px;
+  }
+
+  /* ===== Contact ===== */
+  body .ct-page .ct-cp {
+    padding: 5px 12px;
+  }
+
+  /* ===== Footer: text to read and links to hit ===== */
+  body
+    footer[role="contentinfo"]
+    :is(p, .footer-col ul li, .footer-col ul li a) {
+    font-size: 14px;
+  }
+  body footer[role="contentinfo"] .footer-bottom p {
+    font-size: 13px;
+  }
+  body footer[role="contentinfo"] .footer-col h5 {
+    font-size: 12px;
+  }
+  body footer[role="contentinfo"] .footer-col ul li a {
+    display: block;
+    padding-block: 5px;
+  }
+  body footer[role="contentinfo"] .footer-socials a:not(#x) {
+    width: 36px;
+    height: 36px;
+  }
+}

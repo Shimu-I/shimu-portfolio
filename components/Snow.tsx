@@ -2,6 +2,8 @@
 import { useEffect, useRef } from "react";
 import { drawFlakes } from "@/lib/flakes";
 import type { Hero } from "@/lib/hero";
+import { onPhone } from "@/lib/pace";
+import { phoneSnow } from "@/lib/phone-snow";
 
 type Flake = {
   x: number;
@@ -26,6 +28,14 @@ export default function Snow({ settings }: { settings: Hero["snow"] }) {
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (onPhone() && !still) {
+      canvas.hidden = true;
+      const clear = phoneSnow(canvas, settings);
+      return () => {
+        clear();
+        canvas.hidden = false;
+      };
+    }
     const { amount, smallest, largest, color, shapes } = settings;
     const sprites = drawFlakes(color);
     const mouse = { x: -999, y: -999 };

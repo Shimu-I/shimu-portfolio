@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import { restOffScreen } from "@/lib/off-screen";
 
 // Slides its content in when it is scrolled into view.
 export default function Reveal({
@@ -18,15 +19,20 @@ export default function Reveal({
   drag?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
+  useEffect(() => restOffScreen(ref.current!), []);
   useEffect(() => {
     const el = ref.current!;
     if (el.getBoundingClientRect().top < innerHeight) return;
     el.classList.add("hm-wait");
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      el.classList.remove("hm-wait");
-      seen.disconnect();
-    });
+    // a little early, so that fast scrolling does not meet an empty screen
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.classList.remove("hm-wait");
+        seen.disconnect();
+      },
+      { rootMargin: "0px 0px 15%" },
+    );
     seen.observe(el);
     return () => seen.disconnect();
   }, []);

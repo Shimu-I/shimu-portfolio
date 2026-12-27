@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useLayoutEffect } from "react";
+import { onPhone } from "@/lib/pace";
 
-// How long one page takes to become the next. globals.css uses the same time.
+// How long one page takes to become the next. globals.css uses the same time,
+// and phone.css the shorter one: a phone answers no taps until it is over.
 const LENGTH = 900;
+const PHONE_LENGTH = 500;
 
 // nothing gathers on the first page someone opens
 let started = false;
@@ -69,7 +72,9 @@ export default function Stardust() {
         document.documentElement.dataset.theme === "light"
           ? "#2f5fd0"
           : "#8fc0ff";
-      const dots = targets(page, 900).map(({ x, y }) => {
+      const phone = onPhone();
+      const length = phone ? PHONE_LENGTH : LENGTH;
+      const dots = targets(page, phone ? 350 : 900).map(({ x, y }) => {
         const angle = Math.random() * Math.PI * 2;
         const far = 40 + Math.random() * 170;
         return {
@@ -83,7 +88,7 @@ export default function Stardust() {
       });
       const start = performance.now();
       const draw = (now: number) => {
-        const p = Math.min(1, Math.max(0, (now - start) / LENGTH));
+        const p = Math.min(1, Math.max(0, (now - start) / length));
         g.clearRect(0, 0, innerWidth, innerHeight);
         g.globalAlpha = Math.min(1, p * 5, (1 - p) / 0.3);
         for (const d of dots) {

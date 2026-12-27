@@ -8,6 +8,7 @@ import Tracker from "@/components/Tracker";
 import { getPages, getStyles } from "@/lib/site-server";
 import { styleSheet } from "@/lib/styles";
 import "./globals.css";
+import "./phone.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { siteTitle, description } = await getPages();

@@ -7853,13 +7853,24 @@ body footer[role="contentinfo"]:has(.footer-snow) .footer-socials a {
   width: 2px;
   height: 2px;
 }
+/* cqh: a hundredth of the footer's height */
+.footer-snow {
+  container-type: size;
+}
 @keyframes footer-speck {
   50% {
-    translate: 14px 0;
+    transform: translate(14px, 50cqh);
   }
   to {
-    top: 100%;
+    transform: translate(0, 100cqh);
   }
+}
+/* out of sight (lib/off-screen.ts): animations stand still */
+.off-screen *,
+.off-screen *::before,
+.off-screen *::after,
+.off-screen ~ .footer-balls * {
+  animation-play-state: paused !important;
 }
 [data-snow="off"] :is(.footer-snow, .footer-balls) {
   display: none;
