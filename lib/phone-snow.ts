@@ -47,48 +47,81 @@ export function phoneSnow(after: Element, settings: Hero["snow"]) {
     );
   }
 
-  // It softens and shrinks into a drop of water, which runs down and dries up.
-  // The flake is back when it has fallen on for a while.
-  const melt = (flake: Element, x: number, y: number) => {
+  // It loosens into tiny sparkles of ice, which drift down and go out one by
+  // one. The flake is back when it has fallen on for a while.
+  const melt = (flake: HTMLElement, x: number, y: number) => {
+    const duration = 8000;
+    // it nearly stops falling while it melts
+    const [fall] = flake.getAnimations();
+    fall.updatePlaybackRate(0.25);
+    setTimeout(() => fall.updatePlaybackRate(1), 1400);
+    // the light theme already has a filter on its flakes
+    const usual = getComputedStyle(flake).filter.replace("none", "");
+    const blur = (px: number) => `${usual} blur(${px}px)`;
     flake.animate(
       [
-        { opacity: 1, filter: "blur(0)", easing: "ease-in-out" },
-        { opacity: 0.75, filter: "blur(0.6px)", offset: 0.06 },
-        { opacity: 0, filter: "blur(2px)", offset: 0.14 },
-        { opacity: 0, filter: "blur(0)", offset: 0.88 },
-        { opacity: 1, filter: "blur(0)" },
+        { opacity: 1, filter: blur(0) },
+        { opacity: 0.9, filter: blur(0.3), offset: 0.04, easing: "ease-out" },
+        { opacity: 0, filter: blur(1.5), offset: 0.15 },
+        { opacity: 0, filter: blur(0), offset: 0.9 },
+        { opacity: 1, filter: blur(0) },
       ],
-      { id: "melt", duration: 10000 },
+      { id: "melt", duration },
     );
-    // added to the fall, so that the flake shrinks where it is
+    // added to the fall, so that the flake grows where it is
     flake.animate(
       [
-        { transform: "scale(1)", easing: "ease-in-out" },
-        { transform: "scale(0.72)", offset: 0.06 },
-        { transform: "scale(0.25)", offset: 0.14 },
-        { transform: "scale(1)", offset: 0.88 },
+        { transform: "scale(1)" },
+        { transform: "scale(1.12)", offset: 0.15 },
+        { transform: "scale(1.12)", offset: 0.89 },
+        { transform: "scale(1)", offset: 0.9 },
         { transform: "scale(1)" },
       ],
-      { id: "melt", duration: 10000, composite: "add" },
+      { id: "melt", duration, composite: "add" },
     );
-    const drop = document.createElement("i");
-    drop.className = "hm-drop";
-    drop.style.left = `${x}px`;
-    drop.style.top = `${y}px`;
-    layer.append(drop);
-    drop.animate(
-      [
-        { opacity: 0, transform: "translateY(4px) scale(0.2)" },
+
+    const between = (a: number, b: number) => a + Math.random() * (b - a);
+    const specks = 14;
+    for (let i = 0; i < specks; i++) {
+      const angle = (i / specks) * Math.PI * 2 + between(-0.2, 0.2);
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const from = flake.offsetWidth * between(0.12, 0.45);
+      const far = between(6, 16);
+      const size = between(1.3, 2.8);
+      const speck = document.createElement("i");
+      speck.className = "hm-dust";
+      speck.style.width = speck.style.height = `${size}px`;
+      speck.style.left = `${x + dx * from - size / 2}px`;
+      speck.style.top = `${y + 5 + dy * from - size / 2}px`;
+      layer.append(speck);
+      speck.animate(
+        [
+          { opacity: 0, transform: "none", easing: "ease-out" },
+          {
+            opacity: 1,
+            transform: `translate(${dx * far * 0.6}px, ${dy * far * 0.6}px)`,
+            offset: 0.25,
+            easing: "ease-in-out",
+          },
+          {
+            opacity: 0.55,
+            transform: `translate(${dx * far}px, ${dy * far + 12}px)`,
+            offset: 0.6,
+            easing: "ease-in",
+          },
+          {
+            opacity: 0,
+            transform: `translate(${dx * far + between(-6, 6)}px, ${dy * far + between(28, 48)}px) scale(0.4)`,
+          },
+        ],
         {
-          opacity: 0.9,
-          transform: "translateY(20px) scale(1)",
-          offset: 0.45,
-          easing: "ease-in",
+          duration: between(1900, 3000),
+          delay: between(150, 500),
+          fill: "both",
         },
-        { opacity: 0, transform: "translateY(88px) scale(0.7, 1.25)" },
-      ],
-      { duration: 2400, delay: 350, fill: "both", easing: "ease-out" },
-    ).onfinish = () => drop.remove();
+      ).onfinish = () => speck.remove();
+    }
   };
 
   const tap = (e: MouseEvent) => {

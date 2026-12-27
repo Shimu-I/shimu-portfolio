@@ -80,7 +80,7 @@ test("the browser itself moves the snow on a phone", async ({ page }) => {
   await expect(flakes.first()).toBeHidden();
 });
 
-test("a tapped snowflake melts into a drop", async ({ page }) => {
+test("a tapped snowflake melts into ice dust", async ({ page }) => {
   await page.goto("/");
   const flakes = page.locator(".hm-snow img");
   await expect.poll(() => flakes.count()).toBeGreaterThan(3);
@@ -100,9 +100,9 @@ test("a tapped snowflake melts into a drop", async ({ page }) => {
         ),
     );
     await page.touchscreen.tap(at!.x, at!.y);
-    await expect(page.locator(".hm-drop")).toHaveCount(1, { timeout: 500 });
+    await expect(page.locator(".hm-dust")).toHaveCount(14, { timeout: 500 });
   }).toPass();
-  // it shrinks where it was tapped, and does not slide away
+  // it fades where it was tapped, and does not slide away
   const slid = await flakes.evaluateAll((all) => {
     const flake = all.find((f) => f.getAnimations().length > 1)!;
     const [, ...melt] = flake.getAnimations();
@@ -117,5 +117,5 @@ test("a tapped snowflake melts into a drop", async ({ page }) => {
     return Math.hypot(to.x - from.x, to.y - from.y);
   });
   expect(slid).toBeLessThan(1);
-  await expect(page.locator(".hm-drop")).toHaveCount(0);
+  await expect(page.locator(".hm-dust")).toHaveCount(0);
 });
