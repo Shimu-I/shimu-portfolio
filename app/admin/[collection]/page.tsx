@@ -54,7 +54,7 @@ export default async function List({
               Tab and filter buttons
             </Link>
           )}
-          <Link href={path} className="cms-button cms-quiet">
+          <Link href={path} prefetch={false} className="cms-button cms-quiet">
             View live page
           </Link>
         </div>

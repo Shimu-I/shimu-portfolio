@@ -243,6 +243,28 @@ test("edits a project and drags it to another place", async ({ page }) => {
   ).toBeChecked();
 });
 
+// A public page loaded ahead while it is being published can stay out of date.
+test("the project editor does not load the public page ahead", async ({
+  page,
+}) => {
+  await signIn(page);
+  const ahead: string[] = [];
+  page.on("request", (r) => {
+    const { pathname } = new URL(r.url());
+    if (pathname === "/projects") ahead.push(r.url());
+  });
+  await page.goto("/admin/projects");
+  await page
+    .locator(".cms-editor > .cms-rows > li")
+    .filter({ hasText: "Scribble" })
+    .getByRole("link", { name: "Edit" })
+    .click();
+  const site = page.frameLocator('iframe[title="Live preview of your site"]');
+  await expect(site.locator("nav .nav-link").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(ahead).toEqual([]);
+});
+
 test("renames and adds the project buttons", async ({ page }) => {
   await signIn(page);
   await page.goto("/admin/buttons");
