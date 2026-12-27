@@ -605,6 +605,135 @@
   color: #fff;
 }
 
+/* the whole small picture is a button that shows the certificate in full */
+.ce-open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: zoom-in;
+}
+.ce-open:focus-visible {
+  outline: 3px solid var(--sap2);
+  outline-offset: -3px;
+}
+/* it fills the screen below the menu bar, which stays bright and in use */
+.ce-full {
+  --above: 16px;
+  position: fixed;
+  inset: var(--nav-h) 0 0;
+  z-index: 190;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--above) 3vw 20px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: pinch-zoom;
+  font-family: var(--font-body);
+}
+.ce-full:has(.ce-pages) {
+  overflow-y: auto;
+  touch-action: auto;
+}
+/* room for the cross, where the certificate reaches the side */
+@media (max-width: 1250px) {
+  .ce-full {
+    --above: 64px;
+  }
+}
+/* the dark behind it */
+.ce-full::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(3, 7, 22, 0.86);
+  animation: ce-dim 0.3s ease;
+  transition: opacity 0.3s ease;
+}
+.ce-leaving::before {
+  opacity: 0;
+}
+.ce-leaving > :not(.ce-sheet) {
+  visibility: hidden;
+}
+@keyframes ce-dim {
+  from {
+    opacity: 0;
+  }
+}
+/* as large as the screen allows with nothing cut off */
+.ce-sheet {
+  --fit: calc((100dvh - var(--nav-h) - var(--above) - 20px) * var(--ratio));
+  flex: none;
+  container-type: inline-size;
+  width: min(100%, 1100px, max(var(--fit), var(--least)));
+  margin: auto;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f7f8fb;
+  transform-origin: 0 0;
+}
+.ce-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ce-sheet img + img {
+  border-top: 8px solid #0b1330;
+}
+.ce-sheet .ce-paper {
+  aspect-ratio: var(--ratio);
+  height: auto;
+}
+.ce-close {
+  position: fixed;
+  top: calc(var(--nav-h) + 10px);
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(190, 212, 255, 0.5);
+  border-radius: var(--radius-btn);
+  background: #0d1a40;
+  color: #fff;
+  cursor: pointer;
+}
+.ce-close:hover {
+  background: #2f6bff;
+}
+.ce-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.ce-wait {
+  position: fixed;
+  bottom: 16px;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: var(--radius-btn);
+  background: #0d1a40;
+  color: #fff;
+  font-size: 15px;
+}
+.ce-wait a {
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-full::before {
+    animation: none;
+  }
+}
+
 /* the directory */
 .ce-head {
   display: flex;
@@ -667,6 +796,7 @@
   list-style: none;
 }
 .ce-group li {
+  position: relative;
   display: grid;
   grid-template-columns:
     28px minmax(0, 2.3fr) minmax(0, 1.3fr) minmax(0, 1fr)
@@ -696,7 +826,12 @@
   margin: 0;
   font: 500 13.5px/1.4 var(--font-body);
 }
+.ce-group li > .ce-open {
+  grid-area: auto;
+}
 .ce-group .ce-link {
+  position: relative;
+  z-index: 1;
   grid-column: 5;
   color: var(--sap2);
 }
