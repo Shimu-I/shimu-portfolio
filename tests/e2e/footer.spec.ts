@@ -210,3 +210,25 @@ test("the mouse sweeps the snow away; a click picks a ball up", async ({
   await page.mouse.up();
   await expect(page.locator('[data-stack="3"] .snowman-eyes')).toHaveCount(1);
 });
+
+test("a snowball keeps growing while it is rolled", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  await expect(page.locator(".snowman-eyes")).toBeVisible();
+  const y = page.viewportSize()!.height - 5;
+  const ball = page.locator(rolled).locator("circle").first();
+  const roll = async (to: number) => {
+    await page.mouse.move(to, y, { steps: 15 });
+    await page.waitForTimeout(400);
+    return (await ball.boundingBox())!.width;
+  };
+  await page.mouse.move(150, y);
+  await page.mouse.down();
+  const small = await roll(250);
+  const larger = await roll(450);
+  expect(larger).toBeGreaterThan(small * 1.4);
+  expect(await roll(850)).toBeGreaterThan(70);
+  await page.mouse.up();
+});

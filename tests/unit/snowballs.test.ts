@@ -72,13 +72,17 @@ test("a ball rolled against another one stays beside it", () => {
   ]);
 });
 
-test("the snow lies high in the corners but never over the footer's text", () => {
-  const icons = { left: 1180, right: 1250, bottom: 16 };
-  const open = freshSnow(1370, []);
+test("the snow is one thick layer with round ends, under the footer's text", () => {
+  const icons = { left: 1180, right: 1250, bottom: 42 };
   const snow = freshSnow(1370, [icons]);
-  expect(snowHeight(open, 2, 1370)).toBeGreaterThan(60);
-  expect(snowHeight(open, 1215, 1370)).toBeGreaterThan(35);
-  for (let x = icons.left; x <= icons.right; x += 5)
-    expect(snowHeight(snow, x, 1370)).toBeLessThan(16);
-  expect(snowHeight(snow, 1360, 1370)).toBeGreaterThan(50);
+  const at = (x: number) => snowHeight(snow, x, 1370);
+  for (const x of [0, 1370]) expect(at(x)).toBeLessThan(4);
+  for (let x = 80; x < 1290; x += 10) {
+    expect(at(x)).toBeGreaterThan(20);
+    expect(at(x)).toBeLessThan(41);
+  }
+  // where there is less room, all of it is thinner
+  const low = freshSnow(1370, [{ ...icons, bottom: 20 }]);
+  expect(Math.max(...low)).toBeLessThan(20);
+  expect(snowHeight(low, 1100, 1370)).toBeGreaterThan(12);
 });
